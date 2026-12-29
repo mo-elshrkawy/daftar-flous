@@ -1,12 +1,12 @@
 {
-  "version": 30,
-  "built": "2026-12-29T18:39:00Z",
-  "notes": "اتجاه «هدوء» لكل التطبيقات + التقويم عربي + تاب العمليات + مواقيت الصلاة في الختمة",
-  "minShell": 5,
-  "size": 2195157,
-  "sha256": "1acfdbd3949b97d04441613fe5d91b671f3bcf8500290ea8c3dadd79118be540",
-  "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
-  "apkSha256": "02a4a6b3d9f9ab5aa81170c43199ecde06fac35ebf898fc16c7ec8884733d761",
-  "apkVersion": 11,
-  "apkVersionCode": 11
+ "version": 31,
+ "built": "2026-12-29T19:42:00Z",
+ "notes": "نظام التصميم + الهَب الجديد + الصفحة مقسّمة لملفات",
+ "minShell": 5,
+ "size": 3434,
+ "sha256": "4661d9d26739108bde5ff03663c012d2f700574091e6433db7a44d2584ce7fcd",
+ "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
+ "apkSha256": "02a4a6b3d9f9ab5aa81170c43199ecde06fac35ebf898fc16c7ec8884733d761",
+ "apkVersion": 11,
+ "apkVersionCode": 11
 }
