@@ -1,12 +1,12 @@
 {
- "version": 7,
+ "version": 8,
  "built": "2026-12-29T09:09:52Z",
  "notes": "التطبيقات بقت بتقرأ من سيرفر البيانات الحقيقي، والشريحة بقت بتقول الحقيقة",
  "minShell": 6,
  "size": 2584876,
  "sha256": "ec7ce337acdb256e115eef5480d1c541f82919e9f11106fb483ef970d61e9c89",
  "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
- "apkSha256": "f49ae5571bebdb13115d3296e8149fffc628f234f55e68acd0cecbdd3e47992e",
- "apkVersion": 7,
- "apkVersionCode": 7
+ "apkSha256": "bc7178da872797f6986a55e10137bb3841fe5497364b2fa959994c0f68a5a016",
+ "apkVersion": 8,
+ "apkVersionCode": 8
 }
