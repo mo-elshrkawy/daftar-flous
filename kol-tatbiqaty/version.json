@@ -1,8 +1,8 @@
 {
- "version": 17,
- "built": "2026-12-29T11:29:40Z",
- "notes": "نفس محتوى 16 — رقم النسخة بس اتغيّر عشان الشل يجرب تنزيل جديد",
- "minShell": 6,
+ "version": 18,
+ "built": "2026-12-29T11:31:18Z",
+ "notes": "نفس محتوى 16 — minShell بقى 5 عشان الشل الأقدم يقبل التحديث",
+ "minShell": 5,
  "size": 2591256,
  "sha256": "3d72d37d2ebf887b363249152acf0ba1d9ddc5ff61af6431cda3ae61990d3611",
  "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
