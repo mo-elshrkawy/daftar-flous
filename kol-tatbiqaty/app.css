@@ -1,0 +1,313 @@
+/* ============================================================
+   كل تطبيقاتي — نظام التصميم (المصدر الوحيد للتوكنز والمكوّنات)
+   شبكة 8px · أهداف لمس 44px · تباين 4.5:1 · RTL كامل
+   ============================================================ */
+
+:root{
+  /* ---------- 1) الألوان ---------- */
+  --bg:#0B0F0E;            /* خلفية الصفحة */
+  --surface:#111816;       /* سطح الكارت/القائمة */
+  --raised:#161E1B;        /* سطح مرتفع: حقول، أزرار ثانوية */
+  --border:#232C28;        /* حدود */
+  --text:#E9EFEA;          /* نص أساسي */
+  --text-2:#8A9A92;        /* نص ثانوي */
+  --text-3:#5D6D66;        /* نص معطّل / تلميح */
+
+  --accent:#C6AE79;        /* لون العلامة الوحيد */
+  --accent-ink:#14110A;    /* نص فوق الأكسنت */
+  --accent-soft:rgba(198,174,121,.14);
+  --accent-line:rgba(198,174,121,.34);
+
+  --ok:#7FB39A;   --ok-soft:rgba(127,179,154,.14);
+  --warn:#D9A45B; --warn-soft:rgba(217,164,91,.14);
+  --err:#C08787;  --err-soft:rgba(192,135,135,.14);
+  --info:#8FA8C8; --info-soft:rgba(143,168,200,.14);
+
+  /* لون تمييز خفيف لكل تطبيق — يُضبط من الـJS عبر --tint */
+  --tint:#C6AE79;
+  --tint-bg:rgba(198,174,121,.14);
+
+  /* ---------- 2) الخطوط ---------- */
+  --font:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,Tahoma,sans-serif;
+
+  --display-size:34px; --display-lh:40px;
+  --h1-size:26px;      --h1-lh:34px;
+  --h2-size:20px;      --h2-lh:28px;
+  --body-size:15px;    --body-lh:26px;
+  --body-strong-size:15px; --body-strong-lh:24px;
+  --caption-size:12.5px;   --caption-lh:18px;
+  --num-l-size:40px;   --num-l-lh:44px;
+  --num-m-size:24px;   --num-m-lh:30px;
+
+  --w-reg:400; --w-semi:600;
+
+  /* ---------- 3) المسافات (شبكة 8) ---------- */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --gutter:16px;
+
+  /* ---------- 4) الأنصاف ---------- */
+  --r1:8px; --r2:12px; --r3:16px; --r4:20px; --r-pill:999px;
+
+  /* ---------- 5) الظل والحركة ---------- */
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+  --t-fast:120ms; --t:180ms; --ease:cubic-bezier(.2,.8,.2,1);
+
+  /* ---------- 6) اللمس ---------- */
+  --tap:44px;
+}
+
+/* ============================================================
+   أساس
+   ============================================================ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:var(--font); font-size:var(--body-size); line-height:var(--body-lh);
+  font-weight:var(--w-reg);
+  touch-action:pan-y; min-height:100dvh;
+}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;font-size:inherit}
+b,strong{font-weight:var(--w-semi)}
+h1,h2,h3,p{margin:0}
+svg.icn{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* أرقام لاتينية للأرقام الكبيرة فقط: أضف class="num" */
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+/* ============================================================
+   المكوّنات
+   ============================================================ */
+
+/* --- زر --- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  min-height:var(--tap);padding:0 var(--s4);
+  border-radius:var(--r2);border:1px solid transparent;
+  font-size:var(--body-strong-size);font-weight:var(--w-semi);line-height:1;
+  transition:transform var(--t-fast) var(--ease),background var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease);
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn[disabled],.btn.is-disabled{opacity:.38;pointer-events:none}
+
+.btn--primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 0 rgba(255,255,255,.18) inset}
+.btn--primary:active{background:#B9A06A;box-shadow:0 0 0 2px var(--accent-line) inset}
+
+.btn--secondary{background:var(--raised);color:var(--text);border-color:var(--border)}
+.btn--secondary:active{background:#1D2723}
+
+.btn--ghost{background:transparent;color:var(--text-2)}
+.btn--ghost:active{background:var(--raised);color:var(--text)}
+
+.btn--danger{background:var(--err-soft);color:var(--err);border-color:rgba(192,135,135,.32)}
+.btn--danger:active{background:rgba(192,135,135,.22)}
+
+.btn--sm{min-height:36px;padding:0 var(--s3);font-size:var(--caption-size);border-radius:var(--r1)}
+.btn--block{width:100%}
+
+/* تحميل داخل الزر */
+.btn.is-loading{color:transparent;position:relative;pointer-events:none}
+.btn.is-loading::after{
+  content:"";position:absolute;width:18px;height:18px;border-radius:50%;
+  border:2px solid currentColor;border-top-color:transparent;color:var(--accent-ink);
+  animation:spin .7s linear infinite;
+}
+.btn--secondary.is-loading::after,.btn--ghost.is-loading::after{color:var(--text)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* --- كارت --- */
+.card{
+  display:block;width:100%;text-align:start;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r3);padding:var(--s4);
+}
+.card--flat{background:transparent;border-color:transparent;padding:0}
+.card--tint{background:linear-gradient(180deg,var(--tint-bg),transparent 78%);border-color:var(--border)}
+
+/* --- قائمة وصف --- */
+.list{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden}
+.row{
+  display:flex;align-items:center;gap:var(--s3);width:100%;
+  min-height:64px;padding:var(--s3) var(--s4);
+  text-align:start;border-top:1px solid var(--border);
+  transition:background var(--t-fast) var(--ease);
+}
+.row:first-child{border-top:0}
+.row:active{background:var(--raised)}
+.row-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.row-txt b{font-size:var(--body-strong-size);line-height:var(--body-strong-lh);font-weight:var(--w-semi)}
+.row-txt span{font-size:var(--caption-size);line-height:var(--caption-lh);color:var(--text-2)}
+.row-txt b,.row-txt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* مربّع أيقونة بلون التمييز */
+.ic{
+  flex:0 0 auto;width:44px;height:44px;border-radius:var(--r2);
+  display:grid;place-items:center;
+  background:var(--tint-bg);color:var(--tint);
+}
+.ic svg{width:22px;height:22px}
+.ic--lg{width:56px;height:56px;border-radius:var(--r3)}
+.ic--lg svg{width:28px;height:28px}
+
+.chev{flex:0 0 auto;color:var(--text-3);font-size:20px;line-height:1;font-weight:var(--w-semi)}
+
+/* --- حقل إدخال --- */
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:var(--caption-size);line-height:var(--caption-lh);color:var(--text-2)}
+.input{
+  width:100%;min-height:48px;padding:0 var(--s4);
+  background:var(--raised);color:var(--text);
+  border:1px solid var(--border);border-radius:var(--r2);
+  font-family:inherit;font-size:var(--body-strong-size);font-weight:var(--w-reg);
+  transition:border-color var(--t-fast) var(--ease);
+}
+.input::placeholder{color:var(--text-3)}
+.input:focus{outline:none;border-color:var(--accent-line)}
+.input.is-error{border-color:var(--err)}
+.field-err{font-size:var(--caption-size);line-height:var(--caption-lh);color:var(--err)}
+
+/* --- تاب بار --- */
+.tabbar{
+  position:sticky;bottom:0;display:flex;
+  background:var(--surface);border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.tabbar button{
+  flex:1 1 0;min-height:var(--tap);padding:var(--s2) 2px var(--s1);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--text-3);font-size:11px;font-weight:var(--w-semi);
+  transition:color var(--t-fast) var(--ease);
+}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.is-active{color:var(--accent)}
+
+/* --- شيب --- */
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  height:32px;padding:0 var(--s3);border-radius:var(--r-pill);
+  background:var(--raised);border:1px solid var(--border);
+  color:var(--text-2);font-size:var(--caption-size);font-weight:var(--w-semi);
+}
+.chip.is-active{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+
+/* --- شارة --- */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  height:22px;padding:0 var(--s2);border-radius:var(--r1);
+  font-size:var(--caption-size);font-weight:var(--w-semi);line-height:1;
+  background:var(--raised);color:var(--text-2);
+}
+.badge--accent{background:var(--accent-soft);color:var(--accent)}
+.badge--ok{background:var(--ok-soft);color:var(--ok)}
+.badge--warn{background:var(--warn-soft);color:var(--warn)}
+.badge--err{background:var(--err-soft);color:var(--err)}
+
+/* --- حالة فاضية --- */
+.empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:var(--s2);padding:var(--s6) var(--s4);text-align:center;
+}
+.empty svg{width:34px;height:34px;color:var(--text-3)}
+.empty b{font-size:var(--body-strong-size);font-weight:var(--w-semi)}
+.empty span{font-size:var(--caption-size);line-height:var(--caption-lh);color:var(--text-2);max-width:260px}
+
+/* --- حالة تحميل (هياكل) --- */
+.skeleton{
+  background:linear-gradient(90deg,var(--raised) 25%,#1D2723 37%,var(--raised) 63%);
+  background-size:400% 100%;border-radius:var(--r1);height:14px;
+  animation:shimmer 1.3s ease-in-out infinite;
+}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+/* --- رسالة خطأ --- */
+.msg{
+  display:flex;align-items:flex-start;gap:var(--s2);
+  padding:var(--s3) var(--s4);border-radius:var(--r2);
+  font-size:var(--caption-size);line-height:var(--caption-lh);
+}
+.msg--err{background:var(--err-soft);color:var(--err)}
+.msg--warn{background:var(--warn-soft);color:var(--warn)}
+.msg--ok{background:var(--ok-soft);color:var(--ok)}
+
+/* --- توست --- */
+.toast{
+  position:fixed;inset-inline:var(--s4);bottom:calc(var(--s5) + env(safe-area-inset-bottom,0px));
+  z-index:60;display:flex;align-items:center;gap:var(--s2);
+  padding:var(--s3) var(--s4);border-radius:var(--r2);
+  background:var(--raised);border:1px solid var(--border);box-shadow:var(--shadow);
+  font-size:var(--body-strong-size);font-weight:var(--w-semi);
+}
+
+/* --- شيت --- */
+.sheet{
+  position:fixed;inset-inline:0;bottom:0;z-index:70;
+  background:var(--surface);border-top:1px solid var(--border);
+  border-radius:var(--r4) var(--r4) 0 0;box-shadow:var(--shadow);
+  padding:var(--s2) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom,0px));
+}
+.sheet-grip{width:36px;height:4px;border-radius:var(--r-pill);background:var(--border);margin:var(--s2) auto var(--s4)}
+
+/* --- هيدر --- */
+.hdr{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--s2);
+  min-height:56px;padding:0 var(--s4);
+  background:var(--bg);border-bottom:1px solid var(--border);
+}
+.hdr h1{font-size:var(--h2-size);line-height:var(--h2-lh);font-weight:var(--w-semi);flex:1 1 auto;min-width:0}
+
+/* ============================================================
+   الهيكل: شريط الرجوع + الهَب + الإطار
+   ============================================================ */
+.wrap{width:100%;max-width:680px;margin:0 auto;padding:0 var(--gutter)}
+
+#bar{
+  display:none;position:sticky;top:0;z-index:30;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:var(--s2) var(--s3);align-items:center;gap:var(--s2);
+}
+#bar b{font-size:var(--body-strong-size);font-weight:var(--w-semi);flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#frame{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;max-width:100vw;
+  overflow-x:hidden;height:100vh;height:100dvh;border:0;background:var(--bg);z-index:1;
+}
+
+#home{height:100vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(var(--s6) + env(safe-area-inset-bottom,0px))}
+
+/* ---------- الهَب ---------- */
+.hub-head{padding:var(--s6) 0 var(--s5);text-align:start}
+.hub-head .badge{margin-bottom:var(--s3)}
+.hub-title{font-size:var(--display-size);line-height:var(--display-lh);font-weight:var(--w-semi);letter-spacing:-.2px}
+.hub-sub{font-size:var(--body-size);line-height:var(--body-lh);color:var(--text-2);margin-top:var(--s1)}
+
+.sec-title{
+  font-size:var(--h2-size);line-height:var(--h2-lh);font-weight:var(--w-semi);
+  color:var(--text);margin:var(--s5) 0 var(--s3);
+}
+.sec-title:first-of-type{margin-top:var(--s5)}
+
+/* كارت دفتر الفلوس */
+.hub-primary{display:flex;align-items:center;gap:var(--s3);padding:var(--s4);border-color:var(--accent-line);
+  background:linear-gradient(180deg,var(--accent-soft),transparent 80%)}
+.hub-primary:active{background:var(--raised)}
+.hub-primary b{display:block;font-size:var(--h2-size);line-height:var(--h2-lh);font-weight:var(--w-semi)}
+.hub-primary .sub{display:block;font-size:var(--caption-size);line-height:var(--caption-lh);color:var(--text-2);margin-top:2px}
+
+.note{font-size:var(--caption-size);line-height:var(--caption-lh);color:var(--text-3);
+  text-align:center;margin:var(--s5) var(--s2) 0}
+
+/* إضافة تطبيق */
+.padd{
+  display:flex;align-items:center;justify-content:center;gap:var(--s2);
+  width:100%;min-height:var(--tap);margin-top:var(--s3);
+  border:1px dashed var(--border);border-radius:var(--r3);
+  color:var(--text-2);font-size:var(--body-strong-size);font-weight:var(--w-semi);
+}
+.padd:active{background:var(--raised);color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html.eco *{animation:none!important;transition:none!important}
