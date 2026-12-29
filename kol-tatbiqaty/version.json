@@ -1,12 +1,12 @@
 {
- "version": 29,
- "built": "2026-12-29T15:15:00Z",
- "notes": "تاب الدهب الجديد (لاتيني + الدولار والأونصة) + زرار تحديث force + آخر تحديث + tombstone للبورد + باقي قد إيه للمنبهات + شيل العمليات والدهب من المزيد",
- "minShell": 5,
- "size": 2181982,
- "sha256": "aa789e1e1a2402184cf4fb212984937dbd02586bdc678f45de435af6bc57872b",
- "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
- "apkSha256": "bc7178da872797f6986a55e10137bb3841fe5497364b2fa959994c0f68a5a016",
- "apkVersion": 8,
- "apkVersionCode": 8
+  "version": 30,
+  "built": "2026-12-29T18:39:00Z",
+  "notes": "اتجاه «هدوء» لكل التطبيقات + التقويم عربي + تاب العمليات + مواقيت الصلاة في الختمة",
+  "minShell": 5,
+  "size": 2195157,
+  "sha256": "1acfdbd3949b97d04441613fe5d91b671f3bcf8500290ea8c3dadd79118be540",
+  "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
+  "apkSha256": "02a4a6b3d9f9ab5aa81170c43199ecde06fac35ebf898fc16c7ec8884733d761",
+  "apkVersion": 11,
+  "apkVersionCode": 11
 }
