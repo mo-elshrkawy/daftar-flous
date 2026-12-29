@@ -2,11 +2,11 @@
  "version": 31,
  "built": "2026-12-29T19:42:00Z",
  "notes": "نظام التصميم + الهَب الجديد + الصفحة مقسّمة لملفات",
- "minShell": 5,
+ "minShell": 9,
  "size": 3434,
  "sha256": "4661d9d26739108bde5ff03663c012d2f700574091e6433db7a44d2584ce7fcd",
  "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
- "apkSha256": "02a4a6b3d9f9ab5aa81170c43199ecde06fac35ebf898fc16c7ec8884733d761",
- "apkVersion": 11,
- "apkVersionCode": 11
+ "apkSha256": "f9dd9c4a788d48aa24e0392079778ec636801e06d845ec91f23d7e62cc34923e",
+ "apkVersion": 12,
+ "apkVersionCode": 12
 }
