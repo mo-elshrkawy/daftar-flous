@@ -1,12 +1,12 @@
 {
- "version": 5,
- "built": "2026-12-29T08:02:56Z",
- "notes": "خط IBM Plex Sans Arabic متثبت في كل التطبيقات، وشيل تطبيق الدهب القديم المكرر",
- "minShell": 5,
- "size": 2649097,
- "sha256": "1dbc97f232cdee72316d158873c2d6d54860b2d6dced158a686f1e198f6c328b",
+ "version": 6,
+ "built": "2026-12-29T09:09:52Z",
+ "notes": "التطبيقات بقت بتقرأ من سيرفر البيانات الحقيقي، والشريحة بقت بتقول الحقيقة",
+ "minShell": 6,
+ "size": 2584876,
+ "sha256": "ec7ce337acdb256e115eef5480d1c541f82919e9f11106fb483ef970d61e9c89",
  "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
- "apkSha256": "39d2b412d8d41235c5fa9362b5011ab15e0d6888d82d04c3f405a4d855d04af8",
- "apkVersion": 6,
- "apkVersionCode": 6
+ "apkSha256": "f49ae5571bebdb13115d3296e8149fffc628f234f55e68acd0cecbdd3e47992e",
+ "apkVersion": 7,
+ "apkVersionCode": 7
 }
