@@ -1,11 +1,12 @@
 {
- "version": 1,
- "built": "2026-12-29T07:38:40Z",
- "notes": "أول نسخة على السيرفر: نفس التطبيق، بدون أي بيانات شخصية",
- "minShell": 1,
- "size": 2577493,
- "sha256": "fdceda6f918a0adc22bf31acb4e76b6d2dcf8e151215079fb92ce45e677cf7b2",
- "apkUrl": "",
- "apkSha256": "",
- "apkVersion": ""
+ "version": 5,
+ "built": "2026-12-29T08:02:56Z",
+ "notes": "خط IBM Plex Sans Arabic متثبت في كل التطبيقات، وشيل تطبيق الدهب القديم المكرر",
+ "minShell": 5,
+ "size": 2649097,
+ "sha256": "1dbc97f232cdee72316d158873c2d6d54860b2d6dced158a686f1e198f6c328b",
+ "apkUrl": "https://mo-elshrkawy.github.io/daftar-flous/kol-tatbiqaty/kol-tatbiqaty.apk",
+ "apkSha256": "39d2b412d8d41235c5fa9362b5011ab15e0d6888d82d04c3f405a4d855d04af8",
+ "apkVersion": 6,
+ "apkVersionCode": 6
 }
