@@ -1,21 +1,73 @@
 {
-  "version": 31,
-  "minShell": 9,
-  "entry": "index.html",
-  "notes": "نظام التصميم والهَب الجديد",
-  "files": [
-    {"path": "app.css", "sha256": "bdc0f08277646b804cbeeb1944006090964475f294e8990ca1feffc160f1a46a", "size": 13844},
-    {"path": "app.js", "sha256": "d886308df2aebc784f4b13bb477ced98f2463ad99fa7e7d777bc3b0bd8d387ec", "size": 5744},
-    {"path": "assets.css", "sha256": "1673b4314705b783461dc471b9f6e5753c83e091fd1ecb62831fef420256e00c", "size": 191796},
-    {"path": "index.html", "sha256": "4661d9d26739108bde5ff03663c012d2f700574091e6433db7a44d2584ce7fcd", "size": 3434},
-    {"path": "pages-apps.js", "sha256": "3c722ea38b98de4bc7e580b711c72fe16d33d0b7aaa8f61b05752d651bc655d3", "size": 237385},
-    {"path": "pages-daftar.js", "sha256": "833eb70ee84d1db1fc65a781d3426bc28388d001c2aca2d42201a15d9438115e", "size": 233553},
-    {"path": "pages-khatma-1.js", "sha256": "436be31ca78ae6e9cdc34bc35f669d2cf2b41514f61880cfbf556f3ef2b05ed3", "size": 219377},
-    {"path": "pages-khatma-2.js", "sha256": "c10295fdd5bf533cfe22df4e0db7176a25db2fcfb2e8b37040978aaca164269a", "size": 227207},
-    {"path": "pages-khatma-3.js", "sha256": "08f62f510b2b54c607335f226eabe7aa5e4fb17a6634fea1fa5bdede3fe2f466", "size": 223946},
-    {"path": "pages-khatma-4.js", "sha256": "e9fa496960314a3d7b0ecb7ff81b1cb27c431e0dd831e02eaf6022255b3a3d6a", "size": 220975},
-    {"path": "pages-khatma-5.js", "sha256": "a331063c9a0644921ec422214e05dc3611e400757289c3564e53237261f85de7", "size": 218875},
-    {"path": "pages-khatma-6.js", "sha256": "579893b3e09f92d0a5af7fbaaaf7230a0bdef42384fc7ca3f26cdc2b06a9b13e", "size": 218181},
-    {"path": "pages-khatma-7.js", "sha256": "4966b37f73bf0ff06249ff438c1591579d737f8d94e74d24fd6d3c7b24e5dda3", "size": 189705}
-  ]
+ "version": 32,
+ "minShell": 9,
+ "entry": "index.html",
+ "notes": "v32 — شاشات الدفتر على النظام + المزامنة والطابور + شاشة فتح داخل الصفحة",
+ "files": [
+  {
+   "path": "app.css",
+   "sha256": "bdc0f08277646b804cbeeb1944006090964475f294e8990ca1feffc160f1a46a",
+   "size": 13844
+  },
+  {
+   "path": "app.js",
+   "sha256": "d886308df2aebc784f4b13bb477ced98f2463ad99fa7e7d777bc3b0bd8d387ec",
+   "size": 5744
+  },
+  {
+   "path": "assets.css",
+   "sha256": "1673b4314705b783461dc471b9f6e5753c83e091fd1ecb62831fef420256e00c",
+   "size": 191796
+  },
+  {
+   "path": "index.html",
+   "sha256": "92e5f021248d751df2a96ed4c2a5b8c37db4b26abfa7042f7140ad1e16485b59",
+   "size": 3434
+  },
+  {
+   "path": "pages-apps.js",
+   "sha256": "3c722ea38b98de4bc7e580b711c72fe16d33d0b7aaa8f61b05752d651bc655d3",
+   "size": 237385
+  },
+  {
+   "path": "pages-daftar.js",
+   "sha256": "79f13b30e271ef9382338a6b38ac8c8c8bb99750d552b85127d01fba67dbc6e1",
+   "size": 239444
+  },
+  {
+   "path": "pages-khatma-1.js",
+   "sha256": "436be31ca78ae6e9cdc34bc35f669d2cf2b41514f61880cfbf556f3ef2b05ed3",
+   "size": 219377
+  },
+  {
+   "path": "pages-khatma-2.js",
+   "sha256": "c10295fdd5bf533cfe22df4e0db7176a25db2fcfb2e8b37040978aaca164269a",
+   "size": 227207
+  },
+  {
+   "path": "pages-khatma-3.js",
+   "sha256": "08f62f510b2b54c607335f226eabe7aa5e4fb17a6634fea1fa5bdede3fe2f466",
+   "size": 223946
+  },
+  {
+   "path": "pages-khatma-4.js",
+   "sha256": "e9fa496960314a3d7b0ecb7ff81b1cb27c431e0dd831e02eaf6022255b3a3d6a",
+   "size": 220975
+  },
+  {
+   "path": "pages-khatma-5.js",
+   "sha256": "a331063c9a0644921ec422214e05dc3611e400757289c3564e53237261f85de7",
+   "size": 218875
+  },
+  {
+   "path": "pages-khatma-6.js",
+   "sha256": "579893b3e09f92d0a5af7fbaaaf7230a0bdef42384fc7ca3f26cdc2b06a9b13e",
+   "size": 218181
+  },
+  {
+   "path": "pages-khatma-7.js",
+   "sha256": "4966b37f73bf0ff06249ff438c1591579d737f8d94e74d24fd6d3c7b24e5dda3",
+   "size": 189705
+  }
+ ]
 }
