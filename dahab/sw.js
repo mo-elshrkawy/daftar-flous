@@ -1,4 +1,4 @@
-const C='dahab-v28',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='dahab-v29',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys()
   .then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))
