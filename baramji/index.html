@@ -109,6 +109,20 @@ a{color:var(--gold)}
 .inst-row input{min-height:44px}.inst-row .check{margin:0}
 #msg button{margin-inline-start:12px;background:var(--gold);color:var(--brand-ink);border:0;font-weight:700}
 .cat-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+
+.r-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.r-chip{direction:ltr;font-variant-numeric:tabular-nums}
+.r-tasks{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.r-task{min-height:52px;font-weight:700}
+.r-steps{margin:0;padding-inline-start:22px}
+.r-steps li{margin-bottom:var(--space-2)}
+.r-warn{background:var(--surface-2);border:1px solid var(--gold);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4)}
+.r-qr{text-align:center;margin-top:var(--space-4)}
+.r-qr canvas{max-width:100%;height:auto;background:#fff;border-radius:var(--radius-m);padding:8px}
+.r-tips{margin:0;padding-inline-start:20px}
+.r-tips li{margin-bottom:var(--space-2)}
+#routerApp input[type=range]{accent-color:var(--gold);padding:0}
+#backHomeRouter{min-width:44px;min-height:44px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -119,7 +133,7 @@ a{color:var(--gold)}
     <h1>برامجي</h1>
     <p class="sub">برامجك كلها في مكان واحد، وبياناتك على جوجل بتاعك.</p>
     <div id="programs"><p class="small">بنحمّل البرامج…</p></div>
-    <p class="small">برامج تانية تتضاف هنا بعدين، كل برنامج ببياناته لوحده.</p>
+    <p class="small">كل برنامج ببياناته لوحده، وبرامج تانية تتضاف هنا بعدين.</p>
   </section>
 
   <!-- أول برنامج: دفتر الفلوس. بياناته تتحمل أول ما يتفتح بس. -->
@@ -237,6 +251,136 @@ a{color:var(--gold)}
 
   </section>
 
+  <!-- تاني برنامج: التحكم في الراوتر. كله محلي على جهاز المستخدم، من غير أي سيرفر. -->
+  <section id="routerApp" class="hidden">
+  <header class="app-head"><button class="back" id="backHomeRouter" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>التحكم في الراوتر</h1><p class="sub">كل حاجة على جهازك، ومفيش باسورد بيتبعت لأي مكان</p></div></header>
+
+  <div class="card">
+    <p style="margin:0">البرنامج ده يوصّلك لإعدادات الراوتر بسرعة ويديك أدوات محلية جاهزة. تغيير الإعدادات نفسه بيتم من صفحة الراوتر، عشان المتصفح ما يقدرش يتحكم في الراوتر مباشرة بأمان.</p>
+  </div>
+
+  <h2 class="section-title">حالة الاتصال</h2>
+  <div class="card">
+    <div class="row"><span>الاتصال بالإنترنت</span><strong id="rOnline">…</strong></div>
+    <div class="row"><span>نوع الاتصال</span><strong id="rConnType">مش معروف</strong></div>
+    <div class="row"><span>زمن الوصول التقريبي</span><strong id="rPing">لسه ما اتقاسش</strong></div>
+    <p><button class="primary" id="rPingBtn" type="button">افحص الاتصال</button></p>
+    <div class="grid">
+      <button id="rSpeedFast" type="button">قياس السرعة: Fast</button>
+      <button id="rSpeedTest" type="button">قياس السرعة: Speedtest</button>
+    </div>
+    <p class="small">قياس السرعة بيفتح موقع القياس في صفحة جديدة، والنتيجة بتتأثر ببعدك عن الراوتر وعدد الأجهزة المتصلة.</p>
+  </div>
+
+  <h2 class="section-title">افتح صفحة الراوتر</h2>
+  <div class="card">
+    <label for="rBrand">ماركة الراوتر أو الشركة</label>
+    <select id="rBrand">
+      <option value="we">WE (المصرية للاتصالات)</option>
+      <option value="huawei">Huawei</option>
+      <option value="zte">ZTE</option>
+      <option value="tplink">TP-Link</option>
+      <option value="vodafone">Vodafone</option>
+      <option value="orange">Orange</option>
+      <option value="etisalat">Etisalat</option>
+      <option value="other">أخرى / مش عارف</option>
+    </select>
+    <label>العنوان الشائع لراوترك</label>
+    <div class="r-chips" id="rGateways" role="group" aria-label="عناوين الراوتر الشائعة"></div>
+    <label for="rGateway">أو اكتب العنوان بنفسك</label>
+    <input id="rGateway" type="text" inputmode="url" dir="ltr" autocomplete="off" placeholder="192.168.1.1">
+    <p><button class="primary" id="rOpenGateway" type="button">افتح صفحة الراوتر</button></p>
+    <div class="grid">
+      <button id="rCopyGateway" type="button">انسخ العنوان</button>
+      <button id="rTryGateway" type="button">جرّب الاتصال المباشر</button>
+    </div>
+    <p class="small" id="rGatewayMsg">لازم تكون متصل بنفس شبكة الراوتر (واي فاي أو كابل) عشان الصفحة تفتح. بيانات الدخول غالبًا مكتوبة على ملصق تحت الراوتر.</p>
+  </div>
+
+  <h2 class="section-title">عايز تعمل إيه؟</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0">اختار المهمة، وهنقولك الخطوات على حسب ماركة راوترك. أسماء القوائم ممكن تختلف شوية حسب الموديل.</p>
+    <div class="r-tasks" id="rTasks" role="group" aria-label="مهام الراوتر الشائعة"></div>
+    <div id="rTaskDetail"></div>
+  </div>
+
+  <h2 class="section-title">باسورد واي فاي قوي</h2>
+  <div class="card">
+    <label for="rPassLen">طول الباسورد: <span id="rPassLenVal">16</span> حرف</label>
+    <input id="rPassLen" type="range" min="12" max="32" step="1" value="16">
+    <label class="check" for="rPassLetters"><input id="rPassLetters" type="checkbox" checked> حروف كبيرة وصغيرة</label>
+    <label class="check" for="rPassNumbers"><input id="rPassNumbers" type="checkbox" checked> أرقام</label>
+    <label class="check" for="rPassSymbols"><input id="rPassSymbols" type="checkbox"> رموز</label>
+    <p><button class="primary" id="rGenPass" type="button">اعمل باسورد جديد</button></p>
+    <label for="rPassOut">الباسورد</label>
+    <input id="rPassOut" type="text" dir="ltr" readonly placeholder="دوس «اعمل باسورد جديد»">
+    <p class="small" id="rPassStrength"></p>
+    <div class="grid">
+      <button id="rCopyPass" type="button">انسخ الباسورد</button>
+      <button id="rUsePassQr" type="button">استخدمه في كود QR</button>
+    </div>
+    <p class="small">الباسورد بيتعمل على جهازك بس، ومش بيتبعت ولا بيتحفظ في أي مكان.</p>
+  </div>
+
+  <h2 class="section-title">كود QR للواي فاي</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0">اعمل كود، واللي يصوّره بكاميرا الموبايل يتصل بالشبكة على طول من غير ما يكتب الباسورد.</p>
+    <label for="rSsid">اسم الشبكة (SSID)</label>
+    <input id="rSsid" type="text" autocomplete="off" placeholder="اسم شبكة الواي فاي بتاعتك">
+    <label for="rSecurity">نوع الحماية</label>
+    <select id="rSecurity">
+      <option value="WPA">WPA / WPA2 / WPA3 (الأشيع)</option>
+      <option value="WEP">WEP (قديم)</option>
+      <option value="nopass">من غير باسورد</option>
+    </select>
+    <div id="rQrPassWrap">
+      <label for="rQrPass">باسورد الواي فاي</label>
+      <input id="rQrPass" type="text" dir="ltr" autocomplete="off" placeholder="باسورد الشبكة الحالي">
+    </div>
+    <label class="check" for="rHidden"><input id="rHidden" type="checkbox"> الشبكة مخفية</label>
+    <p><button class="primary" id="rMakeQr" type="button">اعمل الكود</button></p>
+    <div class="r-qr hidden" id="rQrWrap">
+      <canvas id="rQrCanvas" width="288" height="288" aria-label="كود QR للاتصال بالواي فاي"></canvas>
+      <p class="small" id="rQrCaption"></p>
+      <button id="rDownloadQr" type="button">نزّل صورة الكود</button>
+    </div>
+    <p class="small">الكود بيترسم على جهازك بس. الباسورد ما بيتبعتش لأي سيرفر، ومش بيتحفظ غير لو اخترت الحفظ بنفسك تحت.</p>
+  </div>
+
+  <h2 class="section-title">أجهزتي وملاحظاتي</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0">سجّل الأجهزة اللي تعرفها عشان تلاحظ أي جهاز غريب على شبكتك. القائمة دي محفوظة على جهازك بس.</p>
+    <label for="rDevName">اسم الجهاز</label>
+    <input id="rDevName" type="text" placeholder="مثال: موبايل أحمد">
+    <label for="rDevMac">عنوان MAC (اختياري)</label>
+    <input id="rDevMac" type="text" dir="ltr" autocomplete="off" placeholder="AA:BB:CC:DD:EE:FF">
+    <label for="rDevNote">ملاحظة (اختياري)</label>
+    <input id="rDevNote" type="text" placeholder="أي ملاحظة تفتكرها بيه">
+    <p><button class="primary" id="rAddDevice" type="button">ضيف الجهاز</button></p>
+    <div id="rDevices"></div>
+  </div>
+
+  <h2 class="section-title">الحفظ على جهازك</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0">الحفظ اختياري. لو دوست «احفظ»، هنحفظ الماركة والعنوان واسم الشبكة على الجهاز ده بس عشان تلاقيهم جاهزين المرة الجاية.</p>
+    <label class="check" for="rSavePass"><input id="rSavePass" type="checkbox"> احفظ باسورد الواي فاي كمان على جهازي</label>
+    <p><button class="primary" id="rSavePrefs" type="button">احفظ اختياراتي على جهازي</button></p>
+    <button id="rClearPrefs" type="button">امسح كل المحفوظ على الجهاز</button>
+    <p class="small" id="rPrefsMsg"></p>
+  </div>
+
+  <h2 class="section-title">نصايح أمان سريعة</h2>
+  <div class="card">
+    <ul class="r-tips">
+      <li>غيّر باسورد دخول الراوتر الافتراضي، وخليه مختلف عن باسورد الواي فاي.</li>
+      <li>استخدم حماية WPA2 أو WPA3، واقفل WPS لو مش محتاجه.</li>
+      <li>باسورد الواي فاي يكون طويل ومش اسمك ولا رقم موبايلك.</li>
+      <li>قبل أي تعديل كبير، اعمل نسخة احتياطية من إعدادات الراوتر.</li>
+      <li>لو شكيت في جهاز غريب، غيّر باسورد الواي فاي ووصّل أجهزتك من جديد.</li>
+    </ul>
+  </div>
+  </section>
+
   <div id="msg" role="status"></div>
 </main>
 <script>
@@ -293,7 +437,7 @@ window.google={script:{run:makeRunner(null,null)}};
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
 
 // قائمة البرامج مضمنة من doGet، فالشاشة الرئيسية ما تعتمدش على أول نداء للسيرفر.
-var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'}];
+var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'},{id:'router',name:'التحكم في الراوتر',description:'افتح إعدادات الراوتر بسرعة، مع أدوات محلية للواي فاي.'}];
 var state={entries:[],debts:[],categories:[],totals:{}}, entryType='expense', debtDir='by_me', selectedCategory='أكل وشرب', editingEntryId=null, editingDebtId=null, editDebtDir='by_me';
 var fmt=function(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';};
 var $=function(id){return document.getElementById(id);};
@@ -574,14 +718,24 @@ function loadDaftar(){
   }).withFailureHandler(function(){}).getLinks();
 }
 function openProgram(id){
+  if(id==='router'){
+    $('home').classList.add('hidden');
+    $('daftarApp').classList.add('hidden');
+    $('routerApp').classList.remove('hidden');
+    if(location.hash!=='#router')history.replaceState(null,'','#router');
+    initRouter();
+    return;
+  }
   if(id!=='daftar'){msg('البرنامج ده لسه مش جاهز.');return;}
   $('home').classList.add('hidden');
+  $('routerApp').classList.add('hidden');
   $('daftarApp').classList.remove('hidden');
   if(location.hash!=='#daftar')history.replaceState(null,'','#daftar');
   loadDaftar();
 }
 function showHome(){
   $('daftarApp').classList.add('hidden');
+  $('routerApp').classList.add('hidden');
   $('home').classList.remove('hidden');
   history.replaceState(null,'','#');
 }
@@ -596,10 +750,14 @@ $('restore').onclick=function(){
 // الشاشة الرئيسية تعرض قائمة البرامج المضمنة بس، من غير بيانات أي برنامج.
 function renderPrograms(programs){
   $('programs').innerHTML=(programs||[]).map(function(pr){
-    return '<button class="program" data-program="'+esc(pr.id)+'" type="button">'+'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span><strong>'+
+    var icon=pr.id==='router'
+      ?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>'
+      :'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>';
+    return '<button class="program" data-program="'+esc(pr.id)+'" type="button">'+icon+'<span><strong>'+
       esc(pr.name)+'</strong><span>'+esc(pr.description)+'</span></span></button>';
   }).join('')||'<p class="small">لسه مفيش برامج.</p>';
   if(location.hash==='#daftar')openProgram('daftar');
+  else if(location.hash==='#router')openProgram('router');
 }
 if(Array.isArray(PROGRAMS_BOOT)&&PROGRAMS_BOOT.length){
   renderPrograms(PROGRAMS_BOOT);
@@ -616,6 +774,535 @@ document.addEventListener('click',function(ev){
   var id=ev.target.closest&&ev.target.closest('[data-program]');
   if(id)openProgram(id.dataset.program);
 });
+
+// ===== برنامج التحكم في الراوتر: كله محلي، من غير أي سيرفر =====
+var ROUTER_BRANDS={
+  we:{name:'WE (المصرية للاتصالات)',gateways:['192.168.1.1'],
+    wifi:'دور على قسم اسمه Network أو WLAN، وجواه Wi-Fi Settings أو SSID Settings',
+    devices:'دور على قسم اسمه Status أو DHCP، وجواه قائمة الأجهزة المتصلة (Connected Devices)',
+    system:'دور على قسم اسمه Administration أو Maintenance أو System Tools'},
+  huawei:{name:'Huawei',gateways:['192.168.8.1','192.168.1.1'],
+    wifi:'دور على قسم اسمه Wi-Fi أو WLAN Settings',
+    devices:'دور على قسم اسمه Devices أو Connected Devices، وغالبًا بيظهر في الصفحة الرئيسية',
+    system:'دور على قسم اسمه System أو Advanced ثم System Settings'},
+  zte:{name:'ZTE',gateways:['192.168.1.1'],
+    wifi:'دور على قسم اسمه Network ثم WLAN، أو Wi-Fi Settings',
+    devices:'دور على قسم اسمه Status ثم User Devices أو DHCP Clients',
+    system:'دور على قسم اسمه Administration أو Management'},
+  tplink:{name:'TP-Link',gateways:['192.168.0.1','192.168.1.1','tplinkwifi.net'],
+    wifi:'دور على قسم اسمه Wireless ثم Wireless Settings، أو Advanced ثم Wireless',
+    devices:'دور على قسم اسمه DHCP ثم DHCP Clients List، أو قائمة الأجهزة في الصفحة الرئيسية',
+    system:'دور على قسم اسمه System Tools أو Advanced ثم System'},
+  vodafone:{name:'Vodafone',gateways:['192.168.1.1'],
+    wifi:'دور على قسم اسمه Wi-Fi أو WLAN Settings',
+    devices:'دور على قسم اسمه Status أو Connected Devices',
+    system:'دور على قسم اسمه Administration أو Settings ثم System'},
+  orange:{name:'Orange',gateways:['192.168.1.1'],
+    wifi:'دور على قسم اسمه Wi-Fi أو Network ثم WLAN',
+    devices:'دور على قسم اسمه Status أو Connected Devices',
+    system:'دور على قسم اسمه Administration أو Maintenance'},
+  etisalat:{name:'Etisalat',gateways:['192.168.1.1'],
+    wifi:'دور على قسم اسمه Wi-Fi أو WLAN Settings',
+    devices:'دور على قسم اسمه Status أو Connected Devices',
+    system:'دور على قسم اسمه Administration أو Management'},
+  other:{name:'راوتر تاني',gateways:['192.168.1.1','192.168.0.1','192.168.8.1','10.0.0.1'],
+    wifi:'دور على قسم اسمه Wi-Fi أو Wireless أو WLAN',
+    devices:'دور على قسم اسمه Status أو Devices أو DHCP Clients',
+    system:'دور على قسم اسمه System أو Administration أو Maintenance'}
+};
+var ROUTER_TASKS=[
+ {id:'wifi-pass',title:'غيّر اسم وباسورد الواي فاي',area:'wifi',steps:[
+   'افتح صفحة الراوتر من الزرار اللي فوق، وسجّل دخول ببيانات الملصق اللي تحت الراوتر لو لسه ما غيرتهاش.',
+   '{wifi}.',
+   'غيّر اسم الشبكة (SSID) لاسم واضح، وحط باسورد قوي 12 حرف على الأقل. تقدر تعمل واحد من مولّد الباسورد تحت.',
+   'اتأكد إن الحماية WPA2 أو WPA3، وبعدين احفظ (Save / Apply).',
+   'الشبكة هتفصل لحظة، وصّل أجهزتك تاني بالاسم والباسورد الجديدين.'],
+  warn:'كل الأجهزة هتحتاج الباسورد الجديد، فخليه معاك قبل ما تحفظ.'},
+ {id:'hide',title:'اخفي الشبكة',area:'wifi',steps:[
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{wifi}.',
+   'دور على اختيار اسمه Hide SSID أو Broadcast SSID وشيل علامة الإظهار (أو فعّل الإخفاء حسب الموديل).',
+   'احفظ، وبعدها الشبكة مش هتظهر في البحث، وهتوصل بيها يدويًا بكتابة اسمها.'],
+  warn:'إخفاء الشبكة مش حماية حقيقية لوحده؛ الباسورد القوي أهم.'},
+ {id:'guest',title:'شبكة ضيوف',area:'wifi',steps:[
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{wifi}، ودور على اختيار اسمه Guest Network.',
+   'فعّله، وحط له اسم وباسورد مختلفين عن شبكتك الأساسية.',
+   'لو فيه اختيار لعزل الضيوف عن أجهزتك (AP Isolation) فعّله.'],
+  warn:'مش كل الموديلات فيها شبكة ضيوف؛ لو ما لقيتهاش فالموديل غالبًا ما يدعمهاش.'},
+ {id:'block',title:'احظر جهاز غريب',area:'devices',steps:[
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{devices}، وشوف الأجهزة المتصلة وعناوين MAC بتاعتها.',
+   'قارنها بقائمة «أجهزتي» اللي مسجلها تحت، وأي جهاز ما تعرفوش انسخ عنوان MAC بتاعه.',
+   'دور في إعدادات الواي فاي على MAC Filtering أو Access Control، وضيف العنوان في قائمة الحظر (Blacklist / Deny)، واحفظ.'],
+  warn:'أقوى حل لو فيه جهاز غريب فعلًا: غيّر باسورد الواي فاي، وكده كل الأجهزة هتتفصل وتتصل من جديد بالباسورد الجديد.'},
+ {id:'speed-limit',title:'حدّد سرعة جهاز',area:'devices',steps:[
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{devices} واعرف عنوان IP أو MAC للجهاز اللي عايز تحدده.',
+   'دور على قسم اسمه QoS أو Bandwidth Control أو Speed Limit.',
+   'ضيف قاعدة للجهاز وحدد أقصى سرعة تحميل ورفع، واحفظ.'],
+  warn:'مش كل الموديلات بتدعم تحديد السرعة لكل جهاز؛ لو القسم مش موجود فالموديل غالبًا ما يدعمهاش.'},
+ {id:'restart',title:'إعادة تشغيل الراوتر',area:'system',steps:[
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{system}.',
+   'دور على اختيار اسمه Reboot أو Restart ودوسه، واستنى دقيقتين لحد ما اللمبات تثبت.'],
+  warn:'تقدر كمان تفصل الكهربا 30 ثانية وتوصلها تاني، ودي أبسط طريقة.'},
+ {id:'backup',title:'نسخة احتياطية للإعدادات',area:'system',steps:[
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{system}.',
+   'دور على اختيار اسمه Backup أو Export Configuration ونزّل ملف الإعدادات.',
+   'احفظ الملف في مكان آمن، وترجعه من نفس المكان باختيار Restore أو Import.'],
+  warn:'اعمل النسخة قبل أي تعديل كبير أو تحديث، عشان ترجع بسرعة لو حاجة باظت.'},
+ {id:'update',title:'تحديث الراوتر',area:'system',steps:[
+   'اعمل نسخة احتياطية من الإعدادات الأول.',
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{system}، ودور على اختيار اسمه Firmware Upgrade أو Update.',
+   'لو فيه تحديث تلقائي فعّله، أو نزّل التحديث من موقع الشركة المصنعة لنفس موديلك بالحرف وارفعه من نفس الصفحة.'],
+  warn:'ما تفصلش الكهربا أثناء التحديث، وما تستخدمش ملف تحديث لموديل تاني.'},
+ {id:'admin-pass',title:'غيّر باسورد دخول الراوتر',area:'system',steps:[
+   'افتح صفحة الراوتر وسجّل دخول بالبيانات الحالية.',
+   '{system}، ودور على اختيار اسمه Change Password أو Account Management.',
+   'حط باسورد جديد قوي ومختلف عن باسورد الواي فاي، واحفظه في مكان آمن عندك.'],
+  warn:'لو نسيت باسورد الدخول، الحل غالبًا إعادة ضبط المصنع من زرار Reset، وده بيمسح كل الإعدادات.'},
+ {id:'wps',title:'اقفل WPS',area:'wifi',steps:[
+   'افتح صفحة الراوتر وسجّل دخول.',
+   '{wifi}، ودور على اختيار اسمه WPS.',
+   'اقفله (Disable) واحفظ.'],
+  warn:'WPS بيسهّل الاتصال بزرار، بس قفله أأمن لشبكتك.'}
+];
+var routerInited=false,routerTaskId=null;
+function routerBrand(){return ROUTER_BRANDS[$('rBrand').value]||ROUTER_BRANDS.other;}
+function renderGateways(){
+  var b=routerBrand();
+  $('rGateways').innerHTML=b.gateways.map(function(g){
+    return '<button type="button" class="r-chip'+(g===$('rGateway').value?' active':'')+'" data-gateway="'+esc(g)+'">'+esc(g)+'</button>';
+  }).join('');
+}
+function renderTasks(activeId){
+  $('rTasks').innerHTML=ROUTER_TASKS.map(function(t){
+    return '<button type="button" class="r-task'+(t.id===activeId?' active':'')+'" data-task="'+t.id+'">'+esc(t.title)+'</button>';
+  }).join('');
+}
+function showTask(id){
+  var t=null;ROUTER_TASKS.forEach(function(x){if(x.id===id)t=x;});
+  if(!t)return;
+  routerTaskId=id;
+  renderTasks(id);
+  var b=routerBrand();
+  var steps=t.steps.map(function(s){
+    return '<li>'+esc(s.replace('{wifi}',b.wifi).replace('{devices}',b.devices).replace('{system}',b.system))+'</li>';
+  }).join('');
+  $('rTaskDetail').innerHTML='<h3 class="section-title">'+esc(t.title)+' — '+esc(b.name)+'</h3>'+
+    '<ol class="r-steps">'+steps+'</ol>'+
+    (t.warn?'<p class="r-warn">'+esc(t.warn)+'</p>':'')+
+    '<p><button class="primary" id="rTaskOpen" type="button">افتح صفحة الراوتر وكمل من هناك</button></p>';
+  $('rTaskOpen').onclick=openGateway;
+}
+function validGateway(g){
+  return /^(\d{1,3}\.){3}\d{1,3}$/.test(g)||/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(g);
+}
+function openGateway(){
+  var g=$('rGateway').value.trim();
+  if(!validGateway(g)){msg('اكتب عنوان راوتر صحيح الأول، زي 192.168.1.1');return;}
+  window.open('http://'+g,'_blank','noopener');
+  $('rGatewayMsg').textContent='فتحنا http://'+g+' في صفحة جديدة. لو ما فتحتش، اتأكد إنك متصل بنفس شبكة الراوتر، وجرّب عنوان تاني من اللي فوق.';
+}
+function copyText(t,okMsg){
+  if(!t){msg('مفيش حاجة تتنسخ لسه.');return;}
+  function done(){msg(okMsg);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done,function(){msg('النسخ ما نفعش، انسخها يدويًا.');});
+  }else{
+    var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');done();}catch(e){msg('النسخ ما نفعش، انسخها يدويًا.');}
+    ta.remove();
+  }
+}
+function updateOnline(){
+  $('rOnline').textContent=navigator.onLine?'متصل':'غير متصل';
+  var c=navigator.connection;
+  if(c&&(c.effectiveType||c.downlink)){
+    $('rConnType').textContent=(c.effectiveType||'')+(c.downlink?' · سرعة تقريبية '+c.downlink+' ميجا':'');
+  }else{$('rConnType').textContent='المتصفح ما بيقولش النوع';}
+}
+function pingCheck(){
+  updateOnline();
+  if(!navigator.onLine){$('rPing').textContent='مفيش إنترنت دلوقتي';msg('إنت غير متصل بالإنترنت دلوقتي.');return;}
+  var btn=$('rPingBtn');btn.disabled=true;btn.textContent='بنفحص…';
+  var t0=Date.now();
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
+  fetch('https://www.google.com/generate_204',{mode:'no-cors',cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+  .then(function(){
+    if(timer)clearTimeout(timer);
+    $('rPing').textContent=(Date.now()-t0)+' مللي ثانية تقريبًا';
+    msg('الاتصال شغال.');
+  }).catch(function(){
+    if(timer)clearTimeout(timer);
+    $('rPing').textContent='ما قدرناش نقيس';
+    msg('ما قدرناش نوصل للإنترنت في الفحص. اتأكد من الاتصال وجرّب تاني.',true);
+  }).then(function(){btn.disabled=false;btn.textContent='افحص الاتصال';});
+}
+function tryGateway(){
+  var g=$('rGateway').value.trim();
+  if(!validGateway(g)){msg('اكتب عنوان راوتر صحيح الأول، زي 192.168.1.1');return;}
+  var btn=$('rTryGateway');btn.disabled=true;btn.textContent='بنجرب…';
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},5000):null;
+  fetch('http://'+g+'/',{mode:'no-cors',cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+  .then(function(){
+    if(timer)clearTimeout(timer);
+    $('rGatewayMsg').textContent='وصلنا لرد من '+g+'، فغالبًا ده عنوان الراوتر. التحكم نفسه من صفحة الراوتر، افتحها بالزرار اللي فوق.';
+  }).catch(function(){
+    if(timer)clearTimeout(timer);
+    $('rGatewayMsg').textContent='المتصفح منع الاتصال المباشر من صفحة آمنة (HTTPS) لعنوان محلي (HTTP)، وده طبيعي ومتوقع ومش معناه إن الراوتر بايظ. افتح صفحة الراوتر بالزرار اللي فوق وكمل من هناك.';
+  }).then(function(){btn.disabled=false;btn.textContent='جرّب الاتصال المباشر';});
+}
+// مولّد باسورد محلي
+function genPassword(){
+  var len=Number($('rPassLen').value)||16;
+  var sets=[];
+  if($('rPassLetters').checked)sets.push('ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz');
+  if($('rPassNumbers').checked)sets.push('23456789');
+  if($('rPassSymbols').checked)sets.push('!@#$%^&*()-_=+');
+  if(!sets.length){msg('اختار نوع حروف واحد على الأقل.');return '';}
+  var all=sets.join('');
+  function pick(s){
+    var a=new Uint32Array(1);crypto.getRandomValues(a);
+    return s[a[0]%s.length];
+  }
+  var chars=sets.map(pick);
+  while(chars.length<len)chars.push(pick(all));
+  for(var i=chars.length-1;i>0;i--){
+    var a=new Uint32Array(1);crypto.getRandomValues(a);
+    var j=a[0]%(i+1),tmp=chars[i];chars[i]=chars[j];chars[j]=tmp;
+  }
+  return chars.join('');
+}
+function passStrength(p){
+  if(!p)return '';
+  var kinds=0;
+  if(/[a-z]/.test(p))kinds++;if(/[A-Z]/.test(p))kinds++;
+  if(/\d/.test(p))kinds++;if(/[^A-Za-z0-9]/.test(p))kinds++;
+  if(p.length>=16&&kinds>=3)return 'قوة الباسورد: قوي جدًا.';
+  if(p.length>=12&&kinds>=2)return 'قوة الباسورد: قوي.';
+  return 'قوة الباسورد: متوسط، كبّر الطول أو ضيف رموز.';
+}
+// كود QR محلي (ترميز بايتات، تصحيح خطأ متوسط، قناع ثابت صالح للقراءة)
+var QR_ECC_PER_BLOCK=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+var QR_NUM_BLOCKS=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,38,40,43,45,47,49,51];
+function qrRawModules(ver){
+  var result=(16*ver+128)*ver+64;
+  if(ver>=2){
+    var numAlign=Math.floor(ver/7)+2;
+    result-=(25*numAlign-10)*numAlign-55;
+    if(ver>=7)result-=36;
+  }
+  return result;
+}
+function qrDataCodewords(ver){
+  return Math.floor(qrRawModules(ver)/8)-QR_ECC_PER_BLOCK[ver]*QR_NUM_BLOCKS[ver];
+}
+function qrGfMultiply(x,y){
+  var z=0;
+  for(var i=7;i>=0;i--){
+    z=(z<<1)^((z>>>7)*0x11D);
+    if(((y>>>i)&1)!==0)z^=x;
+  }
+  return z;
+}
+function qrRsDivisor(degree){
+  var result=[];for(var i=0;i<degree-1;i++)result.push(0);result.push(1);
+  var root=1;
+  for(var k=0;k<degree;k++){
+    for(var j=0;j<result.length;j++){
+      result[j]=qrGfMultiply(result[j],root);
+      if(j+1<result.length)result[j]^=result[j+1];
+    }
+    root=qrGfMultiply(root,0x02);
+  }
+  return result;
+}
+function qrRsRemainder(data,divisor){
+  var result=divisor.map(function(){return 0;});
+  data.forEach(function(b){
+    var factor=b^result.shift();result.push(0);
+    divisor.forEach(function(coef,i){result[i]^=qrGfMultiply(coef,factor);});
+  });
+  return result;
+}
+function qrEncode(text){
+  var bytes=Array.from(new TextEncoder().encode(text));
+  var ver=1;
+  for(;ver<=40;ver++){
+    var countBits=ver<=9?8:16;
+    if(4+countBits+bytes.length*8<=qrDataCodewords(ver)*8)break;
+  }
+  if(ver>40)throw new Error('النص طويل على كود QR.');
+  var bits=[];
+  function pushBits(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>>i)&1);}
+  pushBits(0x4,4);pushBits(bytes.length,ver<=9?8:16);
+  bytes.forEach(function(b){pushBits(b,8);});
+  var capBits=qrDataCodewords(ver)*8;
+  pushBits(0,Math.min(4,capBits-bits.length));
+  pushBits(0,(8-bits.length%8)%8);
+  for(var pad=0xEC;bits.length<capBits;pad^=0xEC^0x11)pushBits(pad,8);
+  var data=[];
+  for(var i=0;i<bits.length;i+=8){
+    var byte=0;for(var j=0;j<8;j++)byte=(byte<<1)|bits[i+j];
+    data.push(byte);
+  }
+  // تقسيم الكتل وتشابكها مع أكواد تصحيح الخطأ
+  var numBlocks=QR_NUM_BLOCKS[ver],eccLen=QR_ECC_PER_BLOCK[ver];
+  var rawCodewords=Math.floor(qrRawModules(ver)/8);
+  var numShort=numBlocks-rawCodewords%numBlocks;
+  var shortLen=Math.floor(rawCodewords/numBlocks);
+  var divisor=qrRsDivisor(eccLen);
+  var blocks=[],k=0;
+  for(var bi=0;bi<numBlocks;bi++){
+    var datLen=shortLen-eccLen+(bi<numShort?0:1);
+    var dat=data.slice(k,k+datLen);k+=datLen;
+    var ecc=qrRsRemainder(dat,divisor);
+    if(bi<numShort)dat.push(0);
+    blocks.push(dat.concat(ecc));
+  }
+  var result=[];
+  for(var ci=0;ci<blocks[0].length;ci++){
+    blocks.forEach(function(block,bi2){
+      if(ci!==shortLen-eccLen||bi2>=numShort)result.push(block[ci]);
+    });
+  }
+  return {version:ver,codewords:result};
+}
+function qrMatrix(text){
+  var enc=qrEncode(text),ver=enc.version,size=ver*4+17;
+  var modules=[],isFunc=[];
+  for(var r=0;r<size;r++){modules.push(new Array(size).fill(false));isFunc.push(new Array(size).fill(false));}
+  function set(x,y,dark){
+    if(0<=x&&x<size&&0<=y&&y<size){modules[y][x]=dark;isFunc[y][x]=true;}
+  }
+  // أنماط التوقيت
+  for(var i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+  // أنماط الزوايا
+  function finder(x,y){
+    for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){
+      var dist=Math.max(Math.abs(dx),Math.abs(dy));
+      set(x+dx,y+dy,dist!==2&&dist!==4);
+    }
+  }
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  // أنماط المحاذاة
+  var align=[];
+  if(ver>1){
+    var num=Math.floor(ver/7)+2;
+    var step=ver===32?26:Math.floor((ver*4+num*2+1)/(num*2-2))*2;
+    align=[6];
+    for(var pos=size-7;align.length<num;pos-=step)align.splice(1,0,pos);
+  }
+  align.forEach(function(y,ai){align.forEach(function(x,aj){
+    if(!((ai===0&&aj===0)||(ai===0&&aj===align.length-1)||(ai===align.length-1&&aj===0))){
+      for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)
+        set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+  });});
+  // حجز بتات الشكل والإصدار
+  function drawFormat(mask){
+    var data=mask; // تصحيح متوسط = 0
+    var rem=data;
+    for(var i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+    var bits=((data<<10)|rem)^0x5412;
+    function bit(i2){return ((bits>>>i2)&1)!==0;}
+    for(var i3=0;i3<=5;i3++)set(8,i3,bit(i3));
+    set(8,7,bit(6));set(8,8,bit(7));set(7,8,bit(8));
+    for(var i4=9;i4<15;i4++)set(14-i4,8,bit(i4));
+    for(var i5=0;i5<8;i5++)set(size-1-i5,8,bit(i5));
+    for(var i6=8;i6<15;i6++)set(8,size-15+i6,bit(i6));
+    set(8,size-8,true);
+  }
+  drawFormat(0);
+  if(ver>=7){
+    var rem2=ver;
+    for(var vi=0;vi<12;vi++)rem2=(rem2<<1)^((rem2>>>11)*0x1F25);
+    var vbits=(ver<<12)|rem2;
+    for(var vj=0;vj<18;vj++){
+      var dark=((vbits>>>vj)&1)!==0;
+      set(size-11+vj%3,Math.floor(vj/3),dark);
+      set(Math.floor(vj/3),size-11+vj%3,dark);
+    }
+  }
+  // وضع البيانات بتعرج، مع قناع 0
+  var dataBits=[];
+  enc.codewords.forEach(function(b){for(var i=7;i>=0;i--)dataBits.push((b>>>i)&1);});
+  var bitIdx=0;
+  for(var right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(var vert=0;vert<size;vert++){
+      for(var j=0;j<2;j++){
+        var x=right-j;
+        var upward=((right+1)&2)===0;
+        var y=upward?size-1-vert:vert;
+        if(!isFunc[y][x]){
+          var dark=bitIdx<dataBits.length&&dataBits[bitIdx++]===1;
+          if((x+y)%2===0)dark=!dark;
+          modules[y][x]=dark;
+        }
+      }
+    }
+  }
+  return modules;
+}
+function wifiQrText(ssid,security,password,hidden){
+  function escWifi(s){return s.replace(/([\\;,:"])/g,'\\$1');}
+  var t='WIFI:T:'+security+';S:'+escWifi(ssid)+';';
+  if(security!=='nopass')t+='P:'+escWifi(password)+';';
+  if(hidden)t+='H:true;';
+  return t+';';
+}
+function makeQr(){
+  var ssid=$('rSsid').value.trim(),security=$('rSecurity').value,pass=$('rQrPass').value;
+  if(!ssid){msg('اكتب اسم الشبكة الأول.');return;}
+  if(security==='WPA'&&(pass.length<8||pass.length>63)){
+    msg('باسورد WPA لازم يكون من 8 لـ63 حرف.');return;
+  }
+  if(security!=='nopass'&&!pass){msg('اكتب باسورد الواي فاي الأول.');return;}
+  var modules;
+  try{modules=qrMatrix(wifiQrText(ssid,security,pass,$('rHidden').checked));}
+  catch(e){msg(e.message||'ما قدرناش نعمل الكود.',true);return;}
+  var canvas=$('rQrCanvas'),ctx=canvas.getContext('2d');
+  var quiet=4,total=modules.length+quiet*2;
+  var scale=Math.floor(canvas.width/total),offset=Math.floor((canvas.width-scale*total)/2);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#000000';
+  modules.forEach(function(row,y){row.forEach(function(dark,x){
+    if(dark)ctx.fillRect(offset+(x+quiet)*scale,offset+(y+quiet)*scale,scale,scale);
+  });});
+  $('rQrWrap').classList.remove('hidden');
+  $('rQrCaption').textContent='شبكة «'+ssid+'» — صوّر الكود بكاميرا الموبايل للاتصال.';
+  msg('الكود جاهز.');
+}
+// أجهزة محفوظة محليًا بس
+var ROUTER_DEVICES_KEY='baramji.router.devices.v1';
+var ROUTER_PREFS_KEY='baramji.router.prefs.v1';
+function loadDevices(){
+  try{return JSON.parse(localStorage.getItem(ROUTER_DEVICES_KEY))||[];}catch(e){return [];}
+}
+function renderDevices(){
+  var list=loadDevices();
+  $('rDevices').innerHTML=list.length?list.map(function(d,i){
+    return '<div class="row"><div><strong>'+esc(d.name)+'</strong>'+
+      (d.mac?'<div class="small" dir="ltr">'+esc(d.mac)+'</div>':'')+
+      (d.note?'<div class="small">'+esc(d.note)+'</div>':'')+
+      '</div><button class="del" type="button" data-del-device="'+i+'">احذف</button></div>';
+  }).join(''):'<p class="small">لسه ما سجلتش أجهزة. ضيف أول جهاز تعرفه.</p>';
+}
+function savePrefs(){
+  var prefs={brand:$('rBrand').value,gateway:$('rGateway').value.trim(),
+    ssid:$('rSsid').value.trim(),security:$('rSecurity').value,hidden:$('rHidden').checked};
+  if($('rSavePass').checked)prefs.password=$('rQrPass').value;
+  try{
+    localStorage.setItem(ROUTER_PREFS_KEY,JSON.stringify(prefs));
+    $('rPrefsMsg').textContent='اتحفظت اختياراتك على الجهاز ده بس'+($('rSavePass').checked?'، وباسورد الواي فاي معاها زي ما اخترت.':'. الباسورد ما اتحفظش.');
+    msg('اتحفظت اختياراتك على جهازك.');
+  }catch(e){msg('الحفظ ما نفعش على الجهاز ده.',true);}
+}
+function loadPrefs(){
+  var prefs=null;
+  try{prefs=JSON.parse(localStorage.getItem(ROUTER_PREFS_KEY));}catch(e){}
+  if(!prefs)return;
+  if(ROUTER_BRANDS[prefs.brand])$('rBrand').value=prefs.brand;
+  if(prefs.gateway)$('rGateway').value=prefs.gateway;
+  if(prefs.ssid)$('rSsid').value=prefs.ssid;
+  if(prefs.security)$('rSecurity').value=prefs.security;
+  $('rHidden').checked=!!prefs.hidden;
+  if(prefs.password){$('rQrPass').value=prefs.password;$('rSavePass').checked=true;}
+  $('rPrefsMsg').textContent='لقينا اختيارات محفوظة على الجهاز ده وحمّلناها.';
+}
+function initRouter(){
+  if(routerInited)return;routerInited=true;
+  loadPrefs();
+  if(!$('rGateway').value)$('rGateway').value=routerBrand().gateways[0];
+  renderGateways();renderTasks(null);renderDevices();updateOnline();
+  $('rQrPassWrap').classList.toggle('hidden',$('rSecurity').value==='nopass');
+  $('backHomeRouter').onclick=showHome;
+  $('rBrand').onchange=function(){
+    $('rGateway').value=routerBrand().gateways[0];
+    renderGateways();
+    if(routerTaskId)showTask(routerTaskId);
+  };
+  $('rGateways').addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-gateway]');
+    if(b){$('rGateway').value=b.dataset.gateway;renderGateways();}
+  });
+  $('rGateway').addEventListener('input',renderGateways);
+  $('rOpenGateway').onclick=openGateway;
+  $('rCopyGateway').onclick=function(){copyText($('rGateway').value.trim(),'اتنسخ العنوان.');};
+  $('rTryGateway').onclick=tryGateway;
+  $('rPingBtn').onclick=pingCheck;
+  $('rSpeedFast').onclick=function(){window.open('https://fast.com','_blank','noopener');};
+  $('rSpeedTest').onclick=function(){window.open('https://www.speedtest.net','_blank','noopener');};
+  $('rTasks').addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-task]');
+    if(b)showTask(b.dataset.task);
+  });
+  $('rPassLen').addEventListener('input',function(){$('rPassLenVal').textContent=$('rPassLen').value;});
+  $('rGenPass').onclick=function(){
+    var p=genPassword();if(!p)return;
+    $('rPassOut').value=p;$('rPassStrength').textContent=passStrength(p);
+  };
+  $('rCopyPass').onclick=function(){copyText($('rPassOut').value,'اتنسخ الباسورد.');};
+  $('rUsePassQr').onclick=function(){
+    if(!$('rPassOut').value){msg('اعمل باسورد الأول.');return;}
+    if($('rSecurity').value==='nopass')$('rSecurity').value='WPA';
+    $('rQrPassWrap').classList.remove('hidden');
+    $('rQrPass').value=$('rPassOut').value;
+    msg('حطينا الباسورد في خانة كود QR. ما تنساش تغيّره في الراوتر نفسه الأول.');
+    $('rSsid').scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  $('rSecurity').onchange=function(){
+    $('rQrPassWrap').classList.toggle('hidden',$('rSecurity').value==='nopass');
+  };
+  $('rMakeQr').onclick=makeQr;
+  $('rDownloadQr').onclick=function(){
+    var a=document.createElement('a');
+    a.href=$('rQrCanvas').toDataURL('image/png');
+    a.download='wifi-qr.png';a.click();
+  };
+  $('rAddDevice').onclick=function(){
+    var name=$('rDevName').value.trim();
+    if(!name){msg('اكتب اسم الجهاز الأول.');return;}
+    var mac=$('rDevMac').value.trim().toUpperCase();
+    if(mac&&!/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/.test(mac)){
+      msg('عنوان MAC شكله مش مظبوط. اكتبه زي AA:BB:CC:DD:EE:FF أو سيبه فاضي.');return;
+    }
+    var list=loadDevices();
+    list.push({name:name,mac:mac,note:$('rDevNote').value.trim()});
+    try{localStorage.setItem(ROUTER_DEVICES_KEY,JSON.stringify(list));}
+    catch(e){msg('الحفظ ما نفعش على الجهاز ده.',true);return;}
+    $('rDevName').value='';$('rDevMac').value='';$('rDevNote').value='';
+    renderDevices();msg('اتضاف الجهاز لقائمتك على جهازك.');
+  };
+  $('rDevices').addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-del-device]');
+    if(!b)return;
+    var list=loadDevices();list.splice(Number(b.dataset.delDevice),1);
+    try{localStorage.setItem(ROUTER_DEVICES_KEY,JSON.stringify(list));}catch(e){}
+    renderDevices();msg('اتحذف الجهاز من قائمتك.');
+  });
+  $('rSavePrefs').onclick=savePrefs;
+  $('rClearPrefs').onclick=function(){
+    if(!confirm('تمسح كل المحفوظ لبرنامج الراوتر على الجهاز ده؟ قائمة الأجهزة والاختيارات هتتمسح.'))return;
+    try{
+      localStorage.removeItem(ROUTER_PREFS_KEY);
+      localStorage.removeItem(ROUTER_DEVICES_KEY);
+    }catch(e){}
+    $('rQrPass').value='';$('rSavePass').checked=false;
+    renderDevices();
+    $('rPrefsMsg').textContent='اتمسح كل المحفوظ على الجهاز ده.';
+    msg('اتمسح المحفوظ.');
+  };
+  window.addEventListener('online',updateOnline);
+  window.addEventListener('offline',updateOnline);
+}
 </script>
 </body>
 </html>
