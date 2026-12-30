@@ -148,35 +148,54 @@ a{color:var(--gold)}
 .r-tips li{margin-bottom:var(--space-2)}
 #routerApp input[type=range]{accent-color:var(--gold);padding:0;min-height:44px}
 #backHomeRouter{min-width:44px;min-height:44px}
-.search{font-size:16px}
-.month-summary{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-4);margin-bottom:var(--space-4)}
-.month-summary h3{margin:0 0 var(--space-3);font-size:17px}
-.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
-.month-grid .label{font-size:16px}
-.month-grid .num{font-size:18px;overflow-wrap:anywhere}
+/* سجل الحركات: تسلسل بصري واحد هادي، من غير كروت متكدسة ولا شارات صاخبة. */
+#tab-list .section-title{margin:var(--space-4) 0 var(--space-2)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.month-summary{border-block:1px solid var(--line);padding:var(--space-3) 0;margin-bottom:var(--space-4)}
+.month-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
+.month-head h3{margin:0;font-size:16px;font-weight:700}
+.month-head span{color:var(--muted);font-size:16px}
+.month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.month-grid>div{padding-inline:var(--space-3)}
+.month-grid>div:first-child{padding-inline-start:0}
+.month-grid>div+div{border-inline-start:1px solid var(--line)}
+.month-grid .label{font-size:16px;line-height:1.4}
+.month-grid .num{font-size:17px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .month-note{color:var(--muted);font-size:16px;margin:var(--space-2) 0 0}
-.entry-filters{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-2);margin-bottom:var(--space-3)}
-.entry-filters button{min-height:52px;padding:var(--space-2) 4px;font-size:16px;font-weight:700}
-.entry-filters button.active{background:var(--gold);color:var(--brand-ink);border-color:var(--gold)}
-.day-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px var(--space-3)}
-.day-totals{color:var(--muted);font-size:16px;font-weight:400;font-variant-numeric:tabular-nums}
-.day-totals b{font-weight:700}
-.entry-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-3);align-items:start;padding:var(--space-3);border-bottom:1px solid var(--line)}
-.entry-row:last-child{border-bottom:0}
-.entry-main{min-width:0}
-.entry-title{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;font-size:17px}
-.entry-badge{font-size:16px;font-weight:700;line-height:1.4;padding:0 var(--space-2);border:1px solid currentColor;border-radius:99px;white-space:nowrap}
-.badge-income{color:var(--green);background:rgba(95,201,139,.12)}
-.badge-expense{color:var(--danger);background:rgba(224,122,99,.12)}
-.badge-debt{color:var(--gold);background:rgba(198,174,121,.12)}
-.entry-note{color:var(--muted);font-size:16px;overflow-wrap:anywhere;margin-top:2px}
-.entry-meta{color:var(--muted);font-size:16px;margin-top:2px}
-.entry-side{text-align:end;min-width:108px}
-.entry-amount{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.entry-filters{display:flex;flex-wrap:nowrap;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;margin-bottom:var(--space-3);padding-bottom:2px}
+.entry-filters::-webkit-scrollbar{display:none}
+.entry-filters button{flex:0 0 auto;min-height:44px;padding:var(--space-2) var(--space-3);border-radius:99px;background:transparent;font-size:16px;font-weight:600;color:var(--muted)}
+.entry-filters button.active{background:var(--gold);color:var(--brand-ink);border-color:var(--gold);font-weight:700}
+.search{font-size:16px;min-height:48px;border-radius:12px;margin-bottom:var(--space-4)}
+.day-section{margin-bottom:var(--space-6)}
+.day-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);background:transparent;padding:0 0 var(--space-2);border-bottom:1px solid var(--line)}
+.day-head .day-name{font-size:16px;font-weight:700;white-space:nowrap}
+.day-net{color:var(--muted);font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.day-net b{font-weight:700}
+.ledger-list{border-top:1px solid var(--line)}
+.entry-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:var(--space-3);align-items:start;padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
+.day-section .entry-row:last-child{border-bottom:0}
+.entry-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.entry-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-income{color:var(--green);background:rgba(95,201,139,.12)}
+.icon-expense{color:var(--danger);background:rgba(224,122,99,.12)}
+.icon-debt{color:var(--gold);background:rgba(198,174,121,.12)}
+.entry-main{min-width:0;padding-top:2px}
+.entry-title{font-size:16px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.entry-note{color:var(--muted);font-size:16px;line-height:1.55;overflow-wrap:anywhere;margin-top:2px}
+.entry-meta{color:var(--muted);font-size:16px;line-height:1.55;margin-top:2px}
+.entry-side{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.entry-amount{font-size:16px;font-weight:700;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:2px}
+.entry-amount small{color:var(--muted);font-size:13px;font-weight:400}
 .entry-amount.debt{color:var(--gold)}
-.entry-actions{display:flex;gap:2px;justify-content:flex-end}
-.entry-actions button{min-width:44px;min-height:44px;padding:4px var(--space-2);font-size:16px}
-.empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-6) var(--space-4);text-align:center}
+.entry-menu{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;border-radius:12px}
+.entry-menu:active{background:var(--surface-2);color:var(--ink)}
+.entry-actions{grid-column:1/-1;display:flex;gap:var(--space-2);margin-top:var(--space-2)}
+.entry-actions.hidden{display:none}
+.entry-actions button{flex:1;min-height:44px;border-radius:12px;background:var(--surface);font-size:16px;font-weight:700}
+.entry-actions .edit-btn{color:var(--gold)}
+.entry-actions .del{color:var(--danger)}
+.empty-state{border-block:1px solid var(--line);padding:var(--space-6) var(--space-4);text-align:center}
 .empty-state strong{display:block;font-size:18px;margin-bottom:var(--space-1)}
 .empty-state p{color:var(--muted);font-size:16px;margin:0}
 .empty-state button{margin-top:var(--space-4);min-height:48px;font-weight:700}
@@ -547,6 +566,23 @@ function dayLabel(day){
   if(diff===1)return 'إمبارح · '+text;
   return text;
 }
+function dayLabelShort(day){
+  var parts=String(day||'').split('-');
+  if(parts.length!==3)return String(day||'');
+  var d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+  if(isNaN(d.getTime()))return String(day||'');
+  var today=new Date();today.setHours(0,0,0,0);
+  var diff=Math.round((today-d)/86400000);
+  if(diff===0)return 'النهاردة';
+  if(diff===1)return 'إمبارح';
+  var opts={weekday:'long',day:'numeric',month:'long'};
+  if(d.getFullYear()!==today.getFullYear())opts.year='numeric';
+  return d.toLocaleDateString('ar-EG',opts);
+}
+function entryIcon(kind){
+  var path=kind==='income'?'M12 4v13M6 11l6 6 6-6':(kind==='debt'?'M4 8h13M14 4l4 4-4 4M20 16H7M10 12l-4 4 4 4':'M12 20V7M6 13l6-6 6 6');
+  return '<span class="entry-icon icon-'+kind+'" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span>';
+}
 function syncEntryFilterButtons(){
   document.querySelectorAll('[data-entry-filter]').forEach(function(b){
     var on=b.dataset.entryFilter===entryFilter;
@@ -555,16 +591,16 @@ function syncEntryFilterButtons(){
 }
 function entryRow(e,hideDate){
   var kind=entryKind(e), signed=(e.type==='income'?1:-1)*(Number(e.amount)||0);
-  return '<div class="entry-row"><div class="entry-main">'+
-    '<div class="entry-title"><strong>'+esc(e.category)+'</strong>'+
-    '<span class="entry-badge badge-'+kind+'">'+entryKindLabel(e)+'</span></div>'+
+  return '<div class="entry-row">'+entryIcon(kind)+'<div class="entry-main">'+
+    '<div class="entry-title">'+esc(e.category)+'<span class="sr-only">، '+entryKindLabel(e)+'</span></div>'+
     (e.note?'<div class="entry-note">'+esc(e.note)+'</div>':'')+
-    (hideDate?'':'<div class="entry-meta">'+esc(dayLabel(e.date))+'</div>')+
+    (hideDate?'':'<div class="entry-meta">'+esc(dayLabelShort(e.date))+'</div>')+
     '</div><div class="entry-side">'+
-    '<div class="entry-amount '+(kind==='debt'?'debt':(e.type==='income'?'in':'out'))+'">'+signedFmt(signed)+'</div>'+
-    '<div class="entry-actions">'+(e.source==='debt'?'':'<button type="button" class="edit-btn" data-edit-entry="'+e.id+'">تعديل</button>')+
+    '<div class="entry-amount '+(kind==='debt'?'debt':(e.type==='income'?'in':'out'))+'">'+signedNum(signed)+' <small>ج.م</small></div>'+
+    '<button type="button" class="entry-menu" data-entry-menu="'+e.id+'" aria-expanded="false" aria-label="إجراءات حركة '+esc(e.category)+'">\u22EE</button>'+
+    '</div><div class="entry-actions hidden">'+(e.source==='debt'?'':'<button type="button" class="edit-btn" data-edit-entry="'+e.id+'">تعديل</button>')+
     '<button type="button" class="del" data-del-entry="'+e.id+'" aria-label="احذف حركة '+esc(e.category)+'">حذف</button></div>'+
-    '</div></div>';
+    '</div>';
 }
 function render(){
   renderCategories();
@@ -579,7 +615,7 @@ function render(){
     if(!entryQuery)return true;
     return (e.category+' '+(e.note||'')+' '+e.date+' '+entryKindLabel(e)).indexOf(entryQuery)>-1;
   });
-  $('latestEntries').innerHTML=sortedEntries.length?'<div class="day-group">'+sortedEntries.slice(0,5).map(function(e){return entryRow(e,false);}).join('')+'</div>':'<p class="small">لسه مفيش حركات.</p>';
+  $('latestEntries').innerHTML=sortedEntries.length?'<div class="ledger-list">'+sortedEntries.slice(0,5).map(function(e){return entryRow(e,false);}).join('')+'</div>':'<p class="small">لسه مفيش حركات.</p>';
   if(visibleEntries.length){
     var groups={},order=[];
     visibleEntries.forEach(function(e){if(!groups[e.date]){groups[e.date]=[];order.push(e.date);}groups[e.date].push(e);});
@@ -587,8 +623,8 @@ function render(){
       var dayIn=0,dayOut=0;
       groups[day].forEach(function(e){if(e.type==='income')dayIn+=Number(e.amount)||0;else dayOut+=Number(e.amount)||0;});
       var dayNet=dayIn-dayOut;
-      return '<div class="day-group"><div class="day-head"><span>'+esc(dayLabel(day))+'</span>'+
-        '<span class="day-totals">داخل <b class="in">'+signedNum(dayIn)+'</b> · خارج <b class="out">'+signedNum(-dayOut)+'</b> · صافي <b class="'+(dayNet<0?'out':'in')+'">'+signedNum(dayNet)+'</b> ج.م</span></div>'+
+      return '<div class="day-section"><div class="day-head"><span class="day-name">'+esc(dayLabelShort(day))+'</span>'+
+        '<span class="day-net">الصافي <b class="'+(dayNet<0?'out':'in')+'">'+signedNum(dayNet)+'</b> ج.م</span></div>'+
         groups[day].map(function(e){return entryRow(e,true);}).join('')+'</div>';
     }).join('');
   }else if(state.entries.length){
@@ -625,12 +661,12 @@ function render(){
   });
   var monthNet=mIn-mOut;
   $('monthSummary').innerHTML=state.entries.length?
-    '<div class="month-summary"><h3>ملخص '+esc(nowDate.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}))+'</h3>'+
+    '<div class="month-summary"><div class="month-head"><h3>ملخص '+esc(nowDate.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}))+'</h3><span>ج.م</span></div>'+
     '<div class="month-grid">'+
-    '<div><div class="label">دخل الشهر</div><div class="num in">'+signedFmt(mIn)+'</div></div>'+
-    '<div><div class="label">مصروف الشهر</div><div class="num out">'+signedFmt(-mOut)+'</div></div>'+
-    '<div><div class="label">الصافي</div><div class="num '+(monthNet<0?'out':'in')+'">'+signedFmt(monthNet)+'</div></div>'+
-    '</div><p class="month-note">من غير حركات الديون والأقساط، دي في فلترها لوحدها.</p></div>':'';
+    '<div><div class="label">الدخل</div><div class="num in">'+signedNum(mIn)+'</div></div>'+
+    '<div><div class="label">المصروف</div><div class="num out">'+signedNum(-mOut)+'</div></div>'+
+    '<div><div class="label">الصافي</div><div class="num '+(monthNet<0?'out':'in')+'">'+signedNum(monthNet)+'</div></div>'+
+    '</div><p class="month-note">من غير الديون والأقساط.</p></div>':'';
   var max=Math.max.apply(null,Object.keys(cats).map(function(k){return cats[k];}).concat([1]));
   $('report').innerHTML='<div class="grid"><div><div class="label">دخل الشهر</div><div class="num in">'+fmt(mIn)+
     '</div></div><div><div class="label">مصروف الشهر</div><div class="num out">'+fmt(mOut)+'</div></div></div>'+
@@ -783,6 +819,14 @@ document.addEventListener('click',function(ev){
   var ds=ev.target.dataset||{};
   if(ds.clearEntries){entryFilter='all';entryQuery='';$('entrySearch').value='';syncEntryFilterButtons();render();}
   if(ds.retryDaftar){$('entries').innerHTML='<p class="small">بنحمّل الحركات…</p>';loadDaftar();}
+  if(ds.entryMenu){
+    var row=ev.target.closest?ev.target.closest('.entry-row'):null;
+    var box=row?row.querySelector('.entry-actions'):null;
+    var willOpen=box&&box.classList.contains('hidden');
+    document.querySelectorAll('.entry-actions').forEach(function(x){x.classList.add('hidden');});
+    document.querySelectorAll('[data-entry-menu]').forEach(function(x){x.setAttribute('aria-expanded','false');});
+    if(box&&willOpen){box.classList.remove('hidden');ev.target.setAttribute('aria-expanded','true');}
+  }
   if(ds.editEntry)openEditEntry(ds.editEntry);
   if(ds.editDebt)openEditDebt(ds.editDebt);
   if(ds.delEntry&&confirm('تحذف الحركة دي؟')){
