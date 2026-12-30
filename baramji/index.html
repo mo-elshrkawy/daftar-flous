@@ -104,6 +104,11 @@ a{color:var(--gold)}
 #dashExpense{color:var(--danger);border-color:var(--danger)}#dashIncome{color:var(--green);border-color:var(--green)}
 .mini-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-4);margin-bottom:12px}
 .search{margin-bottom:14px}.report-row{margin:14px 0}.report-row .row{min-height:40px;border:0;padding:0}
+.edit-btn{color:var(--gold);border:0;background:none;min-height:44px;font-weight:700}
+.inst-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.inst-row input{min-height:44px}.inst-row .check{margin:0}
+#msg button{margin-inline-start:12px;background:var(--gold);color:var(--brand-ink);border:0;font-weight:700}
+.cat-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -147,7 +152,7 @@ a{color:var(--gold)}
     <button data-tab="report"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>التقارير</button>
   </nav>
 
-  <div class="sheet-wrap hidden" id="addSheet"><section class="sheet" id="tab-add" role="dialog" aria-modal="true" aria-label="ضيف حركة"><div class="sheet-handle"></div><div class="sheet-head"><h2>ضيف حركة</h2><button id="closeAdd" type="button" aria-label="اقفل">✕</button></div>
+  <div class="sheet-wrap hidden" id="addSheet"><section class="sheet" id="tab-add" role="dialog" aria-modal="true" aria-label="ضيف حركة"><div class="sheet-handle"></div><div class="sheet-head"><h2 id="addSheetTitle">ضيف حركة</h2><button id="closeAdd" type="button" aria-label="اقفل">✕</button></div>
     <div class="grid">
       <button id="typeExpense" class="active" type="button">صرفت</button>
       <button id="typeIncome" type="button">جالي</button>
@@ -155,22 +160,39 @@ a{color:var(--gold)}
     <label for="amount">المبلغ</label>
     <input class="amount-input" id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
     <label>الفئة</label>
-    <div class="cat-grid" id="categoryGrid" role="group" aria-label="الفئة">
-      <button type="button" data-cat="أكل وشرب" class="active">أكل وشرب</button>
-      <button type="button" data-cat="مواصلات">مواصلات</button>
-      <button type="button" data-cat="بيت">بيت</button>
-      <button type="button" data-cat="صحة">صحة</button>
-      <button type="button" data-cat="تعليم">تعليم</button>
-      <button type="button" data-cat="شغل">شغل</button>
-      <button type="button" data-cat="مرتب">مرتب</button>
-      <button type="button" data-cat="فواتير">فواتير</button>
-      <button type="button" data-cat="أخرى">أخرى</button>
-    </div>
+    <div class="cat-grid" id="categoryGrid" role="group" aria-label="الفئة"></div>
     <label for="date">التاريخ</label>
     <input id="date" type="date">
     <label for="note">ملاحظة</label>
     <input id="note" type="text" placeholder="اختياري">
     <p><button class="primary" id="saveEntry">سجّل</button></p>
+  </section></div>
+
+  <div class="sheet-wrap hidden" id="debtSheet"><section class="sheet" role="dialog" aria-modal="true" aria-label="تعديل دين"><div class="sheet-handle"></div><div class="sheet-head"><h2>تعديل الدين والأقساط</h2><button id="closeDebtSheet" type="button" aria-label="اقفل">✕</button></div>
+    <div class="grid">
+      <button id="editDirByMe" type="button">عليّا</button>
+      <button id="editDirToMe" type="button">ليّا</button>
+    </div>
+    <label for="editPerson">الشخص</label>
+    <input id="editPerson" type="text">
+    <label for="editDebtAmount">المبلغ</label>
+    <input id="editDebtAmount" type="number" inputmode="decimal" min="0" step="0.01">
+    <label for="editDebtPaid">المسدد لحد دلوقتي</label>
+    <input id="editDebtPaid" type="number" inputmode="decimal" min="0" step="0.01">
+    <label for="editDueDate">ميعاد السداد</label>
+    <input id="editDueDate" type="date">
+    <label for="editDebtNote">ملاحظة</label>
+    <input id="editDebtNote" type="text" placeholder="اختياري">
+    <label class="check" for="editDebtAffects"><input id="editDebtAffects" type="checkbox">
+      الفلوس اتحركت وتأثر على الرصيد</label>
+    <h3 class="section-title">جدول الأقساط</h3>
+    <div id="installmentsEditor"></div>
+    <div class="grid">
+      <button id="addInstallment" type="button">ضيف قسط</button>
+      <button id="splitInstallments" type="button">قسّم تلقائي</button>
+    </div>
+    <p class="small">علّم «تم» على القسط المسدد، والمسدد هيتحسب من الجدول. الحفظ يعمل نسخة أمان الأول ويحدّث الرصيد من غير تكرار.</p>
+    <p><button class="primary" id="saveDebtEdit">احفظ التعديل</button></p>
   </section></div>
 
   <section class="hidden" id="tab-list"><h2 class="section-title">الحركات</h2><input class="search" id="entrySearch" type="search" placeholder="دوّر في الحركات…"><div id="entries"></div></section>
@@ -186,6 +208,9 @@ a{color:var(--gold)}
     <input id="debtAmount" type="number" inputmode="decimal" min="0" step="0.01">
     <label for="dueDate">ميعاد السداد</label>
     <input id="dueDate" type="date">
+    <label for="debtInstCount">عدد الأقساط (اختياري)</label>
+    <input id="debtInstCount" type="number" inputmode="numeric" min="1" max="60" step="1" placeholder="1">
+    <p class="small">لو كتبت عدد أقساط، المبلغ هيتقسم عليها شهريًا من ميعاد السداد، وتقدر تعدّل الجدول بعدين بدوسة على الدين.</p>
     <label class="check" for="debtAffects"><input id="debtAffects" type="checkbox" checked>
       الفلوس اتحركت دلوقتي وتأثر على الرصيد</label>
     <p class="small">لو شلت العلامة، الدين يتسجل بس والرصيد ما يتغيرش.</p>
@@ -197,6 +222,9 @@ a{color:var(--gold)}
 
   <section class="card hidden" id="tab-report"><h2 class="section-title">التقارير</h2>
     <div id="report"></div>
+    <h3 class="section-title">التصنيفات</h3>
+    <div id="categoriesList"></div>
+    <div class="cat-add"><input id="newCategory" type="text" placeholder="تصنيف جديد"><button id="addCategory" type="button">ضيف</button></div>
     <p><button class="primary" id="importLegacyBtn" type="button">استيراد من البرنامج القديم</button></p>
     <input id="importLegacyFile" type="file" accept=".json,application/json" class="hidden">
     <div id="importPreview"></div>
@@ -266,17 +294,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
 // قائمة البرامج مضمنة من doGet، فالشاشة الرئيسية ما تعتمدش على أول نداء للسيرفر.
 var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'}];
-var state={entries:[],debts:[],totals:{}}, entryType='expense', debtDir='by_me', selectedCategory='أكل وشرب';
+var state={entries:[],debts:[],categories:[],totals:{}}, entryType='expense', debtDir='by_me', selectedCategory='أكل وشرب', editingEntryId=null, editingDebtId=null, editDebtDir='by_me';
 var fmt=function(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';};
 var $=function(id){return document.getElementById(id);};
 function msg(t,long){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},long?9000:3500);}
+function showUndo(t,fn){var m=$('msg');m.innerHTML='';var span=document.createElement('span');span.textContent=t;m.appendChild(span);var b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=function(){m.style.display='none';fn();};m.appendChild(b);m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},9000);}
 function fail(e){msg(e&&e.message?e.message:'حصلت مشكلة، جرّب تاني.',true);}
 function busy(id,on){$(id).disabled=on;}
 function reqId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
 
 var entryQuery='';
-function entryRow(e){return '<div class="row"><div><strong>'+esc(e.category)+'</strong> '+(e.note?'· '+esc(e.note):'')+'<div class="small">'+esc(e.date)+' · '+(e.source==='debt'?'حركة دين':(e.type==='income'?'دخل':'مصروف'))+'</div></div><div><span class="num '+(e.type==='income'?'in':'out')+'">'+fmt(e.amount)+'</span> <button class="del" data-del-entry="'+e.id+'" aria-label="احذف">حذف</button></div></div>';}
+function entryRow(e){return '<div class="row"><div><strong>'+esc(e.category)+'</strong> '+(e.note?'· '+esc(e.note):'')+'<div class="small">'+esc(e.date)+' · '+(e.source==='debt'?'حركة دين':(e.type==='income'?'دخل':'مصروف'))+'</div></div><div><span class="num '+(e.type==='income'?'in':'out')+'">'+fmt(e.amount)+'</span> '+(e.source==='debt'?'':'<button class="edit-btn" data-edit-entry="'+e.id+'">تعديل</button>')+'<button class="del" data-del-entry="'+e.id+'" aria-label="احذف">حذف</button></div></div>';}
 function render(){
+  renderCategories();
   var t=state.totals||{};
   $('balance').textContent=fmt(t.balance); $('income').textContent=fmt(t.income);
   $('expense').textContent=fmt(t.expense); $('owedToMe').textContent=fmt(t.owedToMe);
@@ -288,12 +318,7 @@ function render(){
     var groups={},order=[];
     visibleEntries.forEach(function(e){if(!groups[e.date]){groups[e.date]=[];order.push(e.date);}groups[e.date].push(e);});
     $('entries').innerHTML=order.map(function(day){
-      return '<div class="day-group"><div class="day-head">'+esc(day)+'</div>'+groups[day].map(function(e){
-        return '<div class="row"><div><strong>'+esc(e.category)+'</strong> '+(e.note?'· '+esc(e.note):'')+
-          '<div class="small">'+(e.source==='debt'?'حركة دين':(e.type==='income'?'دخل':'مصروف'))+'</div></div>'+
-          '<div><span class="num '+(e.type==='income'?'in':'out')+'">'+fmt(e.amount)+'</span> '+
-          '<button class="del" data-del-entry="'+e.id+'" aria-label="احذف">حذف</button></div></div>';
-      }).join('')+'</div>';
+      return '<div class="day-group"><div class="day-head">'+esc(day)+'</div>'+groups[day].map(entryRow).join('')+'</div>';
     }).join('');
   }else{$('entries').innerHTML='<p class="small">'+(entryQuery?'مفيش حركات مطابقة للبحث.':'لسه مفيش حركات. سجّل أول مصروف أو دخل.')+'</p>';}
 
@@ -302,10 +327,14 @@ function render(){
   var visibleDebts=state.debts.filter(function(d){return d.direction===debtDir;});
   $('debts').innerHTML=visibleDebts.length?visibleDebts.map(function(d){
     var rest=Math.max(0,d.amount-d.paid);
+    var inst=d.installments||[];
+    var next=inst.filter(function(x){return x.paid<x.amount;})[0];
+    var instInfo=inst.length?' · أقساط '+inst.filter(function(x){return x.paid>=x.amount;}).length+'/'+inst.length+(next&&next.date?' · الجاي '+esc(next.date)+' '+fmt(next.amount-next.paid):''):'';
     return '<div class="row"><div><strong>'+esc(d.person)+'</strong> '+(d.direction==='to_me'?'ليّا عنده':'عليّا له')+
-      '<div class="small">المتبقي '+fmt(rest)+' من '+fmt(d.amount)+(d.dueDate?' · '+esc(d.dueDate):'')+
+      '<div class="small">المتبقي '+fmt(rest)+' من '+fmt(d.amount)+(d.dueDate?' · '+esc(d.dueDate):'')+instInfo+
       (d.affectsBalance===false?' · من غير تأثير على الرصيد':'')+'</div></div>'+
       '<div>'+(rest>0?'<button data-pay="'+d.id+'">سدّد</button> ':'')+
+      '<button class="edit-btn" data-edit-debt="'+d.id+'">تعديل</button>'+
       '<button class="del" data-del-debt="'+d.id+'">حذف</button></div></div>';
   }).join(''):'<p class="small">مفيش ديون '+(debtDir==='to_me'?'ليّا':'عليّا')+' مسجلة.</p>';
 
@@ -336,19 +365,38 @@ document.querySelectorAll('[data-tab]').forEach(function(b){
 });
 function setType(t){entryType=t;$('typeExpense').classList.toggle('active',t==='expense');
   $('typeIncome').classList.toggle('active',t==='income');}
-document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){
-  selectedCategory=b.dataset.cat;
-  document.querySelectorAll('[data-cat]').forEach(function(x){x.classList.toggle('active',x===b);});
-};});
+function renderCategories(){
+  var cats=(state.categories&&state.categories.length)?state.categories:[];
+  if(cats.length&&!cats.some(function(c){return c.name===selectedCategory;}))selectedCategory=cats[0].name;
+  $('categoryGrid').innerHTML=cats.map(function(c){
+    return '<button type="button" data-cat="'+esc(c.name)+'" class="'+(c.name===selectedCategory?'active':'')+'">'+esc(c.name)+'</button>';
+  }).join('');
+  document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){
+    selectedCategory=b.dataset.cat;renderCategories();
+  };});
+  $('categoriesList').innerHTML=cats.length?cats.map(function(c){
+    return '<div class="row"><strong>'+esc(c.name)+'</strong><div>'+
+      '<button class="edit-btn" data-edit-cat="'+c.id+'">تعديل</button>'+
+      '<button class="del" data-del-cat="'+c.id+'">حذف</button></div></div>';
+  }).join(''):'<p class="small">مفيش تصنيفات.</p>';
+}
+$('addCategory').onclick=function(){
+  var name=$('newCategory').value.trim();if(!name)return;
+  busy('addCategory',true);
+  google.script.run.withSuccessHandler(function(d){busy('addCategory',false);apply(d);$('newCategory').value='';msg('اتضاف التصنيف.');})
+    .withFailureHandler(function(e){busy('addCategory',false);fail(e);}).addCategory(name);
+};
 $('typeExpense').onclick=function(){setType('expense');};
 $('typeIncome').onclick=function(){setType('income');};
 function openAddSheet(t){if(t)setType(t);$('addSheet').classList.remove('hidden');setTimeout(function(){$('amount').focus();},50);}
+function openNewEntry(t){editingEntryId=null;$('addSheetTitle').textContent='ضيف حركة';$('saveEntry').textContent='سجّل';$('amount').value='';$('note').value='';$('date').value=new Date().toISOString().slice(0,10);openAddSheet(t);}
+function openEditEntry(id){var e=state.entries.filter(function(x){return x.id===id;})[0];if(!e)return;editingEntryId=id;$('addSheetTitle').textContent='تعديل حركة';$('saveEntry').textContent='احفظ التعديل';setType(e.type);$('amount').value=e.amount;$('date').value=e.date;$('note').value=e.note||'';selectedCategory=e.category;renderCategories();openAddSheet();}
 function closeAddSheet(){$('addSheet').classList.add('hidden');}
-$('openAdd').onclick=function(){openAddSheet();};
+$('openAdd').onclick=function(){openNewEntry();};
 $('closeAdd').onclick=closeAddSheet;
 $('addSheet').addEventListener('click',function(ev){if(ev.target===this)closeAddSheet();});
-$('dashExpense').onclick=function(){openAddSheet('expense');};
-$('dashIncome').onclick=function(){openAddSheet('income');};
+$('dashExpense').onclick=function(){openNewEntry('expense');};
+$('dashIncome').onclick=function(){openNewEntry('income');};
 $('entrySearch').oninput=function(){entryQuery=this.value.trim();render();};
 function setDir(d){debtDir=d;if(state.debts)render();$('dirByMe').classList.toggle('active',d==='by_me');
   $('dirToMe').classList.toggle('active',d==='to_me');}
@@ -358,29 +406,120 @@ $('dirToMe').onclick=function(){setDir('to_me');};
 $('date').value=new Date().toISOString().slice(0,10);
 $('saveEntry').onclick=function(){
   busy('saveEntry',true);
-  google.script.run.withSuccessHandler(function(d){busy('saveEntry',false);apply(d);
-    $('amount').value='';$('note').value='';closeAddSheet();msg('اتسجل.');})
-    .withFailureHandler(function(e){busy('saveEntry',false);fail(e);})
-    .addEntry({type:entryType,amount:$('amount').value,category:selectedCategory,
-      date:$('date').value,note:$('note').value,requestId:reqId()});
+  var input={type:entryType,amount:$('amount').value,category:selectedCategory,
+    date:$('date').value,note:$('note').value,requestId:reqId()};
+  var done=function(d){busy('saveEntry',false);apply(d);
+    $('amount').value='';$('note').value='';editingEntryId=null;closeAddSheet();msg('اتحفظ.');};
+  var bad=function(e){busy('saveEntry',false);fail(e);};
+  if(editingEntryId)google.script.run.withSuccessHandler(done).withFailureHandler(bad).editEntry(editingEntryId,input);
+  else google.script.run.withSuccessHandler(done).withFailureHandler(bad).addEntry(input);
 };
 $('saveDebt').onclick=function(){
   busy('saveDebt',true);
   google.script.run.withSuccessHandler(function(d){busy('saveDebt',false);apply(d);
-    $('person').value='';$('debtAmount').value='';msg('اتسجل الدين.');})
+    $('person').value='';$('debtAmount').value='';$('debtInstCount').value='';msg('اتسجل الدين.');})
     .withFailureHandler(function(e){busy('saveDebt',false);fail(e);})
     .addDebt({direction:debtDir,person:$('person').value,amount:$('debtAmount').value,
-      dueDate:$('dueDate').value,affectsBalance:$('debtAffects').checked,requestId:reqId()});
+      dueDate:$('dueDate').value,affectsBalance:$('debtAffects').checked,requestId:reqId(),
+      installments:splitSchedule(Number($('debtAmount').value)||0,parseInt($('debtInstCount').value,10)||1,$('dueDate').value)});
+};
+function splitSchedule(amount,count,startDate){
+  count=Math.max(1,Math.min(60,count||1));
+  if(count<=1||!(amount>0))return [];
+  var base=Math.floor(amount/count*100)/100, out=[], d=startDate?new Date(startDate+'T00:00:00'):new Date();
+  for(var i=0;i<count;i++){
+    var dt=new Date(d.getFullYear(),d.getMonth()+i,d.getDate());
+    out.push({date:dt.toISOString().slice(0,10),
+      amount:i===count-1?Math.round((amount-base*(count-1))*100)/100:base,paid:0});
+  }
+  return out;
+}
+function instRow(x){
+  return '<div class="inst-row"><input type="date" class="inst-date" value="'+esc(x.date||'')+'">'+
+    '<input type="number" inputmode="decimal" min="0" step="0.01" class="inst-amount" value="'+(x.amount||'')+'" placeholder="المبلغ">'+
+    '<label class="check"><input type="checkbox" class="inst-done" '+(x.amount&&x.paid>=x.amount?'checked':'')+'> تم</label>'+
+    '<button type="button" class="del inst-remove" aria-label="احذف القسط">حذف</button></div>';
+}
+function renderInstallments(list){
+  $('installmentsEditor').innerHTML=(list&&list.length?list:[]).map(instRow).join('')||
+    '<p class="small">مفيش أقساط. ضيف قسط أو قسّم تلقائي.</p>';
+  document.querySelectorAll('.inst-remove').forEach(function(b){b.onclick=function(){b.parentNode.remove();};});
+}
+function readInstallments(){
+  var out=[];
+  document.querySelectorAll('#installmentsEditor .inst-row').forEach(function(r){
+    var amount=Number(r.querySelector('.inst-amount').value)||0;
+    if(amount>0)out.push({date:r.querySelector('.inst-date').value,amount:amount,
+      paid:r.querySelector('.inst-done').checked?amount:0});
+  });
+  return out;
+}
+function setEditDir(d){editDebtDir=d;$('editDirByMe').classList.toggle('active',d==='by_me');
+  $('editDirToMe').classList.toggle('active',d==='to_me');}
+$('editDirByMe').onclick=function(){setEditDir('by_me');};
+$('editDirToMe').onclick=function(){setEditDir('to_me');};
+function openEditDebt(id){
+  var d=state.debts.filter(function(x){return x.id===id;})[0];if(!d)return;
+  editingDebtId=id;setEditDir(d.direction);
+  $('editPerson').value=d.person;$('editDebtAmount').value=d.amount;
+  $('editDebtPaid').value=d.paid;$('editDueDate').value=d.dueDate||'';
+  $('editDebtNote').value=d.note||'';$('editDebtAffects').checked=d.affectsBalance!==false;
+  renderInstallments(d.installments||[]);
+  $('debtSheet').classList.remove('hidden');
+}
+function closeDebtSheet(){$('debtSheet').classList.add('hidden');editingDebtId=null;}
+$('closeDebtSheet').onclick=closeDebtSheet;
+$('debtSheet').addEventListener('click',function(ev){if(ev.target===this)closeDebtSheet();});
+$('addInstallment').onclick=function(){
+  var list=readInstallments();list.push({date:$('editDueDate').value||'',amount:'',paid:0});
+  renderInstallments(list);
+};
+$('splitInstallments').onclick=function(){
+  var count=parseInt(prompt('تقسم على كام قسط؟'),10);
+  if(!count)return;
+  renderInstallments(splitSchedule(Number($('editDebtAmount').value)||0,count,$('editDueDate').value));
+};
+$('saveDebtEdit').onclick=function(){
+  if(!editingDebtId)return;
+  busy('saveDebtEdit',true);
+  google.script.run.withSuccessHandler(function(d){busy('saveDebtEdit',false);apply(d);closeDebtSheet();msg('اتحفظ تعديل الدين.');})
+    .withFailureHandler(function(e){busy('saveDebtEdit',false);fail(e);})
+    .editDebt(editingDebtId,{direction:editDebtDir,person:$('editPerson').value,
+      amount:$('editDebtAmount').value,paid:$('editDebtPaid').value,
+      dueDate:$('editDueDate').value,note:$('editDebtNote').value,
+      affectsBalance:$('editDebtAffects').checked,installments:readInstallments()});
 };
 document.addEventListener('click',function(ev){
-  var de=ev.target.dataset.delEntry, dd=ev.target.dataset.delDebt, pay=ev.target.dataset.pay;
-  if(de&&confirm('تحذف الحركة دي؟'))
-    google.script.run.withSuccessHandler(apply).withFailureHandler(fail).deleteEntry(de);
-  if(dd&&confirm('تحذف الدين ده؟'))
-    google.script.run.withSuccessHandler(apply).withFailureHandler(fail).deleteDebt(dd);
-  if(pay){var v=prompt('سددت كام؟');if(v){ev.target.disabled=true;
+  var ds=ev.target.dataset||{};
+  if(ds.editEntry)openEditEntry(ds.editEntry);
+  if(ds.editDebt)openEditDebt(ds.editDebt);
+  if(ds.delEntry&&confirm('تحذف الحركة دي؟')){
+    var delEntryId=ds.delEntry;
+    google.script.run.withSuccessHandler(function(d){apply(d);showUndo('اتحذفت الحركة.',function(){
+      google.script.run.withSuccessHandler(apply).withFailureHandler(fail).restoreEntry(delEntryId);});})
+      .withFailureHandler(fail).deleteEntry(delEntryId);
+  }
+  if(ds.delDebt&&confirm('تحذف الدين ده؟')){
+    var delDebtId=ds.delDebt;
+    google.script.run.withSuccessHandler(function(d){apply(d);showUndo('اتحذف الدين.',function(){
+      google.script.run.withSuccessHandler(apply).withFailureHandler(fail).restoreDebt(delDebtId);});})
+      .withFailureHandler(fail).deleteDebt(delDebtId);
+  }
+  if(ds.editCat){
+    var cat=state.categories.filter(function(c){return c.id===ds.editCat;})[0];
+    var name=cat?prompt('اسم التصنيف الجديد',cat.name):null;
+    if(name)google.script.run.withSuccessHandler(function(d){apply(d);msg('اتعدل التصنيف.');})
+      .withFailureHandler(fail).editCategory(ds.editCat,name);
+  }
+  if(ds.delCat&&confirm('تحذف التصنيف ده؟ الحركات القديمة هتفضل باسمها.')){
+    var delCatId=ds.delCat;
+    google.script.run.withSuccessHandler(function(d){apply(d);showUndo('اتحذف التصنيف.',function(){
+      google.script.run.withSuccessHandler(apply).withFailureHandler(fail).restoreCategory(delCatId);});})
+      .withFailureHandler(fail).deleteCategory(delCatId);
+  }
+  if(ds.pay){var v=prompt('سددت كام؟');if(v){ev.target.disabled=true;
     google.script.run.withSuccessHandler(apply).withFailureHandler(fail)
-      .payDebt(pay,v,$('payAffects').checked,reqId());}}
+      .payDebt(ds.pay,v,$('payAffects').checked,reqId());}}
 });
 var legacyImportText='';
 $('importLegacyBtn').onclick=function(){$('importLegacyFile').click();};
