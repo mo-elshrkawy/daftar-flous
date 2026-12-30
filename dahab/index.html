@@ -106,7 +106,7 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
     <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
     <details class="card"><summary>إشعارات الأسعار والمصادر</summary>
         <div class="card">
-      <p class="small">حدّد حد لكل سعر، وهننبهك لو عدّاه طالع أو نازل وانت فاتح التطبيق.</p>
+      <p class="small">حدّد حد لكل سعر، وهننبهك لو عدّاه طالع أو نازل. فعّل الإشعارات عشان توصلك حتى والتطبيق مقفول.</p>
       <label for="al-g21">عيار 21 (ج.م)</label><input id="al-g21" type="number" inputmode="decimal" min="0">
       <label for="al-usd">الدولار (ج.م)</label><input id="al-usd" type="number" inputmode="decimal" min="0">
       <label for="al-btc">جنيه سبائك BTC للدهب (ج.م)</label><input id="al-btc" type="number" inputmode="decimal" min="0">
@@ -819,6 +819,64 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
  });
 }
+</script>
+
+<script>
+// إشعارات Push حقيقية: اشتراك بمفتاح VAPID العام، والحفظ محليًا لحد ما سيرفر الإرسال يشتغل.
+// لو اتعرّف window.PUSH_SERVER_URL قبل السكربت ده، الاشتراك بيتبعت للسيرفر على /subscribe تلقائيًا.
+(function(){
+  var VAPID_PUBLIC='BKyJc5aYt4y_BNn9_7jHcYslIoRS4Hhf7dmaaU9sDcpWxq1eFHCsaQJ-L2XYPnLc3uHEhOnySfNS1ikubjBgNPM';
+  var APP='dahab';
+  function b64ToBytes(s){var p='='.repeat((4-s.length%4)%4);var b=(s+p).replace(/-/g,'+').replace(/_/g,'/');
+    var raw=atob(b),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+  function showCopy(text){
+    var btn=document.getElementById('notifyBtn');if(!btn)return;
+    var box=document.getElementById('pushSubBox');
+    if(!box){box=document.createElement('div');box.id='pushSubBox';
+      box.innerHTML='<p class="small">اشتراك الإشعارات اتحفظ على الجهاز. انسخه وابعه لينا عشان نفعّل الإرسال من السيرفر:</p>'+
+      '<textarea id="pushSubText" readonly rows="4" style="width:100%;direction:ltr;text-align:left;font-size:11px"></textarea>'+
+      '<p><button type="button" id="pushCopyBtn" style="background:#0FA08C;color:#0A1626;font-weight:700;border:0;border-radius:10px;padding:10px 16px">انسخ الاشتراك</button></p>';
+      btn.parentNode.insertBefore(box,btn.nextSibling);
+      document.getElementById('pushCopyBtn').addEventListener('click',function(){
+        var t=document.getElementById('pushSubText');t.select();
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value);
+        else try{document.execCommand('copy');}catch(e){}
+      });}
+    document.getElementById('pushSubText').value=text;
+  }
+  function saveSub(sub){
+    var payload=JSON.stringify({app:APP,subscription:sub.toJSON?sub.toJSON():sub,savedAt:new Date().toISOString()});
+    try{localStorage.setItem(APP+'-push-subscription',payload);}catch(e){}
+    if(window.PUSH_SERVER_URL){
+      fetch(window.PUSH_SERVER_URL.replace(/\/$/,'')+'/subscribe',{method:'POST',
+        headers:{'Content-Type':'application/json'},body:payload}).catch(function(){showCopy(payload);});
+    }else showCopy(payload);
+    return payload;
+  }
+  window.enablePush=function(){
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+      if(window.msg)msg('المتصفح ده مش بيدعم إشعارات Push، التنبيه هيظهر جوه التطبيق بس.',true);return Promise.resolve(null);}
+    return Notification.requestPermission().then(function(p){
+      if(p!=='granted'){if(window.msg)msg('الإشعارات ما اتفعلتش، والتنبيهات هتفضل تظهر جوه التطبيق.',true);return null;}
+      return navigator.serviceWorker.ready.then(function(reg){
+        return reg.pushManager.getSubscription().then(function(sub){
+          if(sub)return sub;
+          return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(VAPID_PUBLIC)});
+        });
+      }).then(function(sub){
+        if(sub){saveSub(sub);if(window.msg)msg('تمام، إشعارات الدهب والعملة اتفعلت حتى والتطبيق مقفول.',true);}
+        return sub;
+      });
+    }).catch(function(e){if(window.msg)msg('حصلت مشكلة في تفعيل الإشعارات: '+(e&&e.message?e.message:e),true);return null;});
+  };
+  var btn=document.getElementById('notifyBtn');
+  if(btn)btn.addEventListener('click',function(){window.enablePush();});
+  // لو الإذن ممنوح أصلًا، حدّث نسخة الاشتراك المحفوظة من غير ما نطلب إذن تاني.
+  if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted'){
+    navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();})
+      .then(function(sub){if(sub)saveSub(sub);}).catch(function(){});
+  }
+})();
 </script>
 </body>
 </html>
