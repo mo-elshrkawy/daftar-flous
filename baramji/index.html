@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:var(--font);font-size:15px;line-height:1.6}
+  font-family:var(--font);font-size:16px;line-height:1.6}
 button,input,select,textarea{font-family:var(--font)}
 html,body{height:100%}body{overflow:hidden}main{max-width:560px;height:100dvh;margin:0 auto;padding:0 var(--space-4) 112px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}main::-webkit-scrollbar{display:none}
 h1{font-size:28px;margin:var(--space-6) 0 var(--space-1)}
@@ -51,7 +51,7 @@ input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radi
   min-height:64px;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .small{color:var(--muted);font-size:16px}
-.del{color:var(--danger);border:0;background:none;min-height:44px}
+.del{color:var(--danger);border:0;background:none;min-height:44px;padding:8px 12px;white-space:nowrap}
 .hidden{display:none}
 .program{display:flex;align-items:center;gap:var(--space-4);width:100%;text-align:right;padding:var(--space-6);margin-bottom:var(--space-4);
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l)}
@@ -75,7 +75,7 @@ input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 .day-group{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:var(--space-4)}
 .day-head{background:var(--surface-2);padding:var(--space-2) var(--space-3);font-weight:700;font-size:16px}
 .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2)}
-.cat-grid button{min-height:52px;background:var(--bg);border-radius:var(--radius-m);font-size:16px}
+.cat-grid button{min-height:52px;background:var(--bg);border-radius:var(--radius-m);font-size:16px;line-height:1.45;padding:10px 8px;overflow-wrap:anywhere}
 .cat-grid button.active{background:var(--gold);color:var(--brand-ink);border-color:var(--gold);font-weight:600}
 .icon{width:24px;height:24px;flex:0 0 24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
 .program .icon{width:36px;height:36px;flex-basis:36px;color:var(--gold);background:rgba(15,160,140,.12);border-radius:12px;padding:6px}
@@ -94,7 +94,7 @@ input,select{color-scheme:dark}
 a{color:var(--gold)}
 
 .app-head{position:sticky;top:0;z-index:15;background:rgba(10,22,38,.97);margin:0 calc(-1*var(--space-4));padding:12px var(--space-4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-.app-head h1{font-size:22px;margin:0}.app-head .sub{margin:0;font-size:13px}.back{margin:0!important;min-height:40px}
+.app-head h1{font-size:22px;margin:0}.app-head .sub{margin:0;font-size:14px}.back{margin:0!important;min-height:44px;min-width:44px}
 .tabs{align-items:end}.tabs .add-fab{width:58px;height:58px;min-height:58px;border-radius:50%;background:var(--gold);color:var(--brand-ink);margin:-24px auto 0;box-shadow:0 8px 22px rgba(15,160,140,.35);font-weight:700}
 .tabs .add-fab .icon{width:28px;height:28px}.tabs .add-fab.active{background:var(--gold);color:var(--brand-ink)}
 .sheet-wrap{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
@@ -107,7 +107,7 @@ a{color:var(--gold)}
 #dashExpense{color:var(--danger);border-color:var(--danger)}#dashIncome{color:var(--green);border-color:var(--green)}
 .mini-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-4);margin-bottom:12px}
 .search{margin-bottom:14px}.report-row{margin:14px 0}.report-row .row{min-height:40px;border:0;padding:0}
-.edit-btn{color:var(--gold);border:0;background:none;min-height:44px;font-weight:700}
+.edit-btn{color:var(--gold);border:0;background:none;min-height:44px;padding:8px 12px;font-weight:700;white-space:nowrap}
 .inst-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .inst-row input{min-height:44px}.inst-row .check{margin:0}
 #msg button{margin-inline-start:12px;background:var(--gold);color:var(--brand-ink);border:0;font-weight:700}
@@ -220,7 +220,7 @@ a{color:var(--gold)}
 @keyframes syncPulse{50%{opacity:.35}}
 #homeNetStatus{margin:0 0 var(--space-4)}
 .tabs{grid-template-columns:repeat(6,1fr)}
-.tabs button{font-size:12px;padding-inline:2px}
+.tabs button{font-size:13px;padding-inline:2px}
 .wallet-strip{display:flex;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;margin-bottom:var(--space-4);padding-bottom:2px}
 .wallet-strip::-webkit-scrollbar{display:none}
 .wallet-chip{flex:0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--space-3);min-width:132px}
@@ -232,6 +232,19 @@ a{color:var(--gold)}
 .icon-transfer{color:var(--muted);background:rgba(159,179,200,.12)}
 .entry-amount.transfer{color:var(--muted)}
 .progress-note{font-size:14px;color:var(--muted)}
+/* الميزانيات (نظام قرشنات): كارت حد واضح وصف ميزانية ما يتكدسش */
+.budget-card{padding:var(--space-4)}
+.budget-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+.budget-head strong{min-width:0;overflow-wrap:anywhere;font-size:17px}
+.budget-amount{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.budget-card .bar{height:12px;margin:var(--space-3) 0 var(--space-2)}
+.budget-foot{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
+.budget-foot .del{margin-inline-start:auto}
+#categoriesList .row{gap:var(--space-2)}
+#categoriesList .row>strong{min-width:0;overflow-wrap:anywhere}
+#categoriesList .row>div{display:flex;flex:0 0 auto}
+.cat-add button{min-height:48px;padding-inline:20px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
 </style>
 </head>
 <body>
@@ -286,8 +299,8 @@ a{color:var(--gold)}
     </div>
     <label for="amount">المبلغ</label>
     <input class="amount-input" id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
-    <label>الفئة</label>
-    <div class="cat-grid" id="categoryGrid" role="group" aria-label="الفئة"></div>
+    <label>الميزانية</label>
+    <div class="cat-grid" id="categoryGrid" role="group" aria-label="الميزانية"></div>
     <label for="date">التاريخ</label>
     <input id="date" type="date">
     <label for="note">ملاحظة</label>
@@ -375,9 +388,9 @@ a{color:var(--gold)}
       <button id="exportJson" type="button">نزّل كل البيانات JSON</button>
     </div>
     <p class="small">التصدير من بياناتك اللي على الجهاز دلوقتي، وينفع يفتح في Excel أو يتحفظ نسخة عندك.</p>
-    <h3 class="section-title">التصنيفات</h3>
+    <h3 class="section-title">الميزانيات</h3>
     <div id="categoriesList"></div>
-    <div class="cat-add"><input id="newCategory" type="text" placeholder="تصنيف جديد"><button id="addCategory" type="button">ضيف</button></div>
+    <div class="cat-add"><input id="newCategory" type="text" placeholder="ميزانية جديدة"><button id="addCategory" type="button">ضيف</button></div>
     <p><button class="primary" id="importLegacyBtn" type="button">استيراد من البرنامج القديم</button></p>
     <input id="importLegacyFile" type="file" accept=".json,application/json" class="hidden">
     <div id="importPreview"></div>
@@ -432,13 +445,14 @@ a{color:var(--gold)}
       <p><button class="primary" id="addBill" type="button">ضيف فاتورة</button></p>
     </div>
 
-    <h3 class="section-title">الميزانيات</h3>
+    <h3 class="section-title">حدود الميزانيات</h3>
+    <p class="small">حط حد شهري لكل ميزانية، وهنوريك صرفت كام وفاضل كام.</p>
     <div id="budgetsList"></div>
     <div class="card">
-      <label for="budgetCategory">التصنيف</label><select id="budgetCategory"></select>
+      <label for="budgetCategory">الميزانية</label><select id="budgetCategory"></select>
       <label for="budgetAmount">حد الشهر</label>
       <input id="budgetAmount" type="number" inputmode="decimal" min="0" step="0.01">
-      <p><button class="primary" id="addBudget" type="button">حط ميزانية</button></p>
+      <p><button class="primary" id="addBudget" type="button">حط الحد</button></p>
     </div>
 
     <h3 class="section-title">أهداف الادخار</h3>
@@ -1489,11 +1503,13 @@ function renderExtras(){
   });
   if($('budgetsList'))$('budgetsList').innerHTML=(state.budgets||[]).length?(state.budgets||[]).map(function(b){
     var used=spent[b.category]||0,pct=b.amount>0?Math.min(100,Math.round(used/b.amount*100)):0;
-    return '<div class="mini-card"><strong>'+esc(b.category)+'</strong> '+fmt(used)+' من '+fmt(b.amount)+
-      (used>b.amount?' <span class="due-over">عدّيت الميزانية بـ'+fmt(used-b.amount)+'</span>':' · فاضل '+fmt(b.amount-used))+
-      '<div class="bar"><i style="width:'+pct+'%;'+(used>b.amount?'background:#E63950':'')+'"></i></div>'+
-      delBtn('budget',b.id)+'</div>';
-  }).join(''):'<p class="small">لسه مفيش ميزانيات.</p>';
+    return '<div class="mini-card budget-card"><div class="budget-head"><strong>'+esc(b.category)+'</strong>'+
+      '<span class="budget-amount">'+fmt(used)+' من '+fmt(b.amount)+'</span></div>'+
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="نسبة صرف '+esc(b.category)+'"><i style="width:'+pct+'%;'+(used>b.amount?'background:var(--danger)':'')+'"></i></div>'+
+      '<div class="budget-foot"><span class="'+(used>b.amount?'due-over':'small')+'">'+
+      (used>b.amount?'عدّيت الحد بـ'+fmt(used-b.amount):'فاضل '+fmt(b.amount-used))+' · '+pct+'٪</span>'+
+      delBtn('budget',b.id)+'</div></div>';
+  }).join(''):'<p class="small">لسه مفيش حدود.</p>';
   if($('goalsList'))$('goalsList').innerHTML=(state.goals||[]).length?(state.goals||[]).map(function(g){
     var pct=g.target>0?Math.min(100,Math.round(g.saved/g.target*100)):0;
     return '<div class="mini-card"><strong>'+esc(g.name)+'</strong> '+fmt(g.saved)+' من '+fmt(g.target)+' ('+pct+'٪)'+
@@ -1636,7 +1652,7 @@ function csvCell(v){
   return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 }
 function exportCsv(){
-  var head=['التاريخ','النوع','المبلغ','التصنيف','ملاحظة','المحفظة','المصدر'];
+  var head=['التاريخ','النوع','المبلغ','الميزانية','ملاحظة','المحفظة','المصدر'];
   var lines=[head.join(',')];
   (state.entries||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(e){
     lines.push([e.date,e.type==='income'?'دخل':'مصروف',e.amount,e.category,e.note||'',
@@ -1688,7 +1704,7 @@ function wireTools(){
   };
   if($('addBudget'))$('addBudget').onclick=function(){
     var amount=numInput('budgetAmount');
-    if(amount<=0){msg('اكتب حد الميزانية.');return;}
+    if(amount<=0){msg('اكتب حد الشهر للميزانية دي.');return;}
     if(enqueue('saveRecord',['budget',{category:$('budgetCategory').value,amount:amount,
       month:'',requestId:reqId()}],{tempId:'tmp-budget-'+reqId()})){
       $('budgetAmount').value='';msg(savedMsg());}
@@ -1829,12 +1845,12 @@ function renderCategories(){
     return '<div class="row"><strong>'+esc(c.name)+'</strong><div>'+
       '<button class="edit-btn" data-edit-cat="'+c.id+'">تعديل</button>'+
       '<button class="del" data-del-cat="'+c.id+'">حذف</button></div></div>';
-  }).join(''):'<p class="small">مفيش تصنيفات.</p>';
+  }).join(''):'<p class="small">مفيش ميزانيات.</p>';
 }
 $('addCategory').onclick=function(){
   var name=$('newCategory').value.trim();if(!name)return;
   if(state.categories.some(function(c){return c.name.trim().toLowerCase()===name.toLowerCase();})){
-    msg('التصنيف ده موجود أصلًا.');return;}
+    msg('الميزانية دي موجودة أصلًا.');return;}
   enqueue('addCategory',[name],{tempId:'tmp-cat-'+reqId()});
   $('newCategory').value='';msg(savedMsg());
 };
@@ -1986,23 +2002,23 @@ document.addEventListener('click',function(ev){
   }
   if(ds.editCat){
     if(String(ds.editCat).indexOf('local-cat-')===0){
-      msg('التصنيفات الافتراضية تتعدل بعد أول مزامنة مع جوجل.');return;}
+      msg('الميزانيات الافتراضية تتعدل بعد أول مزامنة مع جوجل.');return;}
     var cat=state.categories.filter(function(c){return c.id===ds.editCat;})[0];
-    var name=cat?prompt('اسم التصنيف الجديد',cat.name):null;
+    var name=cat?prompt('اسم الميزانية الجديد',cat.name):null;
     if(name&&name.trim()){
       if(state.categories.some(function(c){return c.id!==ds.editCat&&
         c.name.trim().toLowerCase()===name.trim().toLowerCase();})){
-        msg('التصنيف ده موجود أصلًا.');return;}
+        msg('الميزانية دي موجودة أصلًا.');return;}
       enqueue('editCategory',[ds.editCat,name.trim()]);msg(savedMsg());}
   }
   if(ds.delCat){
     if(String(ds.delCat).indexOf('local-cat-')===0){
-      msg('التصنيفات الافتراضية تتحذف بعد أول مزامنة مع جوجل.');return;}
-    if(confirm('تحذف التصنيف ده؟ الحركات القديمة هتفضل باسمها.')){
+      msg('الميزانيات الافتراضية تتحذف بعد أول مزامنة مع جوجل.');return;}
+    if(confirm('تحذف الميزانية دي؟ الحركات القديمة هتفضل باسمها.')){
       var delCatId=ds.delCat;
       var catSnap=cloneData(state.categories.filter(function(x){return x.id===delCatId;})[0]||null);
       enqueue('deleteCategory',[delCatId]);
-      showUndo('اتحذف التصنيف.',function(){
+      showUndo('اتحذفت الميزانية.',function(){
         enqueue('restoreCategory',[delCatId],{snapshot:catSnap});msg(savedMsg());});
     }
   }
