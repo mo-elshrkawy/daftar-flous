@@ -208,6 +208,14 @@ a{color:var(--gold)}
 .hero-grid{background:rgba(10,22,38,.25)}
 #dashExpense{background:#E63950;border-color:#E63950;color:#FFFFFF}
 #dashIncome{background:#0FA08C;border-color:#0FA08C;color:#FFFFFF}
+.sync-status{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:14px;color:var(--muted);background:none;border:0;padding:0;min-height:28px;text-align:right}
+.sync-status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--muted);flex:0 0 10px}
+.sync-status.ok::before{background:var(--green)}
+.sync-status.offline::before{background:var(--danger)}
+.sync-status.waiting::before{background:#F5B544}
+.sync-status.syncing::before{background:#F5B544;animation:syncPulse 1s ease-in-out infinite}
+@keyframes syncPulse{50%{opacity:.35}}
+#homeNetStatus{margin:0 0 var(--space-4)}
 </style>
 </head>
 <body>
@@ -216,13 +224,14 @@ a{color:var(--gold)}
   <section id="home">
     <h1>برامجي</h1>
     <p class="sub">برامجك كلها في مكان واحد، وبياناتك على جوجل بتاعك.</p>
+    <p class="sync-status" id="homeNetStatus" role="status"></p>
     <div id="programs"><p class="small">بنحمّل البرامج…</p></div>
     <p class="small">كل برنامج ببياناته لوحده، وبرامج تانية تتضاف هنا بعدين.</p>
   </section>
 
   <!-- أول برنامج: دفتر الفلوس. بياناته تتحمل أول ما يتفتح بس. -->
   <section id="daftarApp" class="hidden">
-  <header class="app-head"><button class="back" id="backHome" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>دفتر الفلوس</h1><p class="sub">بياناتك على جوجل بتاعك</p></div></header>
+  <header class="app-head"><button class="back" id="backHome" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>دفتر الفلوس</h1><p class="sub">بياناتك على جوجل بتاعك</p><button type="button" class="sync-status" id="syncStatus" role="status" aria-label="حالة المزامنة، دوس للمزامنة دلوقتي"></button></div></header>
   <section id="tab-home">
 
   <section class="hero" aria-label="الرصيد">
@@ -507,7 +516,9 @@ window.addEventListener('message',function(ev){
   if(d.type==='baramji-ready'){
     bridgeWindow=ev.source; bridgeOrigin=ev.origin; bridgeReady=true;
     if(bridgeTimer){clearTimeout(bridgeTimer);bridgeTimer=null;}
-    bridgeQueue.splice(0).forEach(function(x){x();});return;
+    bridgeQueue.splice(0).forEach(function(x){x.send();});
+    if(window.__bridgeReadyHook)window.__bridgeReadyHook();
+    return;
   }
   if(d.type!=='baramji-result'||!bridgePending[d.id])return;
   var p=bridgePending[d.id];delete bridgePending[d.id];
@@ -520,15 +531,15 @@ function bridgeCall(method,args,ok,fail){
     setTimeout(function(){if(bridgePending[id]){delete bridgePending[id];if(fail)fail(new Error('الاتصال اتأخر. اتأكد إنك مسجل بحساب الشغل وجرّب تاني.'));}},60000);
   };
   if(bridgeReady&&bridgeWindow){send();return;}
-  bridgeQueue.push(send);
+  bridgeQueue.push({send:send,fail:fail});
   if(!bridgeTimer){
-    // لو الجسر ما ردش أصلًا، نفشل بصوت واضح بدل ما الرصيد يفضل … للأبد،
-    // ونعيد تحميل إطار الجسر عشان المحاولة الجاية تبدأ من جديد.
+    // لو الجسر ما ردش أصلًا، نفشل كل الطلبات المستنية بصوت واضح بدل ما
+    // حاجة تفضل معلقة للأبد، ونعيد تحميل إطار الجسر للمحاولة الجاية.
     bridgeTimer=setTimeout(function(){
       bridgeTimer=null; bridgeReady=false; bridgeWindow=null; bridgeOrigin=null;
-      bridgeQueue.splice(0);
+      var waiting=bridgeQueue.splice(0);
       bridgeFrame.src=BACKEND_URL+'&retry='+Date.now();
-      if(fail)fail(new Error('ما قدرناش نوصل لبياناتك على جوجل. اتأكد إنك مسجل بحساب الشغل في المتصفح، وبعدين اقفل التطبيق وافتحه تاني.'));
+      waiting.forEach(function(x){if(x.fail)x.fail(new Error('ما قدرناش نوصل لبياناتك على جوجل. اتأكد إنك مسجل بحساب الشغل في المتصفح، وبعدين اقفل التطبيق وافتحه تاني.'));});
     },20000);
   }
 }
@@ -687,7 +698,400 @@ function render(){
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function apply(data){state=data;render();}
+// ===== طبقة الأوفلاين والمزامنة (دفتر الفلوس) =====
+// المبدأ: آخر بيانات معروفة من جوجل محفوظة في كاش محلي وتظهر فورًا،
+// وكل تعديل يتعمل على الجهاز الأول ويتحط في طابور مزامنة ثابت،
+// ولما النت يرجع الطابور يتبعت بالترتيب لباك إند جوجل من غير تكرار.
+// مفاتيح جديدة خاصة بالطبقة دي بس، ومفيش أي مفتاح قديم بيتلمس.
+var DAFTAR_CACHE_KEY='baramji-daftar-cache-v1';
+var DAFTAR_QUEUE_KEY='baramji-daftar-queue-v1';
+var DAFTAR_DEFAULT_CATS=['أكل وشرب','مواصلات','بيت','صحة','تعليم','شغل','مرتب','فواتير','أخرى'];
+var serverState=null, hasCache=false, syncQueueOps=[], syncing=false,
+  syncRetryTimer=null, bridgeWaitTimer=null, lastSyncAt=0, daftarRefreshing=false;
+function cloneData(x){return JSON.parse(JSON.stringify(x));}
+function round2(n){return Math.round((Number(n)||0)*100)/100;}
+function todayLocal(){var d=new Date();return d.getFullYear()+'-'+
+  (d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
+function emptyServerState(){
+  return {entries:[],debts:[],
+    categories:DAFTAR_DEFAULT_CATS.map(function(name,i){return {id:'local-cat-'+(i+1),name:name};}),
+    totals:{}};
+}
+function recomputeTotals(data){
+  var income=0,expense=0,debtNet=0,owedToMe=0,owedByMe=0;
+  (data.entries||[]).forEach(function(e){
+    var signed=e.type==='income'?Number(e.amount)||0:-(Number(e.amount)||0);
+    if(e.source==='debt')debtNet+=signed;
+    else if(e.type==='income')income+=Number(e.amount)||0;
+    else expense+=Number(e.amount)||0;
+  });
+  (data.debts||[]).forEach(function(d){
+    var rest=Math.max(0,(Number(d.amount)||0)-(Number(d.paid)||0));
+    if(d.direction==='to_me')owedToMe+=rest;else owedByMe+=rest;
+  });
+  return {income:round2(income),expense:round2(expense),debtNet:round2(debtNet),
+    balance:round2(income-expense+debtNet),owedToMe:round2(owedToMe),owedByMe:round2(owedByMe)};
+}
+function persistQueue(){
+  try{localStorage.setItem(DAFTAR_QUEUE_KEY,JSON.stringify(syncQueueOps));}catch(e){}
+}
+function persistCache(){
+  if(!serverState)return;
+  try{localStorage.setItem(DAFTAR_CACHE_KEY,
+    JSON.stringify({savedAt:Date.now(),data:serverState}));}catch(e){}
+}
+function loadOfflineState(){
+  serverState=emptyServerState();
+  try{
+    var c=JSON.parse(localStorage.getItem(DAFTAR_CACHE_KEY)||'null');
+    if(c&&c.data&&Array.isArray(c.data.entries)&&Array.isArray(c.data.debts)){
+      serverState=c.data;hasCache=true;
+      if(!Array.isArray(serverState.categories)||!serverState.categories.length)
+        serverState.categories=emptyServerState().categories;
+    }
+  }catch(e){}
+  try{
+    var q=JSON.parse(localStorage.getItem(DAFTAR_QUEUE_KEY)||'[]');
+    if(Array.isArray(q))syncQueueOps=q.filter(function(o){return o&&o.method&&Array.isArray(o.args);});
+  }catch(e){syncQueueOps=[];}
+}
+// تطبيق عملية واحدة على نسخة محلية، بنفس قواعد الباك إند بالظبط
+// (خصوصًا حركة رصيد الدين مرة واحدة)، عشان الرصيد يفضل صح أوفلاين.
+function applyOpLocal(data,op){
+  var a=op.args||[],input=a[0]||{};
+  data.entries=data.entries||[];data.debts=data.debts||[];data.categories=data.categories||[];
+  data._trash=data._trash||{entries:{},debts:{},categories:{}};
+  function findEntry(id){return data.entries.filter(function(e){return e.id===id;})[0];}
+  function findDebt(id){return data.debts.filter(function(d){return d.id===id;})[0];}
+  function removeEntry(id){
+    var e=findEntry(id);if(!e)return null;
+    data.entries=data.entries.filter(function(x){return x.id!==id;});
+    data._trash.entries[id]=e;return e;
+  }
+  function openMovement(debtId,direction,amount,affects,person){
+    var linkId=debtId+':open';
+    var found=data.entries.filter(function(e){return e.linkId===linkId;})[0];
+    if(!affects){if(found)removeEntry(found.id);return;}
+    var type=direction==='to_me'?'expense':'income';
+    var category=direction==='to_me'?'دين - سلّفت':'دين - استلفت';
+    if(found){found.type=type;found.amount=round2(amount);found.category=category;found.note=person;}
+    else data.entries.push({id:debtId+':open-entry',date:todayLocal(),type:type,
+      amount:round2(amount),category:category,note:person,source:'debt',linkId:linkId});
+  }
+  switch(op.method){
+    case 'addEntry':
+      if(!findEntry(op.tempId))data.entries.push({id:op.tempId,
+        date:input.date||todayLocal(),type:input.type==='income'?'income':'expense',
+        amount:round2(input.amount),category:input.category||'أخرى',
+        note:input.note||'',source:'manual',linkId:''});
+      break;
+    case 'editEntry':{
+      var e1=findEntry(a[0]);if(e1){var inp=a[1]||{};
+        e1.type=inp.type==='income'?'income':'expense';e1.amount=round2(inp.amount);
+        if(inp.date)e1.date=inp.date;e1.category=inp.category||'أخرى';e1.note=inp.note||'';}
+      break;}
+    case 'deleteEntry':removeEntry(a[0]);break;
+    case 'restoreEntry':{
+      var r1=data._trash.entries[a[0]]||op.snapshot;
+      if(r1&&!findEntry(r1.id))data.entries.push(cloneData(r1));
+      break;}
+    case 'addDebt':{
+      if(!findDebt(op.tempId)){
+        var d0={id:op.tempId,person:String(input.person||'').trim(),
+          direction:input.direction==='to_me'?'to_me':'by_me',
+          amount:round2(input.amount),paid:0,dueDate:input.dueDate||'',
+          note:input.note||'',affectsBalance:input.affectsBalance!==false,
+          installments:cloneData(input.installments||[])};
+        data.debts.push(d0);
+        openMovement(d0.id,d0.direction,d0.amount,d0.affectsBalance,d0.person);
+      }
+      break;}
+    case 'editDebt':{
+      var d1=findDebt(a[0]);if(d1){var di=a[1]||{};
+        var flipped=d1.direction!==(di.direction==='to_me'?'to_me':'by_me');
+        d1.direction=di.direction==='to_me'?'to_me':'by_me';
+        d1.person=String(di.person||'').trim();d1.amount=round2(di.amount);
+        d1.dueDate=di.dueDate||'';d1.note=di.note||'';
+        d1.affectsBalance=di.affectsBalance!==false;
+        d1.installments=cloneData(di.installments||[]);
+        if(d1.installments.length)
+          d1.paid=round2(d1.installments.reduce(function(t,x){return t+(Number(x.paid)||0);},0));
+        else if(di.paid!=null&&di.paid!=='')d1.paid=round2(di.paid);
+        d1.paid=Math.max(0,Math.min(d1.amount,d1.paid));
+        openMovement(d1.id,d1.direction,d1.amount,d1.affectsBalance,d1.person);
+        if(flipped)data.entries.forEach(function(e){
+          if(e.linkId&&e.linkId.indexOf(d1.id+':pay:')===0){
+            e.type=d1.direction==='to_me'?'income':'expense';
+            e.category=d1.direction==='to_me'?'دين - رجعلي':'دين - سدّدت';
+            e.note=d1.person;
+          }});
+      }
+      break;}
+    case 'deleteDebt':{
+      var d2=findDebt(a[0]);
+      if(d2){data.debts=data.debts.filter(function(x){return x.id!==a[0];});
+        data._trash.debts[a[0]]=d2;}
+      data.entries.slice().forEach(function(e){
+        if(e.source==='debt'&&e.linkId&&e.linkId.indexOf(a[0]+':')===0)removeEntry(e.id);});
+      break;}
+    case 'restoreDebt':{
+      var snap=op.snapshot||{};
+      var r2=data._trash.debts[a[0]]||snap.debt;
+      if(r2&&!findDebt(r2.id))data.debts.push(cloneData(r2));
+      var moves=Object.keys(data._trash.entries).map(function(k){return data._trash.entries[k];})
+        .filter(function(e){return e.source==='debt'&&e.linkId&&e.linkId.indexOf(a[0]+':')===0;});
+      if(!moves.length&&Array.isArray(snap.movements))moves=snap.movements;
+      moves.forEach(function(e){if(!findEntry(e.id))data.entries.push(cloneData(e));});
+      break;}
+    case 'payDebt':{
+      var d3=findDebt(a[0]);if(d3){
+        var rest=Math.max(0,d3.amount-d3.paid);
+        var applied=Math.min(rest,round2(a[1]));
+        if(applied>0){
+          d3.paid=round2(d3.paid+applied);
+          var left=applied;
+          (d3.installments||[]).forEach(function(x){
+            if(left<=0)return;
+            var take=Math.min((Number(x.amount)||0)-(Number(x.paid)||0),left);
+            if(take>0){x.paid=round2((Number(x.paid)||0)+take);left=round2(left-take);}
+          });
+          if(a[2]!==false){
+            var linkId=a[0]+':pay:'+a[3];
+            if(!data.entries.some(function(e){return e.linkId===linkId;}))
+              data.entries.push({id:'tmp-pay-'+a[3],date:todayLocal(),
+                type:d3.direction==='to_me'?'income':'expense',amount:applied,
+                category:d3.direction==='to_me'?'دين - رجعلي':'دين - سدّدت',
+                note:d3.person,source:'debt',linkId:linkId});
+          }
+        }
+      }
+      break;}
+    case 'addCategory':
+      if(!data.categories.some(function(c){return c.name===a[0];}))
+        data.categories.push({id:op.tempId,name:a[0]});
+      break;
+    case 'editCategory':{
+      var c1=data.categories.filter(function(c){return c.id===a[0];})[0];
+      if(c1){var old=c1.name;c1.name=a[1];
+        data.entries.forEach(function(e){if(e.category===old)e.category=a[1];});}
+      break;}
+    case 'deleteCategory':{
+      var c2=data.categories.filter(function(c){return c.id===a[0];})[0];
+      if(c2){data.categories=data.categories.filter(function(c){return c.id!==a[0];});
+        data._trash.categories[a[0]]=c2;}
+      break;}
+    case 'restoreCategory':{
+      var r3=data._trash.categories[a[0]]||op.snapshot;
+      if(r3&&!data.categories.some(function(c){return c.id===r3.id;}))
+        data.categories.push(cloneData(r3));
+      break;}
+  }
+}
+function deriveState(){
+  var data=cloneData(serverState);
+  syncQueueOps.forEach(function(op){try{applyOpLocal(data,op);}catch(e){}});
+  data.totals=recomputeTotals(data);
+  state=data;
+}
+function apply(data){
+  // رد جديد من جوجل: ده الأساس، واللي لسه في الطابور يتعرض فوقه.
+  if(data&&Array.isArray(data.entries)){
+    serverState={entries:data.entries,debts:data.debts||[],
+      categories:(data.categories&&data.categories.length)?data.categories:emptyServerState().categories,
+      totals:data.totals||{}};
+    hasCache=true;lastSyncAt=Date.now();persistCache();
+  }
+  deriveState();render();updateSyncStatus();
+}
+function pendingText(n){return n===1?'عملية واحدة مستنية':n+' عمليات مستنية';}
+function updateSyncStatus(){
+  var el=$('syncStatus'),home=$('homeNetStatus');
+  var n=syncQueueOps.length,on=navigator.onLine;
+  var text,cls;
+  if(syncing){text='بيزامن مع جوجل…'+(n?' ('+pendingText(n)+')':'');cls='syncing';}
+  else if(!on){text='أوفلاين'+(n?' · '+pendingText(n)+' هتتزامن لما النت يرجع':' · بياناتك محفوظة على الجهاز');cls='offline';}
+  else if(n){text='مستني مزامنة · '+pendingText(n)+' — دوس للمحاولة دلوقتي';cls='waiting';}
+  else if(hasCache){text='اتزامن ✓ بياناتك على جوجل';cls='ok';}
+  else{text='متصل · بنجيب بياناتك من جوجل…';cls='syncing';}
+  if(el){el.textContent=text;el.className='sync-status '+cls;}
+  if(home){home.textContent=on
+    ?(n?'متصل · '+pendingText(n)+' في دفتر الفلوس':'متصل بالنت')
+    :'أوفلاين · برامجك شغالة من الجهاز'+(n?' · '+pendingText(n):'');
+    home.className='sync-status '+(on?(n?'waiting':'ok'):'offline');}
+}
+function savedMsg(){
+  return navigator.onLine?'اتحفظ وبيتزامن مع جوجل.'
+    :'اتحفظ على جهازك، وهيتزامن لوحده لما النت يرجع.';
+}
+function enqueue(method,args,opts){
+  opts=opts||{};
+  var op={opId:reqId(),method:method,args:args,tempId:opts.tempId||null,
+    snapshot:opts.snapshot||null,createdAt:Date.now(),attempts:0,baseIds:null};
+  syncQueueOps.push(op);persistQueue();
+  deriveState();render();updateSyncStatus();
+  syncNow();
+  return op;
+}
+function isNetworkError(e){
+  var m=(e&&e.message)||'';
+  return !navigator.onLine||m.indexOf('الاتصال اتأخر')>-1||
+    m.indexOf('ما قدرناش نوصل')>-1||m.indexOf('مش جاهز')>-1;
+}
+function isBlockedError(e){
+  var m=(e&&e.message)||'';
+  return m.indexOf('مقصور')>-1||m.indexOf('بحساب الشغل')>-1;
+}
+function scheduleSyncRetry(){
+  if(syncRetryTimer)clearTimeout(syncRetryTimer);
+  syncRetryTimer=setTimeout(function(){syncRetryTimer=null;syncNow();},20000);
+}
+function remapTempId(tempId,realId){
+  if(!tempId||!realId||tempId===realId)return;
+  function walk(v){
+    if(typeof v==='string'){
+      if(v===tempId)return realId;
+      if(v.indexOf(tempId+':')===0)return realId+v.slice(tempId.length);
+      return v;
+    }
+    if(Array.isArray(v))return v.map(walk);
+    if(v&&typeof v==='object'){var o={};Object.keys(v).forEach(function(k){o[k]=walk(v[k]);});return o;}
+    return v;
+  }
+  syncQueueOps.forEach(function(op){op.args=walk(op.args);op.snapshot=walk(op.snapshot);});
+  persistQueue();
+}
+function entryMatches(e,input){
+  return e.source!=='debt'&&e.type===(input.type==='income'?'income':'expense')&&
+    round2(e.amount)===round2(input.amount)&&e.category===(input.category||'أخرى')&&
+    e.date===(input.date||e.date)&&(e.note||'')===(input.note||'');
+}
+function findRealId(op,oldServer,data){
+  if(!op.tempId)return null;
+  var coll=op.method==='addEntry'?'entries':op.method==='addDebt'?'debts':
+    op.method==='addCategory'?'categories':null;
+  if(!coll)return null;
+  var oldIds={};(oldServer[coll]||[]).forEach(function(x){oldIds[x.id]=1;});
+  var fresh=(data[coll]||[]).filter(function(x){return !oldIds[x.id];});
+  var input=op.args[0]||{};
+  var match=fresh.filter(function(x){
+    if(coll==='entries')return entryMatches(x,input);
+    if(coll==='debts')return x.person===String(input.person||'').trim()&&
+      x.direction===(input.direction==='to_me'?'to_me':'by_me')&&
+      round2(x.amount)===round2(input.amount);
+    return x.name===op.args[0];
+  })[0];
+  if(match)return match.id;
+  return fresh.length===1?fresh[0].id:null;
+}
+function finishOp(op,data,knownRealId){
+  var oldServer=serverState;
+  syncQueueOps=syncQueueOps.filter(function(o){return o.opId!==op.opId;});
+  persistQueue();
+  var realId=knownRealId||findRealId(op,oldServer,data);
+  if(realId)remapTempId(op.tempId,realId);
+  syncing=false;
+  apply(data);
+  if(!syncQueueOps.length&&navigator.onLine)updateSyncStatus();
+  syncNow();
+}
+function failOp(op,e){
+  syncing=false;
+  if(isNetworkError(e)||isBlockedError(e)){
+    // العملية تفضل في الطابور، ما تضيعش، وتتحاول تاني لوحدها.
+    updateSyncStatus();scheduleSyncRetry();
+    if(isBlockedError(e))msg('المزامنة واقفة: اتأكد إنك مسجل بحساب الشغل في المتصفح. شغلك محفوظ على الجهاز.',true);
+    return;
+  }
+  // رفض واضح من السيرفر (بيانات مش صالحة): نشيل العملية دي بس ونقول،
+  // عشان باقي الطابور ما يقفش وراها.
+  syncQueueOps=syncQueueOps.filter(function(o){return o.opId!==op.opId;});
+  persistQueue();deriveState();render();updateSyncStatus();
+  msg('عملية ما اتزامنتش: '+((e&&e.message)||'حصلت مشكلة.'),true);
+  syncNow();
+}
+function sendOp(op){
+  op.attempts=(op.attempts||0)+1;
+  if(op.method==='addEntry'&&op.attempts===1){
+    // نسجل الحركات الشبيهة الموجودة أصلًا، عشان لو الرد ضاع بعد ما
+    // السيرفر حفظ، نعرف إنها وصلت وما نبعتش نسخة تانية.
+    op.baseIds=(serverState.entries||[]).filter(function(e){
+      return entryMatches(e,op.args[0]||{});}).map(function(e){return e.id;});
+  }
+  persistQueue();
+  bridgeCall(op.method,op.args,function(data){finishOp(op,data);},
+    function(e){failOp(op,e);});
+}
+function syncNow(){
+  if(syncing)return;
+  if(!syncQueueOps.length){updateSyncStatus();return;}
+  if(!navigator.onLine){updateSyncStatus();return;}
+  syncing=true;updateSyncStatus();
+  var op=syncQueueOps[0];
+  var proceed=function(){
+    if(op.attempts>0&&(op.method==='addEntry'||op.method==='addCategory')){
+      // محاولة تانية بعد رد ضايع محتمل: نتأكد الأول إنها ما وصلتش.
+      bridgeCall('getData',[],function(data){
+        if(op.method==='addEntry'){
+          var base=op.baseIds||[];
+          var landed=(data.entries||[]).filter(function(e){
+            return base.indexOf(e.id)===-1&&entryMatches(e,op.args[0]||{});})[0];
+          if(landed){finishOp(op,data,landed.id);return;}
+        }else{
+          var cat=(data.categories||[]).filter(function(c){return c.name===op.args[0];})[0];
+          if(cat){finishOp(op,data,cat.id);return;}
+        }
+        sendOp(op);
+      },function(e){failOp(op,e);});
+      return;
+    }
+    sendOp(op);
+  };
+  if(bridgeReady&&bridgeWindow){proceed();return;}
+  // الجسر لسه ما وصلش (أو النت كان قاطع): نعيد تحميله ونستنى إشارته.
+  try{bridgeFrame.src=BACKEND_URL+'&retry='+Date.now();}catch(e){}
+  if(bridgeWaitTimer)clearTimeout(bridgeWaitTimer);
+  bridgeWaitTimer=setTimeout(function(){
+    bridgeWaitTimer=null;
+    if(syncing&&syncQueueOps[0]===op)
+      failOp(op,new Error('ما قدرناش نوصل لبياناتك على جوجل.'));
+  },25000);
+  window.__bridgeReadyHook=function(){
+    if(bridgeWaitTimer){clearTimeout(bridgeWaitTimer);bridgeWaitTimer=null;}
+    window.__bridgeReadyHook=null;
+    if(syncing&&syncQueueOps[0]===op)proceed();
+  };
+}
+function refreshDaftarBackground(){
+  if(daftarRefreshing)return;
+  if(syncQueueOps.length){syncNow();return;}
+  if(!navigator.onLine){updateSyncStatus();return;}
+  daftarRefreshing=true;updateSyncStatus();
+  bridgeCall('getData',[],function(data){
+    daftarRefreshing=false;apply(data);
+  },function(e){
+    daftarRefreshing=false;updateSyncStatus();
+    if(!hasCache&&!state.entries.length){
+      $('entries').innerHTML='<div class="empty-state"><strong>ما قدرناش نحمّل الحركات</strong>'+
+        '<p>اتأكد إنك مسجل بحساب الشغل في المتصفح، وبعدين جرّب تاني.</p>'+
+        '<button type="button" data-retry-daftar="1">جرّب تاني</button></div>';
+      $('latestEntries').innerHTML='<p class="small">الحركات مش متحمّلة دلوقتي.</p>';
+    }
+  });
+  bridgeCall('getLinks',[],function(r){
+    $('links').innerHTML='الشيت: <a href="'+r.sheetUrl+'" target="_blank" rel="noopener">افتح البيانات</a>';
+  },function(){});
+}
+loadOfflineState();
+deriveState();
+render();
+updateSyncStatus();
+window.addEventListener('online',function(){updateSyncStatus();syncNow();});
+window.addEventListener('offline',function(){updateSyncStatus();});
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden){updateSyncStatus();syncNow();}
+});
+setInterval(function(){if(syncQueueOps.length)syncNow();},45000);
+if(syncQueueOps.length)syncNow();
 
 document.querySelectorAll('[data-tab]').forEach(function(b){
   b.onclick=function(){
@@ -714,9 +1118,10 @@ function renderCategories(){
 }
 $('addCategory').onclick=function(){
   var name=$('newCategory').value.trim();if(!name)return;
-  busy('addCategory',true);
-  google.script.run.withSuccessHandler(function(d){busy('addCategory',false);apply(d);$('newCategory').value='';msg('اتضاف التصنيف.');})
-    .withFailureHandler(function(e){busy('addCategory',false);fail(e);}).addCategory(name);
+  if(state.categories.some(function(c){return c.name.trim().toLowerCase()===name.toLowerCase();})){
+    msg('التصنيف ده موجود أصلًا.');return;}
+  enqueue('addCategory',[name],{tempId:'tmp-cat-'+reqId()});
+  $('newCategory').value='';msg(savedMsg());
 };
 $('typeExpense').onclick=function(){setType('expense');};
 $('typeIncome').onclick=function(){setType('income');};
@@ -740,23 +1145,25 @@ $('dirToMe').onclick=function(){setDir('to_me');};
 
 $('date').value=new Date().toISOString().slice(0,10);
 $('saveEntry').onclick=function(){
-  busy('saveEntry',true);
-  var input={type:entryType,amount:$('amount').value,category:selectedCategory,
-    date:$('date').value,note:$('note').value,requestId:reqId()};
-  var done=function(d){busy('saveEntry',false);apply(d);
-    $('amount').value='';$('note').value='';editingEntryId=null;closeAddSheet();msg('اتحفظ.');};
-  var bad=function(e){busy('saveEntry',false);fail(e);};
-  if(editingEntryId)google.script.run.withSuccessHandler(done).withFailureHandler(bad).editEntry(editingEntryId,input);
-  else google.script.run.withSuccessHandler(done).withFailureHandler(bad).addEntry(input);
+  var amount=Number($('amount').value);
+  if(!isFinite(amount)||amount<=0){msg('اكتب مبلغ أكبر من صفر.');return;}
+  var input={type:entryType,amount:amount,category:selectedCategory,
+    date:$('date').value||todayLocal(),note:$('note').value,requestId:reqId()};
+  if(editingEntryId)enqueue('editEntry',[editingEntryId,input]);
+  else enqueue('addEntry',[input],{tempId:'tmp-entry-'+reqId()});
+  $('amount').value='';$('note').value='';editingEntryId=null;closeAddSheet();
+  msg(savedMsg());
 };
 $('saveDebt').onclick=function(){
-  busy('saveDebt',true);
-  google.script.run.withSuccessHandler(function(d){busy('saveDebt',false);apply(d);
-    $('person').value='';$('debtAmount').value='';$('debtInstCount').value='';msg('اتسجل الدين.');})
-    .withFailureHandler(function(e){busy('saveDebt',false);fail(e);})
-    .addDebt({direction:debtDir,person:$('person').value,amount:$('debtAmount').value,
-      dueDate:$('dueDate').value,affectsBalance:$('debtAffects').checked,requestId:reqId(),
-      installments:splitSchedule(Number($('debtAmount').value)||0,parseInt($('debtInstCount').value,10)||1,$('dueDate').value)});
+  var person=$('person').value.trim(),amount=Number($('debtAmount').value);
+  if(!person){msg('اكتب اسم الشخص.');return;}
+  if(!isFinite(amount)||amount<=0){msg('اكتب مبلغ أكبر من صفر.');return;}
+  enqueue('addDebt',[{direction:debtDir,person:person,amount:amount,
+    dueDate:$('dueDate').value,affectsBalance:$('debtAffects').checked,requestId:reqId(),
+    installments:splitSchedule(amount,parseInt($('debtInstCount').value,10)||1,$('dueDate').value)}],
+    {tempId:'tmp-debt-'+reqId()});
+  $('person').value='';$('debtAmount').value='';$('debtInstCount').value='';
+  msg(savedMsg());
 };
 function splitSchedule(amount,count,startDate){
   count=Math.max(1,Math.min(60,count||1));
@@ -816,18 +1223,22 @@ $('splitInstallments').onclick=function(){
 };
 $('saveDebtEdit').onclick=function(){
   if(!editingDebtId)return;
-  busy('saveDebtEdit',true);
-  google.script.run.withSuccessHandler(function(d){busy('saveDebtEdit',false);apply(d);closeDebtSheet();msg('اتحفظ تعديل الدين.');})
-    .withFailureHandler(function(e){busy('saveDebtEdit',false);fail(e);})
-    .editDebt(editingDebtId,{direction:editDebtDir,person:$('editPerson').value,
-      amount:$('editDebtAmount').value,paid:$('editDebtPaid').value,
-      dueDate:$('editDueDate').value,note:$('editDebtNote').value,
-      affectsBalance:$('editDebtAffects').checked,installments:readInstallments()});
+  var person=$('editPerson').value.trim(),amount=Number($('editDebtAmount').value);
+  if(!person){msg('اكتب اسم الشخص.');return;}
+  if(!isFinite(amount)||amount<=0){msg('اكتب مبلغ أكبر من صفر.');return;}
+  var installments=readInstallments();
+  var instSum=installments.reduce(function(t,x){return t+x.amount;},0);
+  if(instSum>amount+0.01){msg('مجموع الأقساط أكبر من مبلغ الدين.');return;}
+  enqueue('editDebt',[editingDebtId,{direction:editDebtDir,person:person,
+    amount:amount,paid:$('editDebtPaid').value,
+    dueDate:$('editDueDate').value,note:$('editDebtNote').value,
+    affectsBalance:$('editDebtAffects').checked,installments:installments}]);
+  closeDebtSheet();msg(savedMsg());
 };
 document.addEventListener('click',function(ev){
   var ds=ev.target.dataset||{};
   if(ds.clearEntries){entryFilter='all';entryQuery='';$('entrySearch').value='';syncEntryFilterButtons();render();}
-  if(ds.retryDaftar){$('entries').innerHTML='<p class="small">بنحمّل الحركات…</p>';loadDaftar();}
+  if(ds.retryDaftar){loadDaftar();}
   if(ds.entryMenu){
     var row=ev.target.closest?ev.target.closest('.entry-row'):null;
     var box=row?row.querySelector('.entry-actions'):null;
@@ -840,34 +1251,53 @@ document.addEventListener('click',function(ev){
   if(ds.editDebt)openEditDebt(ds.editDebt);
   if(ds.delEntry&&confirm('تحذف الحركة دي؟')){
     var delEntryId=ds.delEntry;
-    google.script.run.withSuccessHandler(function(d){apply(d);showUndo('اتحذفت الحركة.',function(){
-      google.script.run.withSuccessHandler(apply).withFailureHandler(fail).restoreEntry(delEntryId);});})
-      .withFailureHandler(fail).deleteEntry(delEntryId);
+    var entrySnap=cloneData(state.entries.filter(function(x){return x.id===delEntryId;})[0]||null);
+    enqueue('deleteEntry',[delEntryId]);
+    showUndo('اتحذفت الحركة.',function(){
+      enqueue('restoreEntry',[delEntryId],{snapshot:entrySnap});msg(savedMsg());});
   }
   if(ds.delDebt&&confirm('تحذف الدين ده؟')){
     var delDebtId=ds.delDebt;
-    google.script.run.withSuccessHandler(function(d){apply(d);showUndo('اتحذف الدين.',function(){
-      google.script.run.withSuccessHandler(apply).withFailureHandler(fail).restoreDebt(delDebtId);});})
-      .withFailureHandler(fail).deleteDebt(delDebtId);
+    var debtSnap={debt:cloneData(state.debts.filter(function(x){return x.id===delDebtId;})[0]||null),
+      movements:cloneData(state.entries.filter(function(x){
+        return x.source==='debt'&&x.linkId&&x.linkId.indexOf(delDebtId+':')===0;}))};
+    enqueue('deleteDebt',[delDebtId]);
+    showUndo('اتحذف الدين.',function(){
+      enqueue('restoreDebt',[delDebtId],{snapshot:debtSnap});msg(savedMsg());});
   }
   if(ds.editCat){
+    if(String(ds.editCat).indexOf('local-cat-')===0){
+      msg('التصنيفات الافتراضية تتعدل بعد أول مزامنة مع جوجل.');return;}
     var cat=state.categories.filter(function(c){return c.id===ds.editCat;})[0];
     var name=cat?prompt('اسم التصنيف الجديد',cat.name):null;
-    if(name)google.script.run.withSuccessHandler(function(d){apply(d);msg('اتعدل التصنيف.');})
-      .withFailureHandler(fail).editCategory(ds.editCat,name);
+    if(name&&name.trim()){
+      if(state.categories.some(function(c){return c.id!==ds.editCat&&
+        c.name.trim().toLowerCase()===name.trim().toLowerCase();})){
+        msg('التصنيف ده موجود أصلًا.');return;}
+      enqueue('editCategory',[ds.editCat,name.trim()]);msg(savedMsg());}
   }
-  if(ds.delCat&&confirm('تحذف التصنيف ده؟ الحركات القديمة هتفضل باسمها.')){
-    var delCatId=ds.delCat;
-    google.script.run.withSuccessHandler(function(d){apply(d);showUndo('اتحذف التصنيف.',function(){
-      google.script.run.withSuccessHandler(apply).withFailureHandler(fail).restoreCategory(delCatId);});})
-      .withFailureHandler(fail).deleteCategory(delCatId);
+  if(ds.delCat){
+    if(String(ds.delCat).indexOf('local-cat-')===0){
+      msg('التصنيفات الافتراضية تتحذف بعد أول مزامنة مع جوجل.');return;}
+    if(confirm('تحذف التصنيف ده؟ الحركات القديمة هتفضل باسمها.')){
+      var delCatId=ds.delCat;
+      var catSnap=cloneData(state.categories.filter(function(x){return x.id===delCatId;})[0]||null);
+      enqueue('deleteCategory',[delCatId]);
+      showUndo('اتحذف التصنيف.',function(){
+        enqueue('restoreCategory',[delCatId],{snapshot:catSnap});msg(savedMsg());});
+    }
   }
-  if(ds.pay){var v=prompt('سددت كام؟');if(v){ev.target.disabled=true;
-    google.script.run.withSuccessHandler(apply).withFailureHandler(fail)
-      .payDebt(ds.pay,v,$('payAffects').checked,reqId());}}
+  if(ds.pay){var v=prompt('سددت كام؟');
+    if(v){var payAmount=Number(v);
+      if(!isFinite(payAmount)||payAmount<=0){msg('اكتب مبلغ أكبر من صفر.');return;}
+      enqueue('payDebt',[ds.pay,payAmount,$('payAffects').checked,reqId()]);
+      msg(savedMsg());}}
 });
 var legacyImportText='';
-$('importLegacyBtn').onclick=function(){$('importLegacyFile').click();};
+$('importLegacyBtn').onclick=function(){
+  if(!navigator.onLine||syncQueueOps.length){
+    msg('الاستيراد محتاج نت ومزامنة كاملة الأول، عشان مفيش حاجة تضيع.',true);return;}
+  $('importLegacyFile').click();};
 $('importLegacyFile').onchange=function(){
   var file=this.files&&this.files[0]; if(!file)return;
   var reader=new FileReader();
@@ -895,6 +1325,8 @@ $('importLegacyFile').onchange=function(){
   reader.readAsText(file);
 };
 $('backup').onclick=function(){
+  if(!navigator.onLine){msg('النسخة الاحتياطية محتاجة نت.',true);return;}
+  if(syncQueueOps.length){msg('استنى المزامنة تخلص الأول، وبعدين اعمل النسخة.',true);syncNow();return;}
   busy('backup',true);
   google.script.run.withSuccessHandler(function(r){busy('backup',false);
     msg('اتعملت نسخة: '+r.fileName);
@@ -905,25 +1337,14 @@ $('backup').onclick=function(){
 
 var daftarLoaded=false;
 function loadDaftar(){
-  if(daftarLoaded)return;
-  if(!(window.google&&google.script&&google.script.run)){
-    msg('الاتصال بالسيرفر مش جاهز. اقفل الصفحة وافتحها تاني.');
-    return;
-  }
+  // العرض فوري من الكاش المحلي دايمًا، والتحديث/المزامنة في الخلفية.
+  deriveState();render();updateSyncStatus();
   daftarLoaded=true;
-  google.script.run.withSuccessHandler(apply).withFailureHandler(function(e){
-    daftarLoaded=false;fail(e);
-    if(!state.entries.length){
-      $('entries').innerHTML='<div class="empty-state"><strong>ما قدرناش نحمّل الحركات</strong>'+
-        '<p>اتأكد إنك مسجل بحساب الشغل في المتصفح، وبعدين جرّب تاني.</p>'+
-        '<button type="button" data-retry-daftar="1">جرّب تاني</button></div>';
-      $('latestEntries').innerHTML='<p class="small">الحركات مش متحمّلة دلوقتي.</p>';
-    }
-  }).getData();
-  google.script.run.withSuccessHandler(function(r){
-    $('links').innerHTML='الشيت: <a href="'+r.sheetUrl+'" target="_blank" rel="noopener">افتح البيانات</a>';
-  }).withFailureHandler(function(){}).getLinks();
+  refreshDaftarBackground();
 }
+$('syncStatus').onclick=function(){
+  if(syncQueueOps.length)syncNow();else refreshDaftarBackground();
+};
 function openProgram(id){
   if(id==='router'){
     $('home').classList.add('hidden');
@@ -948,6 +1369,8 @@ function showHome(){
 }
 $('backHome').onclick=showHome;
 $('restore').onclick=function(){
+  if(!navigator.onLine||syncQueueOps.length){
+    msg('الاسترجاع محتاج نت ومزامنة كاملة الأول، عشان مفيش حاجة تضيع.',true);return;}
   if(!confirm('تسترجع أحدث نسخة احتياطية؟ الحالة الحالية هتتاخد منها نسخة الأول.'))return;
   busy('restore',true);
   google.script.run.withSuccessHandler(function(d){busy('restore',false);apply(d);
