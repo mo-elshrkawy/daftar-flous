@@ -91,6 +91,10 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 #refresh:disabled{opacity:.65;cursor:wait}
 #refresh:disabled svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.gap-card{border-color:rgba(15,160,140,.34)}
+.gap-big{font-size:34px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.gap-up{color:#FF7A90}.gap-down{color:#0FA08C}
+.gap-meaning{font-size:16px;font-weight:700;margin:4px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#refresh:disabled svg{animation:none}}
 </style>
 </head>
@@ -119,6 +123,8 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
       <div class="mini"><div class="label">جرام الفضة 999</div><div class="num" id="silverGram">…</div><div class="small" id="silverMeta"></div></div>
       <div class="mini"><div class="label">أونصة الفضة</div><div class="num" id="silverOunce">…</div><div class="small" id="silverOunceMeta"></div></div>
     </div>
+    <h2>الفجوة السعرية</h2>
+    <div class="card gap-card" id="priceGapHome"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
     <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
     <details class="card"><summary>إشعارات الأسعار والمصادر</summary>
         <div class="card">
@@ -148,6 +154,8 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
       <p class="small" id="amtMeta" style="text-align:center"></p>
       <button class="primary" id="amtCopy" type="button">انسخ ملخص للمحل</button>
     </div>
+    <h2>الفجوة السعرية</h2>
+    <div class="card gap-card" id="priceGapGold"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
     <h2>الفضة</h2>
     <div class="card" id="silverCard"><p class="small">بنحدّث سعر الفضة لحظيًا…</p></div>
     <p class="small">عيارات الفضة محسوبة من أونصة المصدر الأساسي المكتوب اسمه وسعر الدولار، مش سعر صاغة محلي، ومن غير مصنعية. كل مصدر فضة مكتوب لوحده بسعره ووقته، ومفيش متوسط.</p>
@@ -369,7 +377,7 @@ function render(){
     return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">'+src+' · '+at+'</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
-  convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();buyCalc();amtCalc();
+  convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
 }
 function timeStr(at){return at?new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';}
@@ -393,6 +401,42 @@ function renderMeta(g21v){
   setStatus('gold',goldAt,'الدهب');
   setStatus('cur',prices.curAt,'العملات',75);
   setStatus('btc',goldAt,'سبائك BTC للدهب');
+}
+
+function renderPriceGap(){
+  var boxes=[$('priceGapHome'),$('priceGapGold')].filter(Boolean);
+  if(!boxes.length||!prices)return;
+  var sagha=primarySagha(), ounceSrc=primaryOunce();
+  var ounce=ounceSrc?ounceSrc.ounce:prices.ounceUsd;
+  var usd=prices.rates&&prices.rates.EGP;
+  var html='';
+  if(!(ounce>0)||!(usd>0)){
+    html='<p class="small">الفجوة السعرية مش متاحة دلوقتي، وهنحاول تاني مع التحديث التلقائي.</p>';
+  }else{
+    var global21=ounce*usd/31.1035*21/24;
+    var ounceName=ounceSrc?ounceSrc.name:(prices.ounceSource||'مصدر عالمي واحد');
+    var ounceAt=ounceSrc?ounceSrc.at:prices.ounceAt;
+    var srcRows='<div class="row"><span>الأونصة العالمية<br><span class="small">'+ounceName+' · '+timeStr(ounceAt)+'</span></span><span class="num">'+fmt(ounce,2)+' $</span></div>'
+      +'<div class="row"><span>الدولار<br><span class="small">'+(prices.curSource||'مصدر عملة واحد')+' · '+timeStr(prices.curAt)+'</span></span><span class="num">'+fmt(usd,2)+' ج.م</span></div>'
+      +'<div class="row"><span>العالمي المحوّل (جرام عيار 21)<br><span class="small">الأونصة × الدولار ÷ 31.1035 × 21/24</span></span><span class="num">'+fmt(global21,2)+' ج.م</span></div>';
+    if(!sagha){
+      html='<p class="gap-meaning">الفجوة مش متاحة دلوقتي عشان مفيش مصدر صاغة محلي متاح، ومش هنخمّن سعر مصر.</p>'+srcRows
+        +'<p class="small">كل مصدر لوحده من غير متوسط أسعار، وهنحاول تاني مع التحديث التلقائي.</p>';
+    }else{
+      var local=sagha.sell||sagha.g21;
+      var gap=local-global21, pct=gap/global21*100;
+      var up=gap>0, flat=Math.abs(gap)<0.5;
+      var meaning=flat?'سعر مصر تقريبًا زي السعر العالمي المحوّل.'
+        :('سعر مصر '+(up?'أعلى':'أقل')+' من العالمي المحوّل بـ'+fmt(Math.abs(gap),2)+' ج.م للجرام ('+fmt(Math.abs(pct),2)+'%).');
+      html='<div class="label">الفرق للجرام عيار 21 (مصر − العالمي المحوّل)</div>'
+        +'<div class="gap-big '+(flat?'':(up?'gap-up':'gap-down'))+'">'+(gap>0?'+':'')+fmt(gap,2)+' ج.م <span style="font-size:20px">('+(pct>0?'+':'')+fmt(pct,2)+'%)</span></div>'
+        +'<p class="gap-meaning">'+meaning+'</p>'
+        +'<div class="row"><span>مصر: جرام عيار 21 (بيع الصاغة)<br><span class="small">'+sagha.name+' · '+timeStr(sagha.at)+'</span></span><span class="num">'+fmt(local,2)+' ج.م</span></div>'
+        +srcRows
+        +'<p class="small">كل رقم من مصدر واحد مكتوب اسمه ووقته، من غير متوسط أسعار. الفجوة استرشادية وبتتغير مع كل تحديث لحظي.</p>';
+    }
+  }
+  boxes.forEach(function(b){b.innerHTML=html;});
 }
 function renderSilver(){
   if(!$('silverCard'))return;
