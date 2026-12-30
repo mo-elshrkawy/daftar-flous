@@ -1,7 +1,7 @@
 // برامجي — فتح فوري من الكاش، وتحديث في الخلفية، وشغل كامل أوفلاين.
 // الصفحة نفسها: كاش الأول (تفتح فورًا) مع تحديث في الخلفية،
 // ولو مفيش كاش نستنى الشبكة. الخطوط تتحفظ بعد أول مرة.
-const C='baramji-v11',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='baramji-v12',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./scanner.html'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(
@@ -10,7 +10,7 @@ self.addEventListener('activate',e=>e.waitUntil(
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
-  const isFont=url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com';
+  const isFont=url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com'||url.hostname==='cdn.jsdelivr.net';
   if(url.origin!==location.origin&&!isFont)return;
   e.respondWith(caches.open(C).then(async cache=>{
     const cached=await cache.match(e.request,{ignoreSearch:url.origin===location.origin});
