@@ -73,7 +73,7 @@ input,select{width:100%;min-height:56px;font-size:16px;border:1px solid var(--li
       <div class="label">جرام الدهب عيار 21</div>
       <div class="balance"><span id="g21">…</span> <span id="trend" style="font-size:28px"></span></div>
       <div class="ledger-lines"><i></i></div>
-      <p class="small">سعر استرشادي محسوب من الأونصة العالمية وسعر الدولار مع فرق الصاغة، من غير مصنعية أو دمغة، وممكن يختلف عن سعر المحل.</p>
+      <p class="small">السعر الأساسي تسعيرة شعبة الذهب في الصاغة المصرية عبر EgyGold وآي صاغة، وهي التسعيرة اللي محلات الدهب ماشية عليها، من غير مصنعية أو دمغة.</p>
     </div>
     <div class="grid">
       <div class="mini"><div class="label">عيار 24</div><div class="num" id="g24">…</div></div>
@@ -175,7 +175,7 @@ function premium(){if(prices&&isFinite(prices.premiumAuto))return prices.premium
 function gram24(){if(!prices)return 0;var calc=prices.ounceUsd/31.1034768*prices.rates.EGP*(1+premium()/100);
  var locals=(prices.sources||[]).filter(function(x){return x.kind==='sagha'&&x.g21>0;})
   .map(function(x){return x.g21/(21/24);}).filter(function(v){return Math.abs(v-calc)/calc<0.08;});
- return locals.length?avg([calc].concat(locals)):calc;}
+ return locals.length?avg(locals):calc;}
 function egpPerUnit(code){
   if(code==='EGP')return 1;
   if(code==='BTC')return prices&&prices.btcUsd?prices.btcUsd*prices.rates.EGP:0;
