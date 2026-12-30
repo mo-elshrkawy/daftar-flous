@@ -137,10 +137,10 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 
   <section id="tab-gold" class="hidden">
     <div class="status-line" data-status="gold"><span class="dot stale"></span><span>الدهب: بنحدّث…</span></div>
-    <h2>أجيب إيه وإيه بالمبلغ؟</h2>
+    <h2>أجيب إيه وإيه؟</h2>
     <div class="card">
-      <label for="amtCalcAmount">المبلغ اللي معاك (ج.م)</label>
-      <input id="amtCalcAmount" class="amount-input" type="number" inputmode="decimal" min="0" value="100000">
+      <label for="amtCalcAmount">المبلغ اللي معاك (ج.م) — اختياري</label>
+      <input id="amtCalcAmount" class="amount-input" type="number" inputmode="decimal" min="0" placeholder="سيبه فاضي لو عاوز الأسعار بس">
       <label>اختار تجيب إيه (ممكن أكتر من واحد)</label>
       <div class="choice-grid" id="amtChoices" role="group" aria-label="اختيارات الشراء"></div>
       <div id="amtShares"></div>
@@ -489,6 +489,7 @@ function amtCalc(){
   amtSave();
   var amt=parseFloat($('amtCalcAmount').value)||0;
   var sel=AMT_CHOICES.filter(function(c){return amtSelected[c[0]];});
+  if($('amtShares'))$('amtShares').style.display=(amt>0&&sel.length)?'':'none';
   if(!prices){
     $('amtResult').innerHTML='<p class="small" style="text-align:center">بنحدّث سعر الدهب لحظيًا عشان نحسب…</p>';
     $('amtMeta').textContent='';window._amtSummary='';return;
@@ -497,8 +498,40 @@ function amtCalc(){
   var stale=prices.stale||!navigator.onLine;
   $('amtMeta').innerHTML='الأسعار آخر تحديث: '+when
     +(stale?'<br><span class="amt-warn">ده آخر سعر محفوظ وممكن يكون قديم، اتأكد من النت قبل الشراء.</span>':'');
-  if(!(amt>0)){$('amtResult').innerHTML='<p class="small" style="text-align:center">اكتب المبلغ الأول.</p>';window._amtSummary='';return;}
   if(!sel.length){$('amtResult').innerHTML='<p class="small" style="text-align:center">اختار حاجة واحدة على الأقل تجيبها.</p>';window._amtSummary='';return;}
+  if(!(amt>0)){
+    var unitLines=[];
+    var unitRows=sel.map(function(c){
+      var price='',detail='';
+      if(c[2]){
+        var makingU=c[2]===21?64.41:c[2]===18?96.64:0;
+        var perGramU=gram24()*c[2]/24+makingU*1.14+1.6;
+        price=fmt(perGramU)+' ج.م/جرام';
+        detail='الجرام شامل المصنعية والضريبة والدمغة';
+      }else if(c[0]==='silver'){
+        var silverU=silverGram999(),spU=primarySilver();
+        if(silverU>0){price=fmt(silverU,2)+' ج.م/جرام';
+          detail='الجرام الخام من '+(spU?spU.name:'مصدر الفضة')+'، من غير مصنعية';}
+        else{price='مش متاح دلوقتي';detail='هنحاول تاني مع التحديث التلقائي';}
+      }else if(c[0]==='coin'){
+        price=fmt(gram24()*8*21/24)+' ج.م';
+        detail='سعر الجنيه الدهب الواحد';
+      }else{
+        var sorted=BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(a)-btcBuy(b);});
+        var smallest=sorted[0];
+        price='من '+fmt(btcBuy(smallest))+' ج.م';
+        detail='أصغر منتج: '+smallest[1]+' بالمصنعية حسب قائمة BTC، وباقي التشكيلة تحت في سبائك BTC';
+      }
+      unitLines.push(c[1]+': '+price+' ('+detail+')');
+      return '<div class="row"><span>'+c[1]+'<br><span class="small">'+detail+'</span></span>'
+        +'<span class="num">'+price+'</span></div>';
+    }).join('');
+    $('amtResult').innerHTML=unitRows
+      +'<p class="small" style="text-align:center;margin:10px 0 0">دي أسعار الوحدة. لو كتبت مبلغ فوق، هيتقسم بين اختياراتك ويقولك تجيب قد إيه من كل واحدة.</p>';
+    window._amtSummary='عاوز أعرف أسعار:\n'+unitLines.join('\n')
+      +'\nحسابي بالأسعار آخر تحديث '+when+(stale?' (آخر سعر محفوظ)':'')+'. ممكن تأكد لي الأسعار والتوفر؟';
+    return;
+  }
   var weights=sel.map(function(c){var el=$('amt-share-'+c[0]);var v=el?parseFloat(el.value):0;return isFinite(v)&&v>0?v:0;});
   var wsum=weights.reduce(function(a,b){return a+b;},0);
   if(!(wsum>0)){weights=sel.map(function(){return 1;});wsum=sel.length;}
@@ -805,7 +838,7 @@ $('amtChoices').addEventListener('click',function(ev){
 $('amtCalcAmount').addEventListener('input',amtCalc);
 $('amtShares').addEventListener('input',amtCalc);
 $('amtCopy').addEventListener('click',function(){
-  var t=window._amtSummary||'اكتب مبلغ واختار تجيب إيه الأول.';
+  var t=window._amtSummary||'اختار تجيب إيه الأول.';
   if(navigator.clipboard&&navigator.clipboard.writeText)
     navigator.clipboard.writeText(t).then(function(){msg('اتنسخ الملخص، الصقه وابعه للمحل.');},
       function(){msg(t);});
