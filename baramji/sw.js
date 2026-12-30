@@ -1,7 +1,7 @@
 // برامجي — فتح فوري من الكاش، وتحديث في الخلفية، وشغل كامل أوفلاين.
 // الصفحة نفسها: كاش الأول (تفتح فورًا) مع تحديث في الخلفية،
 // ولو مفيش كاش نستنى الشبكة. الخطوط تتحفظ بعد أول مرة.
-const C='baramji-v12',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./scanner.html'];
+const C='baramji-v13',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./scanner.html'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(
