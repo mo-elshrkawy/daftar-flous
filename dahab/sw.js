@@ -1,5 +1,5 @@
 const C='dahab-v27',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys()
   .then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))
   .then(()=>self.clients.claim())));
@@ -7,7 +7,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
   e.respondWith(fetch(e.request).then(r=>{
     const x=r.clone();caches.open(C).then(c=>c.put(e.request,x));return r;
-  }).catch(()=>caches.match(e.request)));
+  }).catch(async()=>{const m=await caches.match(e.request);if(m)return m;if(e.request.mode==='navigate'){const h=await caches.match('./index.html');if(h)return h;}return new Response('',{status:504,statusText:'Offline'});}));
 });
 
 // إشعارات Push: استقبال من سيرفرنا وعرضها، والدوس يفتح التطبيق.

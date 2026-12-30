@@ -1,9 +1,9 @@
 // برامجي — فتح فوري من الكاش، وتحديث في الخلفية، وشغل كامل أوفلاين.
 // الصفحة نفسها: كاش الأول (تفتح فورًا) مع تحديث في الخلفية،
 // ولو مفيش كاش نستنى الشبكة. الخطوط تتحفظ بعد أول مرة.
-const C='baramji-v21',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-team.svg','./team.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html'];
+const C='baramji-v22',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-team.svg','./team.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html'];
 self.addEventListener('install',e=>e.waitUntil(
-  caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
+  caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(
   caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))
     .then(()=>self.clients.claim())));
@@ -18,7 +18,11 @@ self.addEventListener('fetch',e=>{
       if(r&&(r.ok||r.type==='opaque'))cache.put(e.request,r.clone());
       return r;
     }).catch(()=>null);
-    if(cached){
+    if(e.request.mode==='navigate'){
+      const freshNav=await network;
+      if(freshNav)return freshNav;
+      if(cached)return cached;
+    }else if(cached){
       // نرجّع الكاش فورًا ونحدّثه في الخلفية للفتحة الجاية.
       e.waitUntil(network.catch(()=>{}));
       return cached;
