@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1626">
 <title>سكانر المستندات — برامجي</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-scanner.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -24,7 +25,7 @@ button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font
 button.danger{color:var(--pink);border-color:var(--danger)}
 button:disabled{opacity:.55;cursor:wait}
 .head{position:sticky;top:0;z-index:10;background:rgba(10,22,38,.97);margin:0 calc(-1*var(--s4));padding:12px var(--s4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-.head h1{font-size:22px;margin:0}.head p{margin:0;color:var(--muted);font-size:14px}
+.head h1{font-size:22px;margin:0}.logo{border-radius:14px;border:1px solid var(--line);display:block;flex:0 0 auto}.head p{margin:0;color:var(--muted);font-size:14px}
 .back{min-height:44px;font-weight:700;color:var(--brand)}
 .hero{background:linear-gradient(160deg,#0B7A6B,#0FA08C);border-radius:20px;padding:var(--s6) var(--s4);margin:var(--s4) 0}
 .hero strong{display:block;font-size:24px}.hero span{color:rgba(255,255,255,.88)}
@@ -60,7 +61,7 @@ progress{width:100%;height:14px;accent-color:var(--brand)}
 <main>
 <div class="head">
   <button class="back" type="button" onclick="location.href='./'">رجوع</button>
-  <div><h1>سكانر المستندات</h1><p>تصوير، نص، PDF وWord — على جهازك</p></div>
+  <img class="logo" src="icon-scanner.svg" alt="" width="44" height="44"><div><h1>سكانر المستندات</h1><p>تصوير، نص، PDF وWord — على جهازك</p></div>
 </div>
 
 <div class="hero"><strong>امسح مستندك وحوّله</strong>

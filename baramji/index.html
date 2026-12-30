@@ -10,7 +10,7 @@
 <title>برامجي</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -79,6 +79,9 @@ input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 .cat-grid button.active{background:var(--gold);color:var(--brand-ink);border-color:var(--gold);font-weight:600}
 .icon{width:24px;height:24px;flex:0 0 24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
 .program .icon{width:36px;height:36px;flex-basis:36px;color:var(--gold);background:rgba(15,160,140,.12);border-radius:12px;padding:6px}
+.logo{border-radius:14px;border:1px solid var(--line);display:block;flex:0 0 auto}
+.brand-row{display:flex;align-items:center;gap:14px;margin-top:var(--space-6)}
+.brand-row h1{margin:0}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;background:transparent;border:0;color:var(--muted);font-size:13px}
 .tabs button.active{background:var(--surface-2);color:var(--gold)}
 .amount-input{font-size:32px;font-weight:700;min-height:64px;text-align:center;font-variant-numeric:tabular-nums}
@@ -235,7 +238,7 @@ a{color:var(--gold)}
 <main>
   <!-- الشاشة الرئيسية: مجموعة البرامج في مكان واحد، والتنقل داخلي. -->
   <section id="home">
-    <h1>برامجي</h1>
+    <div class="brand-row"><img class="logo" src="icon.svg" alt="" width="52" height="52"><h1>برامجي</h1></div>
     <p class="sub">برامجك كلها في مكان واحد، وبياناتك على جوجل بتاعك.</p>
     <p class="sync-status" id="homeNetStatus" role="status"></p>
     <div id="programs"><p class="small">بنحمّل البرامج…</p></div>
@@ -244,7 +247,7 @@ a{color:var(--gold)}
 
   <!-- أول برنامج: دفتر الفلوس. بياناته تتحمل أول ما يتفتح بس. -->
   <section id="daftarApp" class="hidden">
-  <header class="app-head"><button class="back" id="backHome" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>دفتر الفلوس</h1><p class="sub">بياناتك على جوجل بتاعك</p><button type="button" class="sync-status" id="syncStatus" role="status" aria-label="حالة المزامنة، دوس للمزامنة دلوقتي"></button></div></header>
+  <header class="app-head"><button class="back" id="backHome" type="button" aria-label="رجوع للبرامج">‹</button><img class="logo" src="icon-daftar.svg" alt="" width="44" height="44"><div><h1>دفتر الفلوس</h1><p class="sub">بياناتك على جوجل بتاعك</p><button type="button" class="sync-status" id="syncStatus" role="status" aria-label="حالة المزامنة، دوس للمزامنة دلوقتي"></button></div></header>
   <section id="tab-home">
 
   <section class="hero" aria-label="الرصيد">
@@ -531,7 +534,7 @@ a{color:var(--gold)}
        الفكرة: شاشة واحدة فيها الحالة وأزرار مهام كبيرة بلغة بسيطة، وكل مهمة
        تفتح خطوات قصيرة. التغيير نفسه بيتم من صفحة الراوتر. -->
   <section id="routerApp" class="hidden">
-  <header class="app-head"><button class="back" id="backHomeRouter" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>الراوتر</h1><p class="sub">تحكم بسيط في الواي فاي، من غير تعقيد</p></div></header>
+  <header class="app-head"><button class="back" id="backHomeRouter" type="button" aria-label="رجوع للبرامج">‹</button><img class="logo" src="icon-router.svg" alt="" width="44" height="44"><div><h1>الراوتر</h1><p class="sub">تحكم بسيط في الواي فاي، من غير تعقيد</p></div></header>
 
   <div id="rHome">
     <section class="r-hero" aria-label="حالة الاتصال">
@@ -2096,11 +2099,7 @@ $('restore').onclick=function(){
 // الشاشة الرئيسية تعرض قائمة البرامج المضمنة بس، من غير بيانات أي برنامج.
 function renderPrograms(programs){
   $('programs').innerHTML=(programs||[]).map(function(pr){
-    var icon=pr.id==='scanner'
-      ?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg>'
-      :pr.id==='router'
-      ?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>'
-      :'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>';
+    var icon='<img class="logo" src="icon-'+esc(pr.id)+'.svg" alt="" width="60" height="60">';
     return '<button class="program" data-program="'+esc(pr.id)+'" type="button">'+icon+'<span><strong>'+
       esc(pr.name)+'</strong><span>'+esc(pr.description)+'</span></span></button>';
   }).join('')||'<p class="small">لسه مفيش برامج.</p>';
