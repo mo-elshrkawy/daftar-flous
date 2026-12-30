@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 label{display:block;margin:16px 0 4px;font-weight:700}
 input,select{width:100%;min-height:56px;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;font:inherit;background:var(--surface);color:var(--ink);color-scheme:dark;font-variant-numeric:tabular-nums}
 .amount-input{font-size:32px;font-weight:700;min-height:64px;text-align:center}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(11,15,14,.96);border-top:1px solid var(--line);z-index:20}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(11,15,14,.96);border-top:1px solid var(--line);z-index:20}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;background:transparent;border:0;color:var(--muted);font-size:14px}
 .tabs button.active{background:var(--surface-2);color:var(--gold)}
 .icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -81,21 +81,11 @@ input,select{width:100%;min-height:56px;font-size:16px;border:1px solid var(--li
       <div class="mini"><div class="label">الجنيه الدهب</div><div class="num" id="gcoin">…</div></div>
       <div class="mini"><div class="label">الأونصة عالميًا</div><div class="num" id="ounce">…</div></div>
     </div>
-    <div class="card">
-      <label for="premium">فرق الصاغة الرسمي % (تلقائي)</label>
-      <input id="premium" readonly type="number" inputmode="decimal" step="0.1" min="-20" max="50">
-      <p class="small" id="premiumInfo">بيتحسب تلقائيًا من أسعار الصاغة المصرية مقارنة بالسعر العالمي.</p>
-    </div>
-    <h2>المصنعية الرسمية</h2>
-    <div class="card">
-      <div class="row"><span>عيار 21</span><span class="num">٦٤٫٤١ ج.م/جرام</span></div>
-      <div class="row"><span>عيار 18</span><span class="num">٩٦٫٦٤ ج.م/جرام</span></div>
-      <div class="row"><span>عيار 24 والجنيه الدهب</span><span class="num">من غير مصنعية مشغولات</span></div>
-      <p class="small">متوسط المصنعية المعتمد من مصلحة الضرائب بالاتفاق مع شعبة الذهب لحساب ضريبة ١٤٪ على المصنعية، ساري من يوليو ٢٠٢٦ حتى يونيو ٢٠٢٧، والمصنعية الفعلية في المحل ممكن تختلف. المصدر: مصلحة الضرائب المصرية عبر شعبة الذهب.</p>
-      <label style="display:flex;gap:8px;align-items:center"><input id="withMaking" type="checkbox" style="width:auto"> احسب سعر الشراء بالمصنعية والضريبة في المحول والحيازات</label>
-    </div>
-    <h2>إشعارات الأسعار</h2>
-    <div class="card">
+    <h2>العملات مقابل الجنيه</h2>
+    <div class="card" id="currencies"><p class="small">بنحمّل…</p></div>
+    <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
+    <details class="card"><summary>إشعارات الأسعار والمصادر</summary>
+        <div class="card">
       <p class="small">حدّد حد لكل سعر، وهننبهك لو عدّاه طالع أو نازل وانت فاتح التطبيق.</p>
       <label for="al-g21">عيار 21 (ج.م)</label><input id="al-g21" type="number" inputmode="decimal" min="0">
       <label for="al-usd">الدولار (ج.م)</label><input id="al-usd" type="number" inputmode="decimal" min="0">
@@ -103,14 +93,13 @@ input,select{width:100%;min-height:56px;font-size:16px;border:1px solid var(--li
       <button class="primary" id="notifyBtn" type="button">فعّل الإشعارات</button>
       <p class="small" id="notifyInfo"></p>
     </div>
-    <h2>منتجات BTC للدهب</h2>
-    <div class="card" id="btcProducts"><p class="small">بنحمّل…</p></div>
-    <p class="small">سبائك BTC عيار 24 وجنيهاتها عيار 21. سعر الشراء من الشركة شامل المصنعية حسب قائمة BTC الرسمية، وسعر البيع للشركة بسعر شراء الصاغة مع الكاش باك المعلن في السوق بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
-    <h2>العملات مقابل الجنيه</h2>
-    <div class="card" id="currencies"><p class="small">بنحمّل…</p></div>
-    <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
-    <h2>البيع والشراء والفرق</h2>
-    <div class="card" id="spreads"><p class="small">بنحمّل…</p></div>
+    <h2>المصادر</h2>
+    <div class="card" id="sources"><p class="small">بنحمّل…</p></div>
+    <p class="small">الأسعار المعروضة متوسط المصادر المتاحة، واسترشادية مش عرض بيع أو شراء.</p>
+    </details>
+  </section>
+
+  <section id="tab-gold" class="hidden">
     <h2>حاسبة شراء الدهب</h2>
     <div class="card">
       <label for="buyAmount">المبلغ اللي معاك (ج.م)</label>
@@ -122,9 +111,30 @@ input,select{width:100%;min-height:56px;font-size:16px;border:1px solid var(--li
       <p class="small" id="buyCompare" style="text-align:center"></p>
       <button class="primary" id="copySummary" type="button">انسخ ملخص للمحل</button>
     </div>
-    <h2>المصادر</h2>
-    <div class="card" id="sources"><p class="small">بنحمّل…</p></div>
-    <p class="small">الأسعار المعروضة متوسط المصادر المتاحة، واسترشادية مش عرض بيع أو شراء.</p>
+    <h2>منتجات BTC للدهب</h2>
+    <div class="card" id="btcProducts"><p class="small">بنحمّل…</p></div>
+    <p class="small">سبائك BTC عيار 24 وجنيهاتها عيار 21. سعر الشراء من الشركة شامل المصنعية حسب قائمة BTC الرسمية، وسعر البيع للشركة بسعر شراء الصاغة مع الكاش باك المعلن في السوق بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
+    <h2>البيع والشراء والفرق</h2>
+    <div class="card" id="spreads"><p class="small">بنحمّل…</p></div>
+    <h2>المصنعية الرسمية</h2>
+    <div class="card">
+      <div class="row"><span>عيار 21</span><span class="num">٦٤٫٤١ ج.م/جرام</span></div>
+      <div class="row"><span>عيار 18</span><span class="num">٩٦٫٦٤ ج.م/جرام</span></div>
+      <div class="row"><span>عيار 24 والجنيه الدهب</span><span class="num">من غير مصنعية مشغولات</span></div>
+      <p class="small">متوسط المصنعية المعتمد من مصلحة الضرائب بالاتفاق مع شعبة الذهب لحساب ضريبة ١٤٪ على المصنعية، ساري من يوليو ٢٠٢٦ حتى يونيو ٢٠٢٧، والمصنعية الفعلية في المحل ممكن تختلف. المصدر: مصلحة الضرائب المصرية عبر شعبة الذهب.</p>
+      <label style="display:flex;gap:8px;align-items:center"><input id="withMaking" type="checkbox" style="width:auto"> احسب سعر الشراء بالمصنعية والضريبة في المحول والحيازات</label>
+    </div>
+    <div class="card">
+      <label for="premium">فرق الصاغة الرسمي % (تلقائي)</label>
+      <input id="premium" readonly type="number" inputmode="decimal" step="0.1" min="-20" max="50">
+      <p class="small" id="premiumInfo">بيتحسب تلقائيًا من أسعار الصاغة المصرية مقارنة بالسعر العالمي.</p>
+    </div>
+  </section>
+
+  <section id="tab-currency" class="hidden">
+    <h2>العملات مقابل الجنيه</h2>
+    <div class="card" id="currencies2"><p class="small">بنحمّل…</p></div>
+    <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
   </section>
 
   <section id="tab-convert" class="hidden">
@@ -162,7 +172,9 @@ input,select{width:100%;min-height:56px;font-size:16px;border:1px solid var(--li
 </main>
 
 <nav class="tabs">
-  <button type="button" data-tab="prices" class="active"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>الأسعار</button>
+  <button type="button" data-tab="prices" class="active"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>الرئيسية</button>
+  <button type="button" data-tab="gold"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 6-7 12L5 9zM5 9h14"/></svg>الدهب</button>
+  <button type="button" data-tab="currency"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16v10H4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>العملات</button>
   <button type="button" data-tab="convert"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>المحول</button>
   <button type="button" data-tab="holdings"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM4 8l3-4h10l3 4M9 13h6"/></svg>حيازاتي</button>
 </nav>
@@ -234,12 +246,13 @@ function render(){
   $('btcProducts').innerHTML=BTC_PRODUCTS.map(function(x){
     return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م</span></span></div>';
   }).join('');
-  $('currencies').innerHTML=CUR.map(function(c){
+  var _ch=CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
     var src=(prices.cbeRates&&prices.cbeRates[c[0]])?'البنك المركزي المصري':'متوسط ExchangeRate-API وCurrency-API';
     var at=prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'';
     return '<div class="row"><span>'+c[1]+(per>1?' (١٠٠)':'')+'<br><span class="small">'+src+' · '+at+'</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
+  $('currencies').innerHTML=_ch;$('currencies2').innerHTML=_ch;
   convert();holdTotal();renderSources();renderSpreads();buyCalc();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
 }
@@ -461,7 +474,7 @@ function renderSources(){
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('active',x===b);});
-    ['prices','convert','holdings'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab);});
+    ['prices','gold','currency','convert','holdings'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab);});
   });
 });
 $('refresh').addEventListener('click',loadPrices);
