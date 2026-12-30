@@ -13,98 +13,148 @@
 <style>
 :root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
 --bg:#0A1626;--surface:#16283D;--surface-2:#1D334D;--ink:#fff;--muted:#9FB3C8;
---brand:#0FA08C;--danger:#E63950;--pink:#FF7A90;--line:#243A52;
---r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px}
+--brand:#0FA08C;--brand-dark:#0B7A6B;--danger:#E63950;--pink:#FF7A90;--line:#243A52}
 *{box-sizing:border-box}
+html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6}
-main{max-width:560px;margin:0 auto;padding:0 var(--s4) 48px}
 button,textarea{font-family:var(--font)}
-button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer;padding:var(--s2) var(--s3)}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700;width:100%;min-height:56px;font-size:18px}
-button.danger{color:var(--pink);border-color:var(--danger);width:100%}
-.head{position:sticky;top:0;z-index:10;background:rgba(10,22,38,.97);margin:0 calc(-1*var(--s4));padding:12px var(--s4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-.head h1{font-size:22px;margin:0}.logo{border-radius:14px;border:1px solid var(--line);display:block;flex:0 0 auto}.head p{margin:0;color:var(--muted);font-size:14px}
-.back{min-height:44px;font-weight:700;color:var(--brand);text-decoration:none;display:inline-flex;align-items:center}
-.hero{background:linear-gradient(160deg,#0B7A6B,#0FA08C);border-radius:20px;padding:var(--s6) var(--s4);margin:var(--s4) 0}
-.hero p{margin:0;font-size:15px;opacity:.92}.hero h2{margin:var(--s1) 0;font-size:30px;line-height:1.3}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);margin:var(--s3) 0}
-.card h2{margin:0 0 var(--s2);font-size:19px}
-.small{color:var(--muted);font-size:14px}
-textarea{width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:16px;padding:var(--s3);resize:vertical}
-.member{display:flex;gap:var(--s3);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);margin:var(--s2) 0}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.app{max-width:640px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;border-inline:1px solid var(--line)}
+/* الهيدر */
+.head{flex:0 0 auto;background:rgba(10,22,38,.97);padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.back{min-width:44px;min-height:44px;font-weight:700;color:var(--brand);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
+.logo{border-radius:12px;border:1px solid var(--line);display:block;flex:0 0 auto}
+.head .titles{flex:1;min-width:0}
+.head h1{font-size:20px;margin:0;line-height:1.3}
+.head p{margin:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--brand);margin-inline-end:5px;vertical-align:middle}
+.icon-btn{min-width:48px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;padding:6px 12px}
+/* شريط الأعضاء */
+.chips{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 14px 5px 8px;font-size:15px;font-weight:600}
+.chip .avatar{width:34px;height:34px;font-size:16px}
+.chip.active{border-color:var(--brand);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--brand)}
+.chip.out{opacity:.5}
+.chip .tag{font-size:11px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:0 8px}
+.chip .tag.out-tag{background:var(--danger)}
+.avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--brand)}
+/* المحادثة */
+.thread{flex:1 1 auto;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;
+background:radial-gradient(600px 300px at 50% -80px,rgba(15,160,140,.14),transparent 70%)}
+.day{align-self:center;color:var(--muted);font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 12px}
+.row-msg{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.row-msg.me{align-self:flex-start;flex-direction:row-reverse}
+.row-msg.them{align-self:flex-end}
+.row-msg .avatar{width:32px;height:32px;font-size:14px;border-width:1px}
+.bubble{border-radius:18px;padding:10px 14px 6px;white-space:pre-wrap;word-break:break-word;font-size:16px}
+.me .bubble{background:linear-gradient(160deg,var(--brand-dark),var(--brand));color:#fff;border-end-start-radius:6px}
+.them .bubble{background:var(--surface);border:1px solid var(--line);border-end-end-radius:6px}
+.bubble .who{display:block;font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px}
+.bubble .time{display:block;text-align:end;font-size:11px;opacity:.75;margin-top:3px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:340px;padding:24px 8px}
+.empty strong{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
+.empty img{border-radius:18px;border:1px solid var(--line);margin-bottom:12px}
+/* أزرار سريعة */
+.quick{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:0 0 auto;min-height:44px;border-radius:999px;border:1px solid var(--brand);background:transparent;color:var(--brand);font-size:14px;font-weight:700;padding:6px 16px}
+.quick button.warn{border-color:var(--danger);color:var(--pink)}
+/* الكومبوزر */
+.composer{flex:0 0 auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(10,22,38,.97)}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:8px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:700}
+.seg button.on{background:var(--brand);color:#fff}
+.composer .box{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;min-height:52px;max-height:130px;border-radius:18px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:16px;padding:13px 16px;resize:none;line-height:1.5}
+textarea::placeholder{color:var(--muted)}
+.send{flex:0 0 auto;width:54px;height:54px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.send:active{background:var(--brand-dark)}
+.hint{margin:7px 2px 0;color:var(--muted);font-size:12px}
+.hint label{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.hint input{width:19px;height:19px;accent-color:var(--brand)}
+/* لوحة الأعضاء */
+.sheet-wrap{position:fixed;inset:0;background:rgba(4,10,18,.72);display:none;z-index:30}
+.sheet-wrap.open{display:block}
+.sheet{position:absolute;inset-inline:0;bottom:0;max-width:640px;margin:0 auto;max-height:88dvh;overflow-y:auto;background:var(--bg);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:19px;margin:8px 0}
+.sheet .close{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--brand);color:#fff;font-size:17px;font-weight:700;margin-top:14px}
+.member{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
 .member.on{border-color:var(--brand);background:var(--surface-2)}
 .member.out{opacity:.55}
-.avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--brand)}
-.member.on .avatar{border-color:var(--brand)}
-.member .info{flex:1;min-width:0}.member strong{display:block;font-size:17px}
-.badge{display:inline-block;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700}
+.member .info{flex:1;min-width:0}
+.member strong{display:block;font-size:17px}
+.small{color:var(--muted);font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
 .badge.on{background:var(--brand);color:#fff}.badge.out{background:var(--danger);color:#fff}
 .member .acts{display:flex;flex-direction:column;gap:6px}
-.member .acts button{min-height:44px;padding:4px 12px;font-size:14px}
-.row{display:flex;gap:var(--s2);margin-top:var(--s2)}.row button{flex:1}
-#msg{display:none;background:var(--surface-2);border:1px solid var(--brand);border-radius:14px;padding:var(--s3);margin:var(--s3) 0;font-weight:600}
+.member .acts button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 12px;font-size:14px}
 .log{margin:0;padding-inline-start:20px;color:var(--muted);font-size:14px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.danger-btn{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--danger);background:transparent;color:var(--pink);font-size:16px;font-weight:700;margin-top:10px}
+#toast{position:fixed;inset-inline:16px;bottom:calc(120px + env(safe-area-inset-bottom));max-width:600px;margin:0 auto;background:var(--surface-2);border:1px solid var(--brand);border-radius:14px;padding:12px 16px;font-weight:600;display:none;z-index:40;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.thread{scroll-behavior:smooth}
 </style>
 </head>
 <body>
-<main>
+<div class="app">
 <header class="head">
-<a class="back" href="./">‹ برامجي</a>
-<img class="logo" src="icon-team.svg" alt="" width="44" height="44">
-<div><h1>الفريق</h1><p>كل الأعضاء في مكان واحد، والكلام للي عليه الدور</p></div>
+<a class="back" href="./" aria-label="رجوع لبرامجي">›</a>
+<img class="logo" src="icon-team.svg" alt="" width="42" height="42">
+<div class="titles">
+<h1>الفريق</h1>
+<p id="dutyLine"><span class="dot"></span>—</p>
+</div>
+<button class="icon-btn" id="membersBtn" type="button">الأعضاء</button>
 </header>
-<div data-baramji-account></div>
 
-<section class="hero">
-<p>اللي عليه الدور دلوقتي</p>
-<h2 id="onDutyName">—</h2>
-<p id="onDutyRole"></p>
-</section>
+<nav class="chips" id="chips" aria-label="محادثات الأعضاء"></nav>
 
-<div id="msg" role="status"></div>
+<main class="thread" id="thread" aria-live="polite"></main>
 
-<section class="card">
-<h2>اكتب مرة واحدة</h2>
-<textarea id="text" placeholder="اكتب طلبك هنا، والتطبيق يجهزه مع رسالة التسليم للي عليه الدور"></textarea>
-<div class="row">
-<button class="primary" id="sendBtn" type="button">انسخ وافتح شات اللي عليه الدور</button>
+<div class="quick">
+<button id="openBtn" type="button">انسخ وافتح شاته</button>
+<button id="waBtn" type="button">واتساب</button>
+<button id="handoverBtn" class="warn" type="button">حدّه خلص — سلّم اللي بعده</button>
 </div>
-<div class="row">
-<button id="copyBtn" type="button">انسخ بس</button>
-<button id="waBtn" type="button">ابعت واتساب</button>
+
+<footer class="composer">
+<div class="seg" role="tablist" aria-label="مين بيكتب">
+<button id="modeMe" class="on" type="button">أنا بكتب</button>
+<button id="modeThem" type="button">ألصق ردّه</button>
 </div>
-<p class="small">الرسالة بيتحط معاها تلقائيًا: إنه عليه الدور، ولوحة الشغل، وقاعة الاجتماعات، عشان يكمل من غير ما يبدأ من الصفر.</p>
-</section>
+<div class="box">
+<textarea id="text" rows="1" placeholder="اكتب رسالتك هنا"></textarea>
+<button class="send" id="sendBtn" type="button" aria-label="إرسال">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="scale(-1,1) translate(-24,0)"/></svg>
+</button>
+</div>
+<p class="hint"><label><input type="checkbox" id="openAfter" checked> افتح شاته بعد الإرسال عشان تلصق</label>
+<span id="hintText">الرسالة تتسجل هنا وتتنسخ مع رسالة التسليم.</span></p>
+</footer>
+</div>
 
-<section class="card">
-<h2>الدور والاستهلاك</h2>
-<button class="danger" id="handoverBtn" type="button">حد اللي عليه الدور خلص — سلّم اللي بعده</button>
-<p class="small">الدور بيتنقل للي بعده في الترتيب، واللي خلص حده بيتميز «حده خلص». دوس على أي عضو تخليه هو اللي عليه الدور.</p>
-</section>
-
-<section>
-<h2 style="font-size:19px;margin:var(--s6) 0 var(--s2)">كل الأعضاء</h2>
+<div class="sheet-wrap" id="sheetWrap">
+<section class="sheet" aria-label="الأعضاء وسجل التسليمات">
+<h2>كل الأعضاء</h2>
 <div id="members"></div>
-</section>
-
-<section class="card">
 <h2>سجل التسليمات</h2>
 <ul class="log" id="log"></ul>
 <p class="small" id="logEmpty">لسه مفيش تسليمات.</p>
-</section>
-
-<section class="card">
 <h2>بصراحة</h2>
-<p class="small">مفيش طريقة تخلي التطبيق يكلم الأعضاء جواه مباشرة، كل عضو في شاته. التطبيق بيجهز رسالتك مع التسليم وينسخها ويفتح شات اللي عليه الدور، واللصق عليك. حالة «حده خلص» إنت اللي بتحددها، مفيش مصدر تلقائي لاستهلاك كل عضو. Instinct مالوش موقع معروف فمالوش زر فتح.</p>
+<p class="small">الأعضاء مش جوه التطبيق، كل عضو في شاته. هنا المحادثة بتتسجل وتتجهز مع رسالة التسليم وتتنسخ، وانت تلصقها عنده، وردّه تلصقه هنا بوضع «ألصق ردّه» فيفضل الكلام كله في مكان واحد. المحادثات محفوظة على جهازك بس، وحالة «حده خلص» انت اللي بتحددها. Instinct مالوش موقع معروف فمالوش زر فتح.</p>
+<button class="danger-btn" id="clearBtn" type="button">امسح محادثة العضو ده</button>
+<button class="close" id="closeSheet" type="button">اقفل</button>
 </section>
-</main>
+</div>
+
+<div id="toast" role="status"></div>
 
 <script>
 'use strict';
 var MEMBERS=[
- {id:'claude2',name:'Muse هنا',role:'مدير التشغيل — واتساب ده',url:'',note:'إنت بتكلمني هنا أصلًا'},
+ {id:'claude2',name:'Muse هنا',role:'مدير التشغيل — واتساب ده',url:'',note:'انت بتكلمني هنا أصلًا'},
  {id:'claude-main',name:'claude-main',role:'النائب والمراجع الاستراتيجي',url:'https://claude.ai/',note:'من تطبيق Muse الأساسي'},
  {id:'helium',name:'Helium',role:'مراجعة الحلقات — Gemini',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1'},
  {id:'claude',name:'Claude',role:'تصميم ومراجعة',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45'},
@@ -115,19 +165,67 @@ var MEMBERS=[
  {id:'perplexity',name:'Perplexity',role:'بحث',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e'},
  {id:'instinct',name:'Instinct',role:'تنفيذ مثبت: مونتاج وQC وكابشن',url:'',note:'مالوش موقع معروف'}
 ];
-var KEY='baramji-team-v1';
-var state={duty:'claude2',out:{},log:[]};
-try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.duty)state=saved;}catch(e){}
+var KEY='baramji-team-v2',OLD_KEY='baramji-team-v1';
+var state={duty:'claude2',out:{},log:[],threads:{},active:'claude2',openAfter:true};
+try{
+ var saved=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(!saved){var old=JSON.parse(localStorage.getItem(OLD_KEY)||'null');
+  if(old&&old.duty){state.duty=old.duty;state.out=old.out||{};state.log=old.log||[];state.active=old.duty;}}
+ else if(saved.duty)state=saved;
+}catch(e){}
+if(!state.threads)state.threads={};
+if(!state.active)state.active=state.duty;
+var mode='me';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function member(id){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].id===id)return MEMBERS[i];return MEMBERS[0];}
-function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},6000);}
+function thread(id){if(!state.threads[id])state.threads[id]=[];return state.threads[id];}
+function toast(t){var m=$('toast');m.textContent=t;m.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){m.style.display='none';},5000);}
+function timeText(ts){return new Date(ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});}
+function dayText(ts){var d=new Date(ts),t=new Date();
+ if(d.toDateString()===t.toDateString())return 'النهاردة';
+ var y=new Date(t);y.setDate(t.getDate()-1);
+ if(d.toDateString()===y.toDateString())return 'امبارح';
+ return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});}
 function render(){
- var d=member(state.duty);
- $('onDutyName').textContent=d.name;
- $('onDutyRole').textContent=d.role+(d.note?' — '+d.note:'');
- $('sendBtn').textContent=d.url?('انسخ وافتح شات '+d.name):'انسخ الرسالة';
+ var d=member(state.duty),a=member(state.active);
+ $('dutyLine').innerHTML='<span class="dot"></span>عليه الدور: '+esc(d.name)+' — '+esc(d.role);
+ $('chips').innerHTML=MEMBERS.map(function(m){
+  var on=m.id===state.duty,out=!!state.out[m.id],act=m.id===state.active;
+  return '<button type="button" class="chip'+(act?' active':'')+(out?' out':'')+'" data-chat="'+m.id+'">'
+   +'<span class="avatar" aria-hidden="true">'+esc(m.name.charAt(0))+'</span>'+esc(m.name)
+   +(on?'<span class="tag">عليه الدور</span>':'')+(out?'<span class="tag out-tag">حده خلص</span>':'')
+   +'</button>';
+ }).join('');
+ var msgs=thread(state.active),html='',lastDay='';
+ if(!msgs.length){
+  html='<div class="empty"><img src="icon-team.svg" alt="" width="72" height="72">'
+   +'<strong>محادثتك مع '+esc(a.name)+'</strong>'
+   +'اكتب تحت ودوس إرسال: الرسالة تتسجل هنا وتتنسخ مع رسالة التسليم'
+   +(a.url?' ويتفتح شاته تلصقها عنده.':'، وهو مالوش شات يفتح من هنا'+(a.note?' ('+esc(a.note)+')':'')+'.')
+   +' ردّه الصقه هنا بوضع «ألصق ردّه».'
+   +'</div>';
+ }else{
+  msgs.forEach(function(m,i){
+   var day=dayText(m.ts);
+   if(day!==lastDay){html+='<div class="day">'+esc(day)+'</div>';lastDay=day;}
+   html+='<div class="row-msg '+m.from+'">'
+    +(m.from==='them'?'<span class="avatar" aria-hidden="true">'+esc(a.name.charAt(0))+'</span>':'')
+    +'<div class="bubble" data-copy="'+i+'" title="دوس تنسخ الرسالة">'
+    +(m.from==='them'?'<span class="who">'+esc(a.name)+'</span>':'')
+    +esc(m.text)+'<span class="time">'+esc(timeText(m.ts))+'</span></div></div>';
+  });
+ }
+ $('thread').innerHTML=html;
+ $('thread').scrollTop=$('thread').scrollHeight;
+ $('openBtn').textContent=a.url?('انسخ وافتح شات '+a.name):'انسخ الرسالة';
+ $('text').placeholder=mode==='me'?('اكتب رسالتك لـ'+a.name):('الصق رد '+a.name+' هنا');
+ $('modeMe').className=mode==='me'?'on':'';$('modeThem').className=mode==='them'?'on':'';
+ $('openAfter').checked=state.openAfter!==false;
+ $('hintText').textContent=mode==='me'
+  ?'الرسالة تتسجل هنا وتتنسخ مع رسالة التسليم.'
+  :'الرد يتسجل في المحادثة بس، من غير نسخ ولا فتح.';
  $('members').innerHTML=MEMBERS.map(function(m){
   var on=m.id===state.duty,out=!!state.out[m.id];
   return '<div class="member'+(on?' on':'')+(out?' out':'')+'">'
@@ -135,6 +233,7 @@ function render(){
    +'<div class="info"><strong>'+esc(m.name)+(on?' <span class="badge on">عليه الدور</span>':'')+(out?' <span class="badge out">حده خلص</span>':'')+'</strong>'
    +'<span class="small">'+esc(m.role)+(m.note?' — '+esc(m.note):'')+'</span></div>'
    +'<div class="acts">'
+   +'<button type="button" data-chat="'+m.id+'">المحادثة</button>'
    +(on?'':'<button type="button" data-duty="'+m.id+'">خليه عليه الدور</button>')
    +(m.url?'<button type="button" data-open="'+m.id+'">افتح الشات</button>':'')
    +'<button type="button" data-out="'+m.id+'">'+(out?'رجع متاح':'حده خلص')+'</button>'
@@ -142,33 +241,58 @@ function render(){
  }).join('');
  $('log').innerHTML=state.log.slice(-10).reverse().map(function(l){return '<li>'+esc(l)+'</li>';}).join('');
  $('logEmpty').style.display=state.log.length?'none':'block';
+ $('clearBtn').textContent='امسح محادثة '+a.name;
+ clearArm=false;$('clearBtn').textContent='امسح محادثة '+a.name;
 }
-function fullMessage(){
- var d=member(state.duty),t=$('text').value.trim();
- return 'إنت اللي عليك الدور دلوقتي في فريق الشغل ('+d.name+' — '+d.role+').\n'
+var clearArm=false;
+function fullMessage(t){
+ var a=member(state.active);
+ return 'انت اللي عليك الدور دلوقتي في فريق الشغل ('+a.name+' — '+a.role+').\n'
   +(t?('طلب صاحب الشغل: '+t+'\n'):'')
   +'كمّل من لوحة الشغل وقاعة الاجتماعات (Meeting-room على GitHub)، الشغل والحالة واللي واقف وسببه مسجلين هناك، ومتبدأش من الصفر. '
   +'اشتغل واحد واحد، واللي يخلص سجّله خلص في اللوحة، ولو حدك قرب يخلص سلّم اللي بعدك قبل ما يخلص.';
 }
 function copyText(t,done){
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(t).then(done,function(){fallback();});
- }else fallback();
- function fallback(){
-  var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
-  ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();
- }
+ function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+  ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(t).then(done,fallback);
+ else fallback();
 }
-$('copyBtn').onclick=function(){copyText(fullMessage(),function(){msg('اتنسخت الرسالة، الصقها عند '+member(state.duty).name+'.');});};
-$('sendBtn').onclick=function(){
- var d=member(state.duty);
- copyText(fullMessage(),function(){
-  if(d.url){msg('اتنسخت، وبنفتح شات '+d.name+' — الصق وابعت.');window.open(d.url,'_blank');}
-  else msg('اتنسخت الرسالة. '+d.name+' مالوش شات يفتح من هنا'+(d.note?' ('+d.note+')':'')+'.');
+function grow(){var t=$('text');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,130)+'px';}
+$('text').addEventListener('input',grow);
+$('text').addEventListener('keydown',function(ev){
+ if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();send();}
+});
+function send(){
+ var t=$('text').value.trim();
+ if(!t){toast('اكتب الرسالة الأول.');$('text').focus();return;}
+ var a=member(state.active);
+ thread(state.active).push({from:mode,text:t,ts:Date.now()});
+ save();
+ $('text').value='';grow();render();
+ if(mode==='them'){toast('اتسجل رد '+a.name+' في المحادثة.');return;}
+ copyText(fullMessage(t),function(){
+  if(a.url&&state.openAfter!==false){
+   toast('اتسجلت واتنسخت، وبنفتح شات '+a.name+' — الصق وابعت.');
+   window.open(a.url,'_blank');
+  }else if(a.url)toast('اتسجلت واتنسخت، الصقها عند '+a.name+'.');
+  else toast('اتسجلت واتنسخت. '+a.name+' مالوش شات يفتح من هنا'+(a.note?' ('+a.note+')':'')+'.');
+ });
+}
+$('sendBtn').onclick=send;
+$('modeMe').onclick=function(){mode='me';render();$('text').focus();};
+$('modeThem').onclick=function(){mode='them';render();$('text').focus();};
+$('openAfter').onchange=function(){state.openAfter=$('openAfter').checked;save();};
+$('openBtn').onclick=function(){
+ var a=member(state.active),t=$('text').value.trim();
+ copyText(fullMessage(t),function(){
+  if(a.url){toast('اتنسخت، وبنفتح شات '+a.name+' — الصق وابعت.');window.open(a.url,'_blank');}
+  else toast('اتنسخت الرسالة. '+a.name+' مالوش شات يفتح من هنا'+(a.note?' ('+a.note+')':'')+'.');
  });
 };
 $('waBtn').onclick=function(){
- window.open('https://wa.me/?text='+encodeURIComponent(fullMessage()),'_blank');
+ window.open('https://wa.me/?text='+encodeURIComponent(fullMessage($('text').value.trim())),'_blank');
 };
 $('handoverBtn').onclick=function(){
  var cur=member(state.duty);
@@ -178,26 +302,34 @@ $('handoverBtn').onclick=function(){
   var cand=MEMBERS[(idx+i)%MEMBERS.length];
   if(!state.out[cand.id]){next=cand;break;}
  }
- if(!next){save();render();msg('كل الأعضاء حدهم خلص. رجّع حد متاح من القائمة.');return;}
- state.duty=next.id;
+ if(!next){save();render();toast('كل الأعضاء حدهم خلص. رجّع حد متاح من الأعضاء.');return;}
+ state.duty=next.id;state.active=next.id;
  state.log.push(new Date().toLocaleString('ar-EG')+' — '+cur.name+' سلّم '+next.name);
  save();render();
- msg('الدور بقى على '+next.name+'. اكتب طلبك فوق ودوس انسخ وافتح شاته.');
+ toast('الدور بقى على '+next.name+'. اكتب رسالتك تحت ودوس إرسال.');
+};
+$('membersBtn').onclick=function(){$('sheetWrap').className='sheet-wrap open';render();};
+$('closeSheet').onclick=function(){$('sheetWrap').className='sheet-wrap';};
+$('sheetWrap').addEventListener('click',function(ev){if(ev.target===this)this.className='sheet-wrap';});
+$('clearBtn').onclick=function(){
+ if(!clearArm){clearArm=true;this.textContent='متأكد؟ دوس تاني للمسح';return;}
+ state.threads[state.active]=[];save();render();
+ toast('اتمسحت محادثة '+member(state.active).name+'.');
 };
 document.addEventListener('click',function(ev){
- var b=ev.target.closest&&ev.target.closest('[data-duty],[data-open],[data-out]');
+ var b=ev.target.closest&&ev.target.closest('[data-chat],[data-duty],[data-open],[data-out],[data-copy]');
  if(!b)return;
- if(b.dataset.duty){state.duty=b.dataset.duty;delete state.out[b.dataset.duty];save();render();msg('الدور بقى على '+member(state.duty).name+'.');}
+ if(b.dataset.chat){state.active=b.dataset.chat;save();$('sheetWrap').className='sheet-wrap';render();}
+ else if(b.dataset.duty){state.duty=b.dataset.duty;state.active=b.dataset.duty;delete state.out[b.dataset.duty];save();render();toast('الدور بقى على '+member(state.duty).name+'.');}
  else if(b.dataset.open){window.open(member(b.dataset.open).url,'_blank');}
- else if(b.dataset.out){
-  var id=b.dataset.out;
+ else if(b.dataset.out){var id=b.dataset.out;
   if(state.out[id])delete state.out[id];else state.out[id]=true;
-  save();render();
- }
+  save();render();}
+ else if(b.dataset.copy!=null){var m=thread(state.active)[+b.dataset.copy];
+  if(m)copyText(m.text,function(){toast('اتنسخت الرسالة.');});}
 });
-render();
+render();grow();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
 </script>
-<script src="auth.js"></script>
 </body>
 </html>
