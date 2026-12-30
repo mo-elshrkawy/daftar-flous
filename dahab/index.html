@@ -86,14 +86,19 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 #msg button{margin-inline-start:10px;min-height:36px;padding:4px 14px;color:var(--gold);font-weight:700}
 .hero .balance{font-size:46px}
 .mini.hero-mini{background:radial-gradient(90% 130% at 85% -20%,rgba(15,160,140,.18),transparent 55%),linear-gradient(165deg,#1D334D,#16283D)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#refresh{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:14px;background:linear-gradient(160deg,#17B79E,#0FA08C 48%,#0B7A6B);color:#FFFFFF;border:1px solid rgba(255,255,255,.5);font-weight:700;font-size:15px;flex:0 0 auto}
+#refresh svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#refresh:disabled{opacity:.65;cursor:wait}
+#refresh:disabled svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#refresh:disabled svg{animation:none}}
 </style>
 </head>
 <body>
 <main>
   <div class="app-head">
-    <div class="brand"><img class="logo" src="icon.svg" alt="" width="46" height="46"><div><h1>الدهب والعملة</h1><p class="sub" id="updated">بنحمّل الأسعار…</p></div></div>
-    <button id="refresh" type="button">تحديث</button>
+    <div class="brand"><img class="logo" src="icon.svg" alt="" width="46" height="46"><div><h1>الدهب والعملة</h1><p class="sub" id="updated">دوس ريفريش عشان تجيب الأسعار</p></div></div>
+    <button id="refresh" type="button" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span id="refreshLabel">ريفريش</span></button>
   </div>
 
   <section id="tab-prices">
@@ -101,9 +106,9 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
       <div class="label">جرام الدهب عيار 21</div>
       <div class="balance"><span id="g21">…</span> <span id="trend" style="font-size:28px"></span></div>
       <div class="ledger-lines"><i></i></div>
-      <div class="meta-line" id="heroMeta"><span class="chip">بنحمّل السعر والمصدر والوقت…</span></div>
+      <div class="meta-line" id="heroMeta"><span class="chip">دوس ريفريش عشان تجيب السعر</span></div>
     </div>
-    <div class="status-line" data-status="gold"><span class="dot stale"></span><span>الدهب: بنحمّل…</span></div>
+    <div class="status-line" data-status="gold"><span class="dot stale"></span><span>الدهب: دوس ريفريش</span></div>
     <div class="grid">
       <div class="mini hero-mini"><div class="label">الدولار</div><div class="num" id="usdHome">…</div><div class="small" id="usdMeta"></div></div>
       <div class="mini hero-mini"><div class="label">قيمة حيازاتك</div><div class="num" id="holdHome">…</div><div class="small" id="holdHomeMeta"></div></div>
@@ -123,13 +128,13 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
       <p class="small" id="notifyInfo"></p>
     </div>
     <h2>المصادر</h2>
-    <div class="card" id="sources"><p class="small">بنحمّل…</p></div>
+    <div class="card" id="sources"><p class="small">لسه مفيش أسعار — دوس ريفريش فوق.</p></div>
     <p class="small">الأسعار المعروضة متوسط المصادر المتاحة، واسترشادية مش عرض بيع أو شراء.</p>
     </details>
   </section>
 
   <section id="tab-gold" class="hidden">
-    <div class="status-line" data-status="gold"><span class="dot stale"></span><span>الدهب: بنحمّل…</span></div>
+    <div class="status-line" data-status="gold"><span class="dot stale"></span><span>الدهب: دوس ريفريش</span></div>
     <h2>أجيب إيه وإيه بالمبلغ؟</h2>
     <div class="card">
       <label for="amtCalcAmount">المبلغ اللي معاك (ج.م)</label>
@@ -153,11 +158,11 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
       <button class="primary" id="copySummary" type="button">انسخ ملخص للمحل</button>
     </div>
     <h2>سبائك BTC للدهب</h2>
-    <div class="status-line" data-status="btc"><span class="dot stale"></span><span>سبائك BTC للدهب: بنحمّل…</span></div>
-    <div class="card" id="btcProducts"><p class="small">بنحمّل…</p></div>
+    <div class="status-line" data-status="btc"><span class="dot stale"></span><span>سبائك BTC للدهب: دوس ريفريش</span></div>
+    <div class="card" id="btcProducts"><p class="small">لسه مفيش أسعار — دوس ريفريش فوق.</p></div>
     <p class="small">سبائك BTC للدهب عيار 24 وجنيهاتها عيار 21. سعر الشراء من الشركة شامل المصنعية حسب قائمة BTC الرسمية، وسعر البيع للشركة بسعر شراء الصاغة مع الكاش باك المعلن في السوق بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
     <h2>البيع والشراء والفرق</h2>
-    <div class="card" id="spreads"><p class="small">بنحمّل…</p></div>
+    <div class="card" id="spreads"><p class="small">لسه مفيش أسعار — دوس ريفريش فوق.</p></div>
     <h2>المصنعية الرسمية</h2>
     <div class="card">
       <div class="row"><span>عيار 21</span><span class="num">64.41 ج.م/جرام</span></div>
@@ -175,8 +180,8 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 
   <section id="tab-currency" class="hidden">
     <h2>العملات مقابل الجنيه</h2>
-    <div class="status-line" data-status="cur"><span class="dot stale"></span><span>العملات: بنحمّل…</span></div>
-    <div class="card" id="currencies2"><p class="small">بنحمّل…</p></div>
+    <div class="status-line" data-status="cur"><span class="dot stale"></span><span>العملات: دوس ريفريش</span></div>
+    <div class="card" id="currencies2"><p class="small">لسه مفيش أسعار — دوس ريفريش فوق.</p></div>
     <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
   </section>
 
@@ -302,7 +307,7 @@ function render(){
   if(isFinite(prices.premiumAuto)){$('premium').value=prices.premiumAuto.toFixed(2);
     $('premiumInfo').textContent='فرق الصاغة '+fmt(prices.premiumAuto,2)+'% محسوب من '+(prices.premiumSources||[]).join(' و')
       +' مقارنة بالسعر العالمي، آخر قراءة '+(prices.premiumAt?new Date(prices.premiumAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'}):'');}
-  $('updated').textContent='آخر تحديث: '+new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' (آخر أسعار محفوظة)':'');
+  $('updated').textContent='آخر تحديث: '+new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' · آخر سعر محفوظ — دوس ريفريش':'');
   $('btcProducts').innerHTML=BTC_PRODUCTS.map(function(x){
     return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م</span></span></div>';
   }).join('');
@@ -323,15 +328,15 @@ function renderMeta(g21v){
   var type=sagha?('بيع '+fmt(sagha.sell)+' · شراء '+(sagha.buy?fmt(sagha.buy):'—')+' ج.م'):'سعر استرشادي محسوب';
   $('heroMeta').innerHTML='<span class="chip"><b>'+type+'</b></span>'
     +'<span class="chip">'+(sagha?sagha.name:'مصادر عالمية')+' · '+n+' مصادر</span>'
-    +'<span class="chip">آخر تحديث '+timeStr(prices.at)+(prices.stale?' · آخر سعر محفوظ':'')+'</span>';
+    +'<span class="chip">آخر تحديث '+timeStr(prices.at)+(prices.stale?' · آخر سعر محفوظ':'')+'</span><span class="chip">التحديث بالريفريش بس</span>';
   var usd=egpPerUnit('USD');
   $('usdHome').textContent=fmt(usd,2)+' ج.م';
   $('usdMeta').textContent=((prices.cbeRates&&prices.cbeRates.USD)?'البنك المركزي المصري':'متوسط مصادر العملات')+' · '+timeStr(prices.curAt);
   var setStatus=function(key,at,label){
     document.querySelectorAll('[data-status="'+key+'"]').forEach(function(el){
       var fresh=at&&(Date.now()-new Date(at).getTime()<15*60000)&&!prices.stale;
-      el.innerHTML='<span class="dot'+(fresh?'':' stale')+'"></span><span>'+label+': '
-        +(prices.stale?'آخر سعر محفوظ':'محدّث')+' · '+timeStr(at)+'</span>';});
+      el.innerHTML='<span class="dot'+(fresh?'':' stale')+'"></span><span>'+label+': آخر تحديث '
+        +timeStr(at)+(prices.stale?' · آخر سعر محفوظ':'')+'</span>';});
   };
   var goldAt=(prices.sources||[]).filter(function(x){return x.kind==='sagha'||x.kind==='gold';})
     .map(function(x){return x.at;}).sort().pop()||prices.at;
@@ -426,13 +431,13 @@ function amtCalc(){
   var amt=parseFloat($('amtCalcAmount').value)||0;
   var sel=AMT_CHOICES.filter(function(c){return amtSelected[c[0]];});
   if(!prices){
-    $('amtResult').innerHTML='<p class="small" style="text-align:center">بنحمّل سعر الدهب… أول ما يوصل هنحسب على طول، ولو مفيش نت هنحسب بآخر سعر محفوظ على جهازك.</p>';
+    $('amtResult').innerHTML='<p class="small" style="text-align:center">دوس «ريفريش» فوق عشان تجيب سعر الدهب ونحسب.</p>';
     $('amtMeta').textContent='';window._amtSummary='';return;
   }
   var when=prices.at?new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'}):'';
   var stale=prices.stale||!navigator.onLine;
   $('amtMeta').innerHTML='سعر الدهب آخر تحديث: '+when
-    +(stale?'<br><span class="amt-warn">ده آخر سعر محفوظ وممكن يكون قديم، اتأكد من النت وجرّب «تحديث» قبل الشراء.</span>':'');
+    +(stale?'<br><span class="amt-warn">ده آخر سعر محفوظ وممكن يكون قديم، اتأكد من النت ودوس «ريفريش» قبل الشراء.</span>':'');
   if(!(amt>0)){$('amtResult').innerHTML='<p class="small" style="text-align:center">اكتب المبلغ الأول.</p>';window._amtSummary='';return;}
   if(!sel.length){$('amtResult').innerHTML='<p class="small" style="text-align:center">اختار حاجة واحدة على الأقل تجيبها.</p>';window._amtSummary='';return;}
   var weights=sel.map(function(c){var el=$('amt-share-'+c[0]);var v=el?parseFloat(el.value):0;return isFinite(v)&&v>0?v:0;});
@@ -586,8 +591,13 @@ function cbeSource(){
   }
   return attempt(0);
 }
+var pricesLoading=false;
 function loadPrices(){
+  if(pricesLoading)return;
+  pricesLoading=true;
   $('refresh').disabled=true;
+  $('refreshLabel').textContent='بيحدّث…';
+  $('updated').textContent='بنحدّث الأسعار…';
   var ok=[],pending=8,shown=false;
   function tryShow(final){
     var golds=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;});
@@ -610,9 +620,9 @@ function loadPrices(){
     }else if(final&&!shown){
       var saved=null;try{saved=JSON.parse(localStorage.getItem('dahab-prices')||'null');}catch(e){}
       if(saved&&saved.rates){prices=saved;prices.stale=true;render();msg('ما قدرناش نحدّث، دي آخر أسعار محفوظة على جهازك.');}
-      else{$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت وجرّب تحديث.';}
+      else{$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت ودوس ريفريش تاني.';}
     }
-    if(final)$('refresh').disabled=false;
+    if(final){pricesLoading=false;$('refresh').disabled=false;$('refreshLabel').textContent='ريفريش';}
   }
   var jobs=[
     fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
@@ -734,23 +744,6 @@ $('clearHold').addEventListener('click',function(){
     buildHoldings();holdTotal();pushSync().catch(function(){});msg('رجعت حيازاتك زي ما كانت.');
   });
 });
-function loadGoldFast(){
-  if(document.hidden||!prices)return;
-  Promise.allSettled([
-    fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
-    fetchJson('https://xaus.com/api/v1/spot').then(function(d){return{name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||new Date().toISOString()};}),
-  ]).then(function(res){
-    var golds=res.filter(function(r){return r.status==='fulfilled'&&r.value.ounce>0;}).map(function(r){return r.value;});
-    if(!golds.length)return;
-    prices.sources=(prices.sources||[]).filter(function(x){return x.kind!=='gold'||x.name.indexOf('GoldPrice')===0;})
-      .concat(golds.map(function(g){return{kind:'gold',name:g.name,ounce:g.ounce,at:g.at};}));
-    var all=prices.sources.filter(function(x){return x.kind==='gold';}).map(function(x){return x.ounce;});
-    prices.ounceUsd=avg(all);prices.at=new Date().toISOString();prices.stale=false;
-    localStorage.setItem('dahab-prices',JSON.stringify(prices));
-    render();
-  });
-}
-
 var GOOGLE_CLIENT_ID='466721253557-c6ugesddpl81u9rr3p4ijkepn7j6rhuq.apps.googleusercontent.com'; // يُملأ مرة واحدة من Google Cloud (Web client)
 var gToken=null,gFileId=null,gEmail='',gExpires=0,gRenewTimer=null,gRenewing=null;
 var GKEY='dahab-google-session';
@@ -912,11 +905,10 @@ function initGoogle(){
 fillSelects();buildHoldings();
 try{var _saved=JSON.parse(localStorage.getItem('dahab-prices')||'null');
  if(_saved&&_saved.rates){prices=_saved;prices.stale=true;render();
-  $('updated').textContent='آخر أسعار محفوظة · '+timeStr(prices.at)+' · بنحدّث دلوقتي…';}}catch(e){}
-loadPrices();initGoogle();
-setInterval(loadGoldFast,15000);
-setInterval(function(){if(!document.hidden)loadPrices();},300000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)loadGoldFast();});
+  $('updated').textContent='آخر تحديث: '+timeStr(prices.at)+' · آخر سعر محفوظ — دوس ريفريش عشان تحدّث';}
+ else{$('updated').textContent='لسه مفيش سعر محفوظ — دوس ريفريش عشان تجيب الأسعار';}}catch(e){
+  $('updated').textContent='لسه مفيش سعر محفوظ — دوس ريفريش عشان تجيب الأسعار';}
+initGoogle();
 if('serviceWorker' in navigator){
  if(sessionStorage.getItem('dahab-updated')){sessionStorage.removeItem('dahab-updated');
   var t=document.createElement('div');t.textContent='اتحدث التطبيق';
