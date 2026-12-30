@@ -200,6 +200,60 @@ a{color:var(--gold)}
 .empty-state p{color:var(--muted);font-size:16px;margin:0}
 .empty-state button{margin-top:var(--space-4);min-height:48px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* برنامج المنبه: نفس هوية برامجي، فكرة واحدة في الشاشة وتبويبات هادية. */
+#alarmApp{font-size:16px}
+#alarmApp .sub{font-size:16px}
+.a-hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-6) var(--space-4) var(--space-4);margin:var(--space-4) 0;text-align:center}
+.a-clock{font-size:56px;font-weight:700;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+.a-next{color:var(--muted);font-size:16px;margin-top:var(--space-2)}
+.a-next strong{color:var(--ink)}
+.a-honest{background:rgba(198,174,121,.10);border:1px solid var(--gold);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4);margin:0 0 var(--space-4);font-size:16px}
+.a-honest p{margin:0 0 var(--space-3)}
+.a-honest .check{margin:var(--space-2) 0}
+.a-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--space-1);margin-bottom:var(--space-4)}
+.a-seg button{border:0;background:transparent;color:var(--muted);min-height:48px;font-weight:700;border-radius:12px}
+.a-seg button.active{background:var(--gold);color:var(--brand-ink)}
+.a-quick{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-4)}
+.a-quick button{min-height:48px;padding:var(--space-2) var(--space-4);border-radius:99px;font-weight:600}
+.a-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-3);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-4);margin-bottom:var(--space-3)}
+.a-item.off{opacity:.55}
+.a-time{font-size:36px;font-weight:700;line-height:1.2;color:var(--gold);font-variant-numeric:tabular-nums}
+.a-name{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.a-meta{color:var(--muted);font-size:16px}
+.a-item-actions{display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.a-switch{position:relative;display:inline-flex;margin:0;cursor:pointer}
+.a-switch input{position:absolute;opacity:0;width:52px;height:32px;min-height:32px;margin:0;cursor:pointer}
+.a-switch .track{width:52px;height:32px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);transition:background .2s ease}
+.a-switch .track::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:var(--muted);margin:3px;transition:transform .2s ease,background .2s ease}
+.a-switch input:checked+.track{background:var(--gold)}
+.a-switch input:checked+.track::after{transform:translateX(-20px);background:var(--brand-ink)}
+.a-switch input:focus-visible+.track{outline:3px solid var(--brand);outline-offset:2px}
+.a-days{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.a-days button{min-height:48px;padding:var(--space-2) var(--space-3);border-radius:99px;font-weight:600}
+.a-days button.active{background:var(--gold);color:var(--brand-ink);border-color:var(--gold);font-weight:700}
+.a-grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.a-big{font-size:56px;font-weight:700;line-height:1.2;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums;direction:ltr;margin:var(--space-4) 0}
+.a-controls{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-4)}
+.a-controls .primary{grid-column:1/-1}
+.a-controls button{min-height:56px;font-weight:700;font-size:17px}
+.a-hms{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+.a-hms label{margin-top:0}
+.a-hms input{text-align:center;font-size:22px;font-weight:700;min-height:56px;font-variant-numeric:tabular-nums}
+.a-error{color:var(--danger);font-weight:700;margin:var(--space-3) 0 0}
+.a-laps{margin-top:var(--space-4)}
+.a-ring{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);padding:var(--space-6) var(--space-4);text-align:center}
+.a-ring.hidden{display:none}
+.a-ring-icon{width:96px;height:96px;border-radius:50%;background:rgba(198,174,121,.14);color:var(--gold);display:flex;align-items:center;justify-content:center;animation:aPulse 1s ease-in-out infinite alternate}
+.a-ring-icon svg{width:52px;height:52px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes aPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.a-ring h2{font-size:28px;margin:0;overflow-wrap:anywhere}
+.a-ring .a-ring-time{font-size:44px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.2}
+.a-ring-actions{width:min(420px,100%);display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4)}
+.a-ring-actions button{min-height:64px;font-size:20px;font-weight:700;border-radius:var(--radius-m)}
+.a-ring-actions .primary{min-height:72px;font-size:22px}
+#alarmApp input[type=range]{accent-color:var(--gold);padding:0;min-height:44px}
+#backHomeAlarm{min-width:44px;min-height:44px}
+@media (prefers-reduced-motion:reduce){.a-ring-icon{animation:none}.a-switch .track,.a-switch .track::after{transition:none}}
 </style>
 </head>
 <body>
@@ -479,6 +533,145 @@ a{color:var(--gold)}
   </div>
   </section>
 
+  <!-- تالت برنامج: المنبه. كله محلي على الجهاز، من غير أي سيرفر. -->
+  <section id="alarmApp" class="hidden">
+  <header class="app-head"><button class="back" id="backHomeAlarm" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>المنبه</h1><p class="sub">منبهات ومؤقت وساعة إيقاف، على جهازك</p></div></header>
+
+  <section class="a-hero" aria-label="الساعة والمنبه الجاي">
+    <div class="a-clock" id="aClock">--:--</div>
+    <div class="a-next" id="aNext">مفيش منبه شغال دلوقتي.</div>
+  </section>
+
+
+  <nav class="a-seg" role="tablist" aria-label="أقسام المنبه">
+    <button type="button" role="tab" data-atab="alarms" class="active" aria-selected="true">المنبهات</button>
+    <button type="button" role="tab" data-atab="timer" aria-selected="false">المؤقت</button>
+    <button type="button" role="tab" data-atab="stopwatch" aria-selected="false">ساعة الإيقاف</button>
+  </nav>
+
+  <section id="aPanelAlarms">
+    <h2 class="section-title">منبه سريع</h2>
+    <div class="a-quick" role="group" aria-label="منبه سريع">
+      <button type="button" data-aquick="10">بعد ١٠ دقايق</button>
+      <button type="button" data-aquick="20">بعد ٢٠ دقيقة</button>
+      <button type="button" data-aquick="30">بعد ٣٠ دقيقة</button>
+      <button type="button" data-aquick="60">بعد ساعة</button>
+    </div>
+    <h2 class="section-title">منبهاتي</h2>
+    <div id="aList" aria-live="polite"></div>
+    <p><button class="primary" id="aAddBtn" type="button">ضيف منبه</button></p>
+  </section>
+
+  <section id="aPanelTimer" class="hidden">
+    <div class="card">
+      <div class="a-hms">
+        <div><label for="aTimerH">ساعات</label><input id="aTimerH" type="number" inputmode="numeric" min="0" max="23" value="0"></div>
+        <div><label for="aTimerM">دقايق</label><input id="aTimerM" type="number" inputmode="numeric" min="0" max="59" value="5"></div>
+        <div><label for="aTimerS">ثواني</label><input id="aTimerS" type="number" inputmode="numeric" min="0" max="59" value="0"></div>
+      </div>
+      <div class="a-quick" role="group" aria-label="مؤقت جاهز" style="margin-top:16px">
+        <button type="button" data-atimer="1">دقيقة</button>
+        <button type="button" data-atimer="5">٥ دقايق</button>
+        <button type="button" data-atimer="10">١٠ دقايق</button>
+        <button type="button" data-atimer="15">١٥ دقيقة</button>
+        <button type="button" data-atimer="30">٣٠ دقيقة</button>
+      </div>
+      <div class="a-big" id="aTimerDisplay">05:00</div>
+      <div class="bar" aria-hidden="true"><i id="aTimerBar" style="width:0%"></i></div>
+      <p class="a-error hidden" id="aTimerError" role="alert"></p>
+      <div class="a-controls">
+        <button class="primary" id="aTimerStart" type="button">ابدأ المؤقت</button>
+        <button id="aTimerPause" type="button">وقّف مؤقتًا</button>
+        <button id="aTimerReset" type="button">صفّر</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="aPanelStopwatch" class="hidden">
+    <div class="card">
+      <div class="a-big" id="aSwDisplay">00:00.00</div>
+      <div class="a-controls">
+        <button class="primary" id="aSwStart" type="button">ابدأ</button>
+        <button id="aSwLap" type="button">لفة</button>
+        <button id="aSwReset" type="button">صفّر</button>
+      </div>
+      <div class="a-laps" id="aSwLaps"></div>
+    </div>
+  </section>
+
+
+  <div class="a-honest">
+    <p>المنبه يرن والتطبيق مفتوح أو في الخلفية القريبة. لو التطبيق مقفول خالص أو الموبايل نايم، المتصفح ممكن ما يرنش.</p>
+    <button id="aNotifyBtn" type="button">فعّل إشعارات المنبه</button>
+    <label class="check" for="aWake"><input id="aWake" type="checkbox"> خلي الشاشة صاحية قبل المنبه بعشر دقايق</label>
+    <p class="small" id="aWakeNote"></p>
+  </div>
+
+  <div class="sheet-wrap hidden" id="aSheet"><section class="sheet" role="dialog" aria-modal="true" aria-label="منبه">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h2 id="aSheetTitle">ضيف منبه</h2><button id="aCloseSheet" type="button" aria-label="اقفل">✕</button></div>
+    <label for="aTime">الوقت</label>
+    <input id="aTime" type="time" required>
+    <label for="aName">اسم المنبه</label>
+    <input id="aName" type="text" placeholder="مثال: صحيان الشغل" maxlength="60">
+    <label for="aRepeat">التكرار</label>
+    <select id="aRepeat">
+      <option value="once">مرة واحدة</option>
+      <option value="daily">كل يوم</option>
+      <option value="weekdays">أيام العمل (الأحد–الخميس)</option>
+      <option value="custom">أيام أختارها</option>
+    </select>
+    <div id="aDaysWrap" class="hidden">
+      <label>الأيام</label>
+      <div class="a-days" id="aDays" role="group" aria-label="أيام التكرار"></div>
+    </div>
+    <div class="a-grid2">
+      <div><label for="aSound">النغمة</label>
+        <select id="aSound">
+          <option value="classic">كلاسيك</option>
+          <option value="soft">هادية</option>
+          <option value="bell">جرس</option>
+          <option value="digital">رقمية</option>
+        </select></div>
+      <div><label for="aVolume">درجة الصوت</label>
+        <input id="aVolume" type="range" min="10" max="100" step="5" value="80"></div>
+    </div>
+    <p><button id="aTestSound" type="button">جرّب الصوت</button></p>
+    <label class="check" for="aGradual"><input id="aGradual" type="checkbox"> الصوت يعلى بالتدريج</label>
+    <label class="check" for="aVibrate"><input id="aVibrate" type="checkbox" checked> اهتزاز مع الرنين</label>
+    <div class="a-grid2">
+      <div><label for="aSnoozeMin">الغفوة</label>
+        <select id="aSnoozeMin">
+          <option value="5">٥ دقايق</option>
+          <option value="10">١٠ دقايق</option>
+          <option value="15">١٥ دقيقة</option>
+        </select></div>
+      <div><label for="aSnoozeMax">عدد مرات الغفوة</label>
+        <select id="aSnoozeMax">
+          <option value="0">من غير غفوة</option>
+          <option value="1">مرة واحدة</option>
+          <option value="3" selected>٣ مرات</option>
+          <option value="5">٥ مرات</option>
+          <option value="99">من غير حد</option>
+        </select></div>
+    </div>
+    <p class="a-error hidden" id="aFormError" role="alert"></p>
+    <p><button class="primary" id="aSave" type="button">احفظ المنبه</button></p>
+    <p><button class="del hidden" id="aDelete" type="button">امسح المنبه ده</button></p>
+  </section></div>
+  </section>
+
+  <div class="a-ring hidden" id="aRing" role="alertdialog" aria-modal="true" aria-labelledby="aRingName">
+    <div class="a-ring-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 3L3 5M19 3l2 2"/></svg></div>
+    <h2 id="aRingName">منبه</h2>
+    <div class="a-ring-time" id="aRingTime"></div>
+    <p class="small" id="aRingNote"></p>
+    <div class="a-ring-actions">
+      <button class="primary" id="aRingStop" type="button">إيقاف</button>
+      <button id="aRingSnooze" type="button">غفوة</button>
+    </div>
+  </div>
+
   <div id="msg" role="status"></div>
 </main>
 <script>
@@ -535,7 +728,7 @@ window.google={script:{run:makeRunner(null,null)}};
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
 
 // قائمة البرامج مضمنة من doGet، فالشاشة الرئيسية ما تعتمدش على أول نداء للسيرفر.
-var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'},{id:'router',name:'التحكم في الراوتر',description:'افتح إعدادات الراوتر بسرعة، مع أدوات محلية للواي فاي.'}];
+var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'},{id:'router',name:'التحكم في الراوتر',description:'افتح إعدادات الراوتر بسرعة، مع أدوات محلية للواي فاي.'},{id:'alarm',name:'المنبه',description:'منبهات ومؤقت وساعة إيقاف، على جهازك.'}];
 var state={entries:[],debts:[],categories:[],totals:{}}, entryType='expense', debtDir='by_me', selectedCategory='أكل وشرب', editingEntryId=null, editingDebtId=null, editDebtDir='by_me';
 var fmt=function(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';};
 var $=function(id){return document.getElementById(id);};
@@ -916,9 +1109,19 @@ function loadDaftar(){
   }).withFailureHandler(function(){}).getLinks();
 }
 function openProgram(id){
+  if(id==='alarm'){
+    $('home').classList.add('hidden');
+    $('daftarApp').classList.add('hidden');
+    $('routerApp').classList.add('hidden');
+    $('alarmApp').classList.remove('hidden');
+    if(location.hash!=='#alarm')history.replaceState(null,'','#alarm');
+    initAlarm();
+    return;
+  }
   if(id==='router'){
     $('home').classList.add('hidden');
     $('daftarApp').classList.add('hidden');
+    $('alarmApp').classList.add('hidden');
     $('routerApp').classList.remove('hidden');
     if(location.hash!=='#router')history.replaceState(null,'','#router');
     initRouter();
@@ -927,6 +1130,7 @@ function openProgram(id){
   if(id!=='daftar'){msg('البرنامج ده لسه مش جاهز.');return;}
   $('home').classList.add('hidden');
   $('routerApp').classList.add('hidden');
+  $('alarmApp').classList.add('hidden');
   $('daftarApp').classList.remove('hidden');
   if(location.hash!=='#daftar')history.replaceState(null,'','#daftar');
   loadDaftar();
@@ -934,6 +1138,7 @@ function openProgram(id){
 function showHome(){
   $('daftarApp').classList.add('hidden');
   $('routerApp').classList.add('hidden');
+  $('alarmApp').classList.add('hidden');
   $('home').classList.remove('hidden');
   history.replaceState(null,'','#');
 }
@@ -948,7 +1153,9 @@ $('restore').onclick=function(){
 // الشاشة الرئيسية تعرض قائمة البرامج المضمنة بس، من غير بيانات أي برنامج.
 function renderPrograms(programs){
   $('programs').innerHTML=(programs||[]).map(function(pr){
-    var icon=pr.id==='router'
+    var icon=pr.id==='alarm'
+      ?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 3L3 5M19 3l2 2"/></svg>'
+      :pr.id==='router'
       ?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>'
       :'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>';
     return '<button class="program" data-program="'+esc(pr.id)+'" type="button">'+icon+'<span><strong>'+
@@ -956,6 +1163,7 @@ function renderPrograms(programs){
   }).join('')||'<p class="small">لسه مفيش برامج.</p>';
   if(location.hash==='#daftar')openProgram('daftar');
   else if(location.hash==='#router')openProgram('router');
+  else if(location.hash==='#alarm')openProgram('alarm');
 }
 if(Array.isArray(PROGRAMS_BOOT)&&PROGRAMS_BOOT.length){
   renderPrograms(PROGRAMS_BOOT);
@@ -1558,6 +1766,635 @@ function initRouter(){
   window.addEventListener('online',updateOnline);
   window.addEventListener('offline',updateOnline);
 }
+
+
+// ===== برنامج المنبه: كله محلي على الجهاز، من غير أي سيرفر =====
+// المنبهات تتحفظ في localStorage على الجهاز ده بس، والرنين بمؤقتات محلية
+// خفيفة وصوت مولد بـ Web Audio. مفيش أي طلبات شبكة.
+var ALARM_KEY='baramji-alarm-v1';
+var A_DAY_NAMES=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var A_DAY_ORDER=[6,0,1,2,3,4,5];
+var A_REPEAT_LABEL={once:'مرة واحدة',daily:'كل يوم',weekdays:'أيام العمل (الأحد–الخميس)',custom:'أيام مختارة'};
+var aState={alarms:[],settings:{wake:false},
+  timer:{durationMs:300000,remainingMs:300000,endAt:null,running:false},
+  stopwatch:{elapsedMs:0,startedAt:null,running:false,laps:[]}};
+var alarmInited=false,aEditingId=null,aSelectedDays=[],aSchedTimer=null,aUiTimer=null;
+var aRinging=null,aAudioCtx=null,aAudioGain=null,aAudioLoop=null,aVibrateLoop=null,aRingAutoStop=null,aTestStop=null,aWakeLock=null;
+
+function aLoad(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(ALARM_KEY));
+    if(raw&&Array.isArray(raw.alarms))aState.alarms=raw.alarms.filter(function(a){return a&&a.id&&a.time;});
+    if(raw&&raw.settings)aState.settings.wake=!!raw.settings.wake;
+    if(raw&&raw.timer)aState.timer=Object.assign(aState.timer,raw.timer);
+    if(raw&&raw.stopwatch)aState.stopwatch=Object.assign(aState.stopwatch,raw.stopwatch);
+    if(!Array.isArray(aState.stopwatch.laps))aState.stopwatch.laps=[];
+  }catch(e){}
+}
+function aSave(){
+  try{localStorage.setItem(ALARM_KEY,JSON.stringify(aState));return true;}
+  catch(e){msg('الحفظ ما نفعش على الجهاز ده.',true);return false;}
+}
+function aFmtTime(hhmm){
+  var p=String(hhmm||'').split(':'),h=Number(p[0]),m=Number(p[1]);
+  if(isNaN(h)||isNaN(m))return String(hhmm||'');
+  var d=new Date();d.setHours(h,m,0,0);
+  return d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+}
+function aRepeatLabel(a){
+  if(a.repeat==='custom'&&a.days&&a.days.length)
+    return A_DAY_ORDER.filter(function(d){return a.days.indexOf(d)>=0;})
+      .map(function(d){return A_DAY_NAMES[d];}).join('، ');
+  return A_REPEAT_LABEL[a.repeat]||A_REPEAT_LABEL.once;
+}
+function aMatchesDay(a,day){
+  if(a.repeat==='daily'||a.repeat==='once')return true;
+  if(a.repeat==='weekdays')return day>=0&&day<=4;
+  if(a.repeat==='custom')return (a.days||[]).indexOf(day)>=0;
+  return true;
+}
+function aNext(a,from){
+  if(!a.enabled)return null;
+  if(a.snoozeUntil)return a.snoozeUntil;
+  if(a.fireAt)return a.fireAt;
+  var p=String(a.time).split(':'),h=Number(p[0]),m=Number(p[1]);
+  if(isNaN(h)||isNaN(m))return null;
+  for(var off=0;off<9;off++){
+    var d=new Date(from);d.setDate(d.getDate()+off);d.setHours(h,m,0,0);
+    if(d.getTime()<=from)continue;
+    if(aMatchesDay(a,d.getDay()))return d.getTime();
+  }
+  return null;
+}
+function aNextAlarm(){
+  var now=Date.now(),best=null,bestAt=null;
+  aState.alarms.forEach(function(a){
+    var at=aNext(a,now);
+    if(at&&(!bestAt||at<bestAt)){best=a;bestAt=at;}
+  });
+  return best?{alarm:best,at:bestAt}:null;
+}
+function aArNum(n){return Number(n).toLocaleString('ar-EG');}
+function aAfterText(at){
+  var diff=at-Date.now();
+  if(diff<=60000)return 'بعد أقل من دقيقة';
+  var mins=Math.round(diff/60000);
+  if(mins<60)return 'بعد '+aArNum(mins)+(mins===1?' دقيقة':' دقايق');
+  var hours=Math.floor(mins/60),rest=mins%60;
+  var hTxt=hours===1?'ساعة':hours===2?'ساعتين':aArNum(hours)+' ساعات';
+  if(!rest)return 'بعد '+hTxt;
+  return 'بعد '+hTxt+' و'+aArNum(rest)+(rest===1?' دقيقة':' دقايق');
+}
+function aRenderList(){
+  var box=$('aList');if(!box)return;
+  if(!aState.alarms.length){
+    box.innerHTML='<div class="empty-state"><strong>لسه مفيش منبهات</strong>'+
+      '<p>ضيف أول منبه، وهيتحفظ على جهازك ويرجع بعد القفل والفتح.</p>'+
+      '<button type="button" data-aadd="1">ضيف أول منبه</button></div>';
+    return;
+  }
+  var now=Date.now();
+  var sorted=aState.alarms.slice().sort(function(x,y){
+    var nx=aNext(x,now),ny=aNext(y,now);
+    if(nx&&ny)return nx-ny;if(nx)return -1;if(ny)return 1;
+    return String(x.time).localeCompare(String(y.time));
+  });
+  box.innerHTML=sorted.map(function(a){
+    var at=aNext(a,now);
+    var meta=aRepeatLabel(a)+(a.snoozeUntil&&a.enabled?' · غفوة شغالة':'')+
+      (at?' · '+aAfterText(at):'');
+    return '<div class="a-item'+(a.enabled?'':' off')+'"><div>'+
+      '<div class="a-time">'+esc(aFmtTime(a.time))+'</div>'+
+      '<div class="a-name">'+esc(a.name||'منبه')+'</div>'+
+      '<div class="a-meta">'+esc(meta)+'</div></div>'+
+      '<div class="a-item-actions">'+
+      '<label class="a-switch"><input type="checkbox" data-atoggle="'+esc(a.id)+'"'+(a.enabled?' checked':'')+
+      ' aria-label="تفعيل منبه '+esc(a.name||'منبه')+'"><span class="track"></span></label>'+
+      '<button type="button" data-aedit="'+esc(a.id)+'">تعديل</button>'+
+      '</div></div>';
+  }).join('');
+}
+function aRenderHero(){
+  var clock=$('aClock');if(!clock)return;
+  clock.textContent=new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+  var next=aNextAlarm(),box=$('aNext');
+  if(!next){box.textContent='مفيش منبه شغال دلوقتي.';return;}
+  box.innerHTML='المنبه الجاي: <strong>'+esc(next.alarm.name||'منبه')+' — '+
+    esc(aFmtTime(next.alarm.time))+'</strong> · '+esc(aAfterText(next.at));
+}
+function aRenderAll(){aRenderList();aRenderHero();aRenderTimer();aRenderStopwatch();}
+
+// ----- الصوت: نغمات مولدة محليًا بـ Web Audio، من غير ملفات -----
+var A_PATTERNS={
+  classic:{period:2000,type:'square',gain:.45,notes:[[880,0,.18],[880,.28,.18],[880,.56,.18]]},
+  soft:{period:2200,type:'sine',gain:.9,notes:[[659,0,.35],[880,.42,.5]]},
+  bell:{period:2000,type:'triangle',gain:.9,notes:[[1046,0,.8],[784,.5,.8]]},
+  digital:{period:1600,type:'square',gain:.35,notes:[[1318,0,.09],[1318,.16,.09],[1318,.32,.09],[1318,.48,.09]]}
+};
+function aEnsureAudio(){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  if(!aAudioCtx)aAudioCtx=new AC();
+  if(aAudioCtx.state==='suspended')aAudioCtx.resume();
+  return aAudioCtx;
+}
+function aPlayPattern(sound,volume,gradual){
+  var ctx=aEnsureAudio();if(!ctx)return false;
+  aStopSound();
+  var pat=A_PATTERNS[sound]||A_PATTERNS.classic;
+  aAudioGain=ctx.createGain();
+  var target=Math.max(.05,Math.min(1,volume))*pat.gain;
+  var now=ctx.currentTime;
+  if(gradual){
+    aAudioGain.gain.setValueAtTime(Math.min(.04,target),now);
+    aAudioGain.gain.linearRampToValueAtTime(target,now+25);
+  }else aAudioGain.gain.setValueAtTime(target,now);
+  aAudioGain.connect(ctx.destination);
+  function cycle(){
+    if(!aAudioGain)return;
+    var t0=ctx.currentTime+.03;
+    pat.notes.forEach(function(n){
+      var osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type=pat.type;osc.frequency.value=n[0];
+      g.gain.setValueAtTime(0,t0+n[1]);
+      g.gain.linearRampToValueAtTime(1,t0+n[1]+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t0+n[1]+n[2]);
+      osc.connect(g);g.connect(aAudioGain);
+      osc.start(t0+n[1]);osc.stop(t0+n[1]+n[2]+.05);
+    });
+  }
+  cycle();
+  aAudioLoop=setInterval(cycle,pat.period);
+  return true;
+}
+function aStopSound(){
+  if(aAudioLoop){clearInterval(aAudioLoop);aAudioLoop=null;}
+  if(aTestStop){clearTimeout(aTestStop);aTestStop=null;}
+  if(aAudioGain){try{aAudioGain.disconnect();}catch(e){}aAudioGain=null;}
+  var b=$('aTestSound');if(b)b.textContent='جرّب الصوت';
+}
+function aStartVibrate(on){
+  aStopVibrate();
+  if(!on||!navigator.vibrate)return;
+  navigator.vibrate([500,250,500,250,500]);
+  aVibrateLoop=setInterval(function(){navigator.vibrate([500,250,500,250,500]);},2200);
+}
+function aStopVibrate(){
+  if(aVibrateLoop){clearInterval(aVibrateLoop);aVibrateLoop=null;}
+  if(navigator.vibrate)navigator.vibrate(0);
+}
+function aNotify(title,body){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  var opts={body:body,tag:'baramji-alarm',renotify:true,dir:'rtl',lang:'ar'};
+  if(navigator.vibrate)opts.vibrate=[500,250,500];
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if(reg&&reg.showNotification)reg.showNotification(title,opts);
+      else new Notification(title,opts);
+    }).catch(function(){try{new Notification(title,opts);}catch(e){}});
+  }else{try{new Notification(title,opts);}catch(e){}}
+}
+function aRequestWake(){
+  if(!('wakeLock' in navigator)||aWakeLock||document.visibilityState!=='visible')return;
+  navigator.wakeLock.request('screen').then(function(lock){
+    aWakeLock=lock;
+    lock.addEventListener('release',function(){aWakeLock=null;});
+  }).catch(function(){});
+}
+function aReleaseWake(){
+  if(aWakeLock){try{aWakeLock.release();}catch(e){}aWakeLock=null;}
+}
+function aMaybeWake(){
+  var next=aNextAlarm();
+  var near=next&&next.at-Date.now()<=10*60000&&next.at>Date.now();
+  if(aState.settings.wake&&near)aRequestWake();
+  else if(!aRinging)aReleaseWake();
+}
+
+// ----- الرنين -----
+function aStartRing(kind,alarm){
+  if(aRinging)return;
+  aRinging={kind:kind,alarmId:alarm?alarm.id:null};
+  var name=kind==='timer'?'المؤقت خلص':(alarm.name||'منبه');
+  $('aRingName').textContent=name;
+  $('aRingTime').textContent=kind==='timer'
+    ?new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})
+    :aFmtTime(alarm.time);
+  var snoozeBtn=$('aRingSnooze'),note=$('aRingNote');
+  if(kind==='timer'){
+    snoozeBtn.textContent='ضيف دقيقة';snoozeBtn.disabled=false;note.textContent='';
+  }else{
+    var max=Number(alarm.snoozeMax)||0,used=Number(alarm.snoozeCount)||0;
+    if(max===0){snoozeBtn.classList.add('hidden');note.textContent='المنبه ده من غير غفوة.';}
+    else if(used>=max){
+      snoozeBtn.classList.remove('hidden');snoozeBtn.disabled=true;
+      snoozeBtn.textContent='الغفوة خلصت';
+      note.textContent='استخدمت الغفوة '+aArNum(used)+' مرة، وهي آخر مرة اخترتها.';
+    }else{
+      snoozeBtn.classList.remove('hidden');snoozeBtn.disabled=false;
+      snoozeBtn.textContent='غفوة '+aArNum(alarm.snoozeMin||5)+' دقايق';
+      note.textContent=max>=99?'':'غفوة رقم '+aArNum(used+1)+' من '+aArNum(max)+'.';
+    }
+  }
+  $('aRing').classList.remove('hidden');
+  var sound=kind==='timer'?'classic':(alarm.sound||'classic');
+  var vol=kind==='timer'?.85:(Number(alarm.volume)||80)/100;
+  aPlayPattern(sound,vol,kind!=='timer'&&!!alarm.gradual);
+  aStartVibrate(kind==='timer'?true:alarm.vibrate!==false);
+  aNotify(name,kind==='timer'?'المؤقت وصل لصفر.':'الوقت '+aFmtTime(alarm.time)+' — دوس إيقاف أو غفوة.');
+  if(aState.settings.wake)aRequestWake();
+  try{$('aRingStop').focus();}catch(e){}
+  // أمان بطارية: لو محدش رد عشر دقايق، نقف ونحسبها فاتت.
+  aRingAutoStop=setTimeout(function(){aStopRing(true);},10*60000);
+}
+function aCleanupRing(){
+  aStopSound();aStopVibrate();
+  if(aRingAutoStop){clearTimeout(aRingAutoStop);aRingAutoStop=null;}
+  $('aRing').classList.add('hidden');
+  aReleaseWake();
+}
+function aFindAlarm(id){return aState.alarms.filter(function(a){return a.id===id;})[0]||null;}
+function aStopRing(missed){
+  if(!aRinging)return;
+  var kind=aRinging.kind,alarm=aRinging.alarmId?aFindAlarm(aRinging.alarmId):null;
+  aRinging=null;aCleanupRing();
+  if(kind==='timer'){
+    aState.timer.running=false;aState.timer.endAt=null;
+    aState.timer.remainingMs=aState.timer.durationMs;
+  }else if(alarm){
+    alarm.snoozeUntil=null;alarm.snoozeCount=0;
+    if(alarm.repeat==='once'){alarm.enabled=false;alarm.fireAt=null;}
+  }
+  aSave();aRenderAll();aSchedule();aUiTickStart();
+  if(missed)msg('المنبه رن ووقف بعد عشر دقايق من غير رد.');
+}
+function aSnoozeRing(){
+  if(!aRinging)return;
+  var kind=aRinging.kind,alarm=aRinging.alarmId?aFindAlarm(aRinging.alarmId):null;
+  aRinging=null;aCleanupRing();
+  if(kind==='timer'){
+    aState.timer.durationMs=60000;aState.timer.remainingMs=60000;
+    aState.timer.endAt=Date.now()+60000;aState.timer.running=true;
+    msg('زودنا دقيقة على المؤقت.');
+  }else if(alarm){
+    alarm.snoozeCount=(Number(alarm.snoozeCount)||0)+1;
+    alarm.snoozeUntil=Date.now()+(Number(alarm.snoozeMin)||5)*60000;
+    alarm.enabled=true;
+    msg('غفوة لحد '+new Date(alarm.snoozeUntil).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+'.');
+  }
+  aSave();aRenderAll();aSchedule();aUiTickStart();
+}
+
+// ----- الجدولة: مؤقت محلي واحد لأقرب منبه، وإعادة فحص كل دقيقة -----
+function aSchedule(){
+  if(aSchedTimer){clearTimeout(aSchedTimer);aSchedTimer=null;}
+  var now=Date.now(),changed=false;
+  aState.alarms.forEach(function(a){
+    if(!a.enabled)return;
+    // منبه سريع فات من زمان والتطبيق كان مقفول: نقفله ونقول، بدل رنين مفاجئ.
+    if(a.fireAt&&!a.snoozeUntil&&now-a.fireAt>10*60000){
+      a.enabled=false;a.fireAt=null;changed=true;
+      setTimeout(function(){msg('منبه سريع فات والتطبيق كان مقفول، فقفلناه.',true);},300);
+    }
+    if(a.snoozeUntil&&now-a.snoozeUntil>30*60000){
+      a.snoozeUntil=null;a.snoozeCount=0;
+      if(a.repeat==='once'){a.enabled=false;a.fireAt=null;}
+      changed=true;
+    }
+  });
+  if(changed){aSave();aRenderList();}
+  var next=aNextAlarm();
+  aRenderHero();aMaybeWake();
+  var timerAt=aState.timer.running&&aState.timer.endAt?aState.timer.endAt:null;
+  var target=null;
+  if(next)target=next.at;
+  if(timerAt&&(!target||timerAt<target))target=timerAt;
+  if(!target)return;
+  var delay=Math.min(Math.max(0,target-now),60000);
+  aSchedTimer=setTimeout(aTick,delay);
+}
+function aTick(){
+  var now=Date.now();
+  if(aState.timer.running&&aState.timer.endAt&&aState.timer.endAt<=now&&!aRinging){
+    aState.timer.running=false;aState.timer.endAt=null;aState.timer.remainingMs=0;
+    aSave();aRenderTimer();aStartRing('timer',null);aSchedule();return;
+  }
+  var due=aState.alarms.filter(function(a){
+    var at=aNext(a,now);return at&&at<=now+400;
+  })[0];
+  if(due&&!aRinging){aStartRing('alarm',due);return;}
+  aSchedule();
+}
+
+// ----- تحديث الشاشة وهي باينة أو المؤقت/ساعة الإيقاف شغالين -----
+function aUiNeeded(){
+  var visible=!$('alarmApp').classList.contains('hidden');
+  return visible||aState.timer.running||aState.stopwatch.running;
+}
+function aUiTickStart(){
+  if(aUiTimer||!aUiNeeded())return;
+  aUiTimer=setInterval(function(){
+    if(!aUiNeeded()){clearInterval(aUiTimer);aUiTimer=null;return;}
+    aRenderHero();aRenderTimer();aRenderStopwatch();
+    if(aState.timer.running&&aState.timer.endAt&&aState.timer.endAt<=Date.now())aTick();
+  },200);
+}
+
+// ----- المؤقت -----
+function aTimerRemaining(){
+  var t=aState.timer;
+  if(t.running&&t.endAt)return Math.max(0,t.endAt-Date.now());
+  return Math.max(0,t.remainingMs||0);
+}
+function aFmtDuration(ms,centis){
+  var totalSec=Math.floor(ms/1000),h=Math.floor(totalSec/3600),
+      m=Math.floor(totalSec%3600/60),s=totalSec%60;
+  function pad(n){return (n<10?'0':'')+n;}
+  var base=h?h+':'+pad(m)+':'+pad(s):pad(m)+':'+pad(s);
+  if(centis)base+='.'+pad(Math.floor(ms%1000/10));
+  return base;
+}
+function aRenderTimer(){
+  var d=$('aTimerDisplay');if(!d)return;
+  var rem=aTimerRemaining();
+  d.textContent=aFmtDuration(rem,false);
+  var total=aState.timer.durationMs||0;
+  $('aTimerBar').style.width=(total?Math.min(100,(total-rem)/total*100):0)+'%';
+  $('aTimerStart').textContent=aState.timer.running?'المؤقت شغال…'
+    :(rem>0&&rem<total?'كمّل المؤقت':'ابدأ المؤقت');
+  $('aTimerPause').disabled=!aState.timer.running;
+}
+function aTimerFromInputs(){
+  var h=Math.max(0,Number($('aTimerH').value)||0),
+      m=Math.max(0,Number($('aTimerM').value)||0),
+      s=Math.max(0,Number($('aTimerS').value)||0);
+  return ((h*60+m)*60+s)*1000;
+}
+
+// ----- ساعة الإيقاف -----
+function aSwElapsed(){
+  var sw=aState.stopwatch;
+  return (sw.elapsedMs||0)+(sw.running&&sw.startedAt?Date.now()-sw.startedAt:0);
+}
+function aRenderStopwatch(){
+  var d=$('aSwDisplay');if(!d)return;
+  d.textContent=aFmtDuration(aSwElapsed(),true);
+  $('aSwStart').textContent=aState.stopwatch.running?'وقّف':'ابدأ';
+  var laps=aState.stopwatch.laps||[];
+  $('aSwLaps').innerHTML=laps.length?laps.map(function(lap,i){
+    return '<div class="row"><span>لفة '+aArNum(i+1)+'</span><strong dir="ltr">'+
+      esc(aFmtDuration(lap,true))+'</strong></div>';
+  }).join(''):'<p class="small">لسه مفيش لفات.</p>';
+}
+
+// ----- محرر المنبه -----
+function aRenderDays(){
+  $('aDays').innerHTML=A_DAY_ORDER.map(function(d){
+    var on=aSelectedDays.indexOf(d)>=0;
+    return '<button type="button" data-aday="'+d+'" class="'+(on?'active':'')+
+      '" aria-pressed="'+on+'">'+A_DAY_NAMES[d]+'</button>';
+  }).join('');
+}
+function aFormError(text){
+  var e=$('aFormError');
+  e.textContent=text||'';e.classList.toggle('hidden',!text);
+}
+function aOpenEditor(alarm){
+  aEnsureAudio();
+  aEditingId=alarm?alarm.id:null;
+  $('aSheetTitle').textContent=alarm?'تعديل المنبه':'ضيف منبه';
+  if(alarm){
+    $('aTime').value=alarm.time;$('aName').value=alarm.name||'';
+    $('aRepeat').value=alarm.repeat||'once';
+    aSelectedDays=(alarm.days||[]).slice();
+    $('aSound').value=alarm.sound||'classic';
+    $('aVolume').value=alarm.volume||80;
+    $('aGradual').checked=!!alarm.gradual;
+    $('aVibrate').checked=alarm.vibrate!==false;
+    $('aSnoozeMin').value=String(alarm.snoozeMin||5);
+    $('aSnoozeMax').value=String(alarm.snoozeMax==null?3:alarm.snoozeMax);
+  }else{
+    var d=new Date(Date.now()+60*60000);
+    $('aTime').value=(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+    $('aName').value='';$('aRepeat').value='once';aSelectedDays=[];
+    $('aSound').value='classic';$('aVolume').value=80;
+    $('aGradual').checked=false;$('aVibrate').checked=true;
+    $('aSnoozeMin').value='5';$('aSnoozeMax').value='3';
+  }
+  $('aDaysWrap').classList.toggle('hidden',$('aRepeat').value!=='custom');
+  $('aDelete').classList.toggle('hidden',!alarm);
+  aFormError('');aRenderDays();
+  $('aSheet').classList.remove('hidden');
+}
+function aCloseEditor(){aStopSound();$('aSheet').classList.add('hidden');}
+function aSaveEditor(){
+  var time=$('aTime').value;
+  if(!time){aFormError('اختار وقت المنبه الأول.');$('aTime').focus();return;}
+  var repeat=$('aRepeat').value;
+  if(repeat==='custom'&&!aSelectedDays.length){
+    aFormError('اختار يوم واحد على الأقل للتكرار.');return;
+  }
+  var data={
+    name:$('aName').value.trim()||'منبه',time:time,repeat:repeat,
+    days:repeat==='custom'?aSelectedDays.slice():[],
+    sound:$('aSound').value,volume:Number($('aVolume').value)||80,
+    gradual:$('aGradual').checked,vibrate:$('aVibrate').checked,
+    snoozeMin:Number($('aSnoozeMin').value)||5,
+    snoozeMax:Number($('aSnoozeMax').value),
+    enabled:true,snoozeUntil:null,snoozeCount:0,fireAt:null
+  };
+  if(aEditingId){
+    var old=aFindAlarm(aEditingId);
+    if(old)Object.assign(old,data);
+  }else{
+    data.id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    aState.alarms.push(data);
+  }
+  if(!aSave())return;
+  aCloseEditor();aRenderAll();aSchedule();
+  var next=aNextAlarm();
+  msg('اتحفظ المنبه.'+(next?' الجاي '+aAfterText(next.at)+'.':''));
+}
+function aQuickAlarm(mins){
+  aEnsureAudio();
+  var at=Date.now()+mins*60000,d=new Date(at);
+  var alarm={
+    id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    name:'منبه سريع بعد '+aArNum(mins)+' دقيقة',
+    time:(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes(),
+    repeat:'once',days:[],sound:'classic',volume:80,gradual:false,vibrate:true,
+    snoozeMin:5,snoozeMax:3,enabled:true,snoozeUntil:null,snoozeCount:0,fireAt:at
+  };
+  aState.alarms.push(alarm);
+  if(!aSave())return;
+  aRenderAll();aSchedule();
+  msg('اتعمل منبه سريع يرن '+aFmtTime(alarm.time)+'. خلي التطبيق مفتوح أو في الخلفية القريبة.');
+}
+function aNotifyBtnState(){
+  var b=$('aNotifyBtn');if(!b)return;
+  if(!('Notification' in window)){
+    b.disabled=true;b.textContent='الإشعارات مش متاحة في المتصفح ده';return;
+  }
+  if(Notification.permission==='granted'){b.disabled=true;b.textContent='الإشعارات شغالة';}
+  else if(Notification.permission==='denied'){
+    b.disabled=true;b.textContent='الإشعارات مقفولة من إعدادات المتصفح';
+  }else{b.disabled=false;b.textContent='فعّل إشعارات المنبه';}
+}
+
+function initAlarm(){
+  // renderPrograms ممكن تنادي هنا قبل ما تعريفات المنبه تتنفذ (hash مباشر)؛
+  // التهيئة الحقيقية تحصل على DOMContentLoaded بعدها.
+  if(typeof aState==='undefined'||!aState)return;
+  if(alarmInited){aRenderAll();aSchedule();aUiTickStart();return;}
+  alarmInited=true;
+  aLoad();
+  $('backHomeAlarm').onclick=showHome;
+  $('aWake').checked=!!aState.settings.wake;
+  if(!('wakeLock' in navigator)){
+    $('aWake').disabled=true;
+    $('aWakeNote').textContent='خلي الشاشة صاحية مش متاح في المتصفح ده.';
+  }else{
+    $('aWakeNote').textContent='اختياري، وبيشتغل بس قبل المنبه بعشر دقايق والتطبيق باين قدامك.';
+  }
+  aNotifyBtnState();
+  $('aNotifyBtn').onclick=function(){
+    if(!('Notification' in window))return;
+    Notification.requestPermission().then(function(p){
+      aNotifyBtnState();
+      msg(p==='granted'?'اتفعّلت الإشعارات. هنبعت إشعار مع الرنين.':'الإشعارات ما اتفعّلتش.');
+    }).catch(function(){aNotifyBtnState();});
+  };
+  $('aWake').onchange=function(){
+    aState.settings.wake=$('aWake').checked;aSave();aMaybeWake();
+    msg(aState.settings.wake?'هنخلي الشاشة صاحية قبل المنبه بعشر دقايق.':'اتقفل خلي الشاشة صاحية.');
+  };
+  document.querySelectorAll('[data-atab]').forEach(function(btn){
+    btn.onclick=function(){
+      document.querySelectorAll('[data-atab]').forEach(function(b){
+        b.classList.toggle('active',b===btn);
+        b.setAttribute('aria-selected',b===btn?'true':'false');
+      });
+      $('aPanelAlarms').classList.toggle('hidden',btn.dataset.atab!=='alarms');
+      $('aPanelTimer').classList.toggle('hidden',btn.dataset.atab!=='timer');
+      $('aPanelStopwatch').classList.toggle('hidden',btn.dataset.atab!=='stopwatch');
+      aRenderAll();
+    };
+  });
+  $('aAddBtn').onclick=function(){aOpenEditor(null);};
+  $('aCloseSheet').onclick=aCloseEditor;
+  $('aSheet').addEventListener('click',function(ev){if(ev.target===$('aSheet'))aCloseEditor();});
+  $('aRepeat').onchange=function(){
+    $('aDaysWrap').classList.toggle('hidden',$('aRepeat').value!=='custom');
+  };
+  $('aDays').addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-aday]');if(!b)return;
+    var d=Number(b.dataset.aday),i=aSelectedDays.indexOf(d);
+    if(i>=0)aSelectedDays.splice(i,1);else aSelectedDays.push(d);
+    aRenderDays();
+  });
+  $('aTestSound').onclick=function(){
+    if(aAudioLoop&&!aRinging){aStopSound();return;}
+    if(aPlayPattern($('aSound').value,(Number($('aVolume').value)||80)/100,$('aGradual').checked)){
+      $('aTestSound').textContent='وقّف التجربة';
+      aTestStop=setTimeout(aStopSound,4400);
+    }else msg('الصوت مش متاح في المتصفح ده.',true);
+  };
+  $('aSave').onclick=aSaveEditor;
+  $('aDelete').onclick=function(){
+    if(!aEditingId)return;
+    if(!confirm('تمسح المنبه ده خالص؟'))return;
+    aState.alarms=aState.alarms.filter(function(a){return a.id!==aEditingId;});
+    aSave();aCloseEditor();aRenderAll();aSchedule();msg('اتمسح المنبه.');
+  };
+  $('aList').addEventListener('click',function(ev){
+    var add=ev.target.closest&&ev.target.closest('[data-aadd]');
+    if(add){aOpenEditor(null);return;}
+    var edit=ev.target.closest&&ev.target.closest('[data-aedit]');
+    if(edit)aOpenEditor(aFindAlarm(edit.dataset.aedit));
+  });
+  $('aList').addEventListener('change',function(ev){
+    var t=ev.target.closest&&ev.target.closest('[data-atoggle]');if(!t)return;
+    var alarm=aFindAlarm(t.dataset.atoggle);if(!alarm)return;
+    aEnsureAudio();
+    alarm.enabled=t.checked;
+    if(!alarm.enabled){alarm.snoozeUntil=null;alarm.snoozeCount=0;}
+    else if(alarm.fireAt&&alarm.fireAt<=Date.now())alarm.fireAt=null;
+    aSave();aRenderAll();aSchedule();
+    msg(alarm.enabled?'اتفعّل منبه '+(alarm.name||'')+'.':'اتوقف منبه '+(alarm.name||'')+'.');
+  });
+  document.querySelectorAll('[data-aquick]').forEach(function(b){
+    b.onclick=function(){aQuickAlarm(Number(b.dataset.aquick));};
+  });
+  document.querySelectorAll('[data-atimer]').forEach(function(b){
+    b.onclick=function(){
+      $('aTimerH').value=0;$('aTimerM').value=b.dataset.atimer;$('aTimerS').value=0;
+      aState.timer={durationMs:Number(b.dataset.atimer)*60000,
+        remainingMs:Number(b.dataset.atimer)*60000,endAt:null,running:false};
+      aSave();aRenderTimer();
+    };
+  });
+  $('aTimerStart').onclick=function(){
+    aEnsureAudio();
+    var err=$('aTimerError');err.classList.add('hidden');
+    if(aState.timer.running)return;
+    var rem=aTimerRemaining();
+    if(!(rem>0&&rem<aState.timer.durationMs)){
+      var ms=aTimerFromInputs();
+      if(!ms){
+        err.textContent='حط مدة للمؤقت الأول، دقيقة واحدة على الأقل.';
+        err.classList.remove('hidden');return;
+      }
+      aState.timer.durationMs=ms;rem=ms;
+    }
+    aState.timer.remainingMs=rem;
+    aState.timer.endAt=Date.now()+rem;aState.timer.running=true;
+    aSave();aRenderTimer();aSchedule();aUiTickStart();
+    msg('المؤقت شغال، هيخلص بعد '+aFmtDuration(rem,false)+'.');
+  };
+  $('aTimerPause').onclick=function(){
+    aState.timer.remainingMs=aTimerRemaining();
+    aState.timer.running=false;aState.timer.endAt=null;
+    aSave();aRenderTimer();aSchedule();
+  };
+  $('aTimerReset').onclick=function(){
+    var ms=aTimerFromInputs()||300000;
+    aState.timer={durationMs:ms,remainingMs:ms,endAt:null,running:false};
+    aSave();aRenderTimer();aSchedule();
+  };
+  $('aSwStart').onclick=function(){
+    var sw=aState.stopwatch;
+    if(sw.running){
+      sw.elapsedMs=aSwElapsed();sw.running=false;sw.startedAt=null;
+    }else{sw.startedAt=Date.now();sw.running=true;}
+    aSave();aRenderStopwatch();aUiTickStart();
+  };
+  $('aSwLap').onclick=function(){
+    if(!aState.stopwatch.running&&!aSwElapsed()){msg('ابدأ ساعة الإيقاف الأول.');return;}
+    aState.stopwatch.laps.push(aSwElapsed());
+    aSave();aRenderStopwatch();
+  };
+  $('aSwReset').onclick=function(){
+    aState.stopwatch={elapsedMs:0,startedAt:null,running:false,laps:[]};
+    aSave();aRenderStopwatch();
+  };
+  $('aRingStop').onclick=function(){aStopRing(false);};
+  $('aRingSnooze').onclick=aSnoozeRing;
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){aTick();aUiTickStart();}
+  });
+  // مؤقت فات والتطبيق مقفول: نقفله بهدوء بدل رنين مفاجئ عند الفتح.
+  if(aState.timer.running&&aState.timer.endAt&&aState.timer.endAt<=Date.now()){
+    aState.timer.running=false;aState.timer.endAt=null;
+    aState.timer.remainingMs=aState.timer.durationMs;aSave();
+  }
+  aRenderAll();aSchedule();aUiTickStart();
+}
+// الجدولة تشتغل من أول فتح التطبيق حتى لو المستخدم في برنامج تاني،
+// عشان المنبه يرن والتطبيق مفتوح في أي شاشة.
+aLoad();
+document.addEventListener('DOMContentLoaded',function(){initAlarm();});
+document.addEventListener('pointerdown',function(){aEnsureAudio();},{once:true});
+
 </script>
 </body>
 </html>
