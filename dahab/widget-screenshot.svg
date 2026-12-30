@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <rect width="600" height="400" fill="#0C0B09"/>
+  <rect x="24" y="24" width="552" height="352" rx="24" fill="#161410" stroke="#D9B45B" stroke-opacity=".35"/>
+  <text x="552" y="84" text-anchor="end" font-family="Segoe UI, Tahoma, sans-serif" font-size="24" fill="#B4A98F">جرام الدهب عيار 21</text>
+  <text x="552" y="158" text-anchor="end" font-family="Segoe UI, Tahoma, sans-serif" font-size="64" font-weight="600" fill="#D9B45B">— ج.م</text>
+  <text x="552" y="206" text-anchor="end" font-family="Segoe UI, Tahoma, sans-serif" font-size="22" fill="#B4A98F">آخر سعر محفوظ على جهازك</text>
+  <text x="552" y="286" text-anchor="end" font-family="Segoe UI, Tahoma, sans-serif" font-size="24" fill="#F2EBDD">الدولار — ج.م</text>
+  <text x="552" y="332" text-anchor="end" font-family="Segoe UI, Tahoma, sans-serif" font-size="24" fill="#F2EBDD">قيمة حيازاتك — ج.م</text>
+</svg>

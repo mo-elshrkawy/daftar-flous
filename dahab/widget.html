@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0B09">
+<title>سعر الدهب دلوقتي</title>
+<!-- مفيش manifest ولا أيقونة ولا خطوط خارجية هنا قصدًا: فتح الويدجت لازم
+     يعمل صفر طلبات شبكة ويعرض من الكاش المحلي بس. -->
+<style>
+:root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+--bg:#0C0B09;--surface:#161410;--ink:#F2EBDD;--muted:#B4A98F;
+--gold:#D9B45B;--gold-ink:#1A1405;--line:rgba(217,180,91,.18);--green:#6FD598;
+--shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,240,200,.05)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;min-height:100dvh;
+background:radial-gradient(120% 55% at 50% -8%,rgba(217,180,91,.14),transparent 60%),linear-gradient(180deg,#100E0A,#0C0B09 42%)}
+main{max-width:520px;margin:0 auto;padding:16px 12px 32px}
+.hero{background:radial-gradient(90% 130% at 85% -20%,rgba(217,180,91,.22),transparent 55%),linear-gradient(160deg,#211B10,#141109 58%,#100E09);
+border:1px solid rgba(217,180,91,.34);border-radius:20px;padding:16px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,200,.09)}
+.label{color:var(--muted);font-size:14px}
+.balance{font-size:44px;font-weight:600;line-height:1.15;margin:4px 0;color:var(--gold);font-variant-numeric:tabular-nums}
+.ledger-lines{border-top:2px solid var(--gold);margin-top:8px;padding-top:3px;opacity:.9}
+.ledger-lines i{display:block;border-top:1px solid rgba(217,180,91,.55)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mini{background:linear-gradient(165deg,#1B1811,#14120E);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
+.mini .num{font-size:20px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.small{color:var(--muted);font-size:13px;line-height:1.55}
+button,a.btn{display:block;width:100%;min-height:48px;border-radius:15px;font:inherit;font-weight:700;font-size:16px;
+text-align:center;text-decoration:none;padding:12px;cursor:pointer;margin-top:10px}
+button.primary{background:linear-gradient(160deg,#EBCB7E,#D9B45B 48%,#B08A3E);color:var(--gold-ink);
+border:1px solid rgba(255,240,200,.5);box-shadow:0 10px 24px rgba(169,130,58,.32)}
+button.primary:disabled{opacity:.55;cursor:default}
+a.btn{background:linear-gradient(165deg,#1C1912,#14120E);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,a.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.status{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="سعر الدهب">
+    <div class="label">جرام الدهب عيار 21</div>
+    <div class="balance" id="g21">…</div>
+    <div class="small" id="g21Meta">بنقرأ آخر سعر محفوظ على جهازك…</div>
+    <div class="ledger-lines"><i></i></div>
+    <div class="status"><span class="dot" aria-hidden="true"></span><span id="updated">آخر تحديث: …</span></div>
+  </section>
+  <div class="grid">
+    <div class="mini"><div class="label">الدولار</div><div class="num" id="usd">…</div></div>
+    <div class="mini"><div class="label">قيمة حيازاتك</div><div class="num" id="hold">…</div><div class="small" id="holdMeta"></div></div>
+  </div>
+  <button class="primary" id="refresh" type="button">حدّث الأسعار دلوقتي</button>
+  <a class="btn" href="./">افتح التطبيق الكامل</a>
+  <p class="small">الويدجت ده بيقرأ آخر أسعار محفوظة على جهازك بس، ومبيعملش أي طلبات نت ولا شغل في الخلفية، فمبيستهلكش بطارية ولا معالج ولا نت. الأسعار بتتحدث بس لما تفتح التطبيق أو تدوس «حدّث الأسعار دلوقتي» بنفسك. أندرويد مبيسمحش لتطبيق ويب (PWA) بويدجت حي على الشاشة الرئيسية، فده أقرب بديل خفيف: اختصار يفتح فورًا من الكاش.</p>
+  <p class="small" id="msg" role="status"></p>
+</main>
+<script>
+/* ويدجت الدهب: قراءة محلية فقط عند الفتح. ممنوع timers أو polling أو fetch
+   تلقائي هنا؛ الشبكة بتشتغل بس من زرار التحديث اليدوي. */
+var BTC_PRODUCTS=[
+ ['btc_bar_025',0.25,24,187,200,28.5],['btc_bar_05',0.5,24,187,190,28.5],
+ ['btc_bar_1',1,24,187,200,28.5],['btc_bar_25',2.5,24,112,125,28.5],
+ ['btc_bar_5',5,24,87,100,28.5],['btc_bar_10',10,24,84,95,28.5],
+ ['btc_bar_20',20,24,82,92,28.5],['btc_bar_311',31.1,24,81,90,28.5],
+ ['btc_bar_50',50,24,79,86,28.5],['btc_bar_100',100,24,77,80,28.5],
+ ['btc_coin_q',2,21,87,92,24],['btc_coin_h',4,21,82,87,24],
+ ['btc_coin_1',8,21,77,82,24],['btc_coin_20',20,21,67,72,24],
+ ['btc_coin_40',40,21,62,67,24],['btc_coin_80',80,21,60,65,24]];
+var GOLD=[['g24',1],['g21',21/24],['g18',18/24],['coin',8*21/24]];
+var $=function(id){return document.getElementById(id);};
+var fmt=function(n,d){return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?0:d});};
+function avg(a){return a.reduce(function(x,y){return x+y;},0)/a.length;}
+function readPrices(){try{return JSON.parse(localStorage.getItem('dahab-prices')||'null');}catch(e){return null;}}
+function premium(p){if(p&&isFinite(p.premiumAuto))return p.premiumAuto;
+  var v=parseFloat(localStorage.getItem('dahab-premium'));return isFinite(v)?v:4.5;}
+function gram24(p){if(!p||!p.rates)return 0;
+  var calc=p.ounceUsd/31.1034768*p.rates.EGP*(1+premium(p)/100);
+  var locals=(p.sources||[]).filter(function(x){return x.kind==='sagha'&&x.g21>0;})
+    .map(function(x){return x.g21/(21/24);}).filter(function(v){return Math.abs(v-calc)/calc<0.08;});
+  return locals.length?avg(locals):calc;}
+function btcProduct(code){return BTC_PRODUCTS.filter(function(x){return x[0]===code;})[0];}
+function btcSell(p,x){var sagha=(p.sources||[]).filter(function(y){return y.kind==='sagha'&&y.buy;})[0];
+  var buyGram=sagha?sagha.buy*x[2]/21:gram24(p)*x[2]/24*0.99;return x[1]*(buyGram+x[5]);}
+function egpPerUnit(p,code){
+  if(code==='EGP')return 1;
+  var g=GOLD.filter(function(x){return x[0]===code;})[0];
+  if(g){var v=gram24(p)*g[1];
+    if(localStorage.getItem('dahab-making')==='1'){
+      if(code==='g21')v+=64.41*1.14;else if(code==='g18')v+=96.64*1.14;}
+    return v;}
+  if(p.cbeRates&&p.cbeRates[code])return p.cbeRates[code];
+  if(!p.rates||!p.rates[code])return 0;
+  return p.rates.EGP/p.rates[code];}
+function holdingsTotal(p){
+  var h={};try{h=JSON.parse(localStorage.getItem('dahab-holdings')||'{}');}catch(e){}
+  var total=0,any=false;
+  Object.keys(h).forEach(function(k){var q=parseFloat(h[k]);if(!(q>0))return;any=true;
+    var bp=btcProduct(k);total+=q*(bp?btcSell(p,bp):egpPerUnit(p,k));});
+  return any?total:null;}
+function summary(p){
+  var sagha=(p.sources||[]).filter(function(x){return x.kind==='sagha'&&x.sell;})[0];
+  var g21=gram24(p)*21/24;
+  var usd=(p.cbeRates&&p.cbeRates.USD)?p.cbeRates.USD:(p.rates?p.rates.EGP:0);
+  var hold=holdingsTotal(p);
+  return{g21:fmt(g21)+' ج.م',
+    g21Meta:sagha?('بيع '+fmt(sagha.sell)+' · شراء '+(sagha.buy?fmt(sagha.buy):'—')+' ج.م · '+sagha.name):'سعر استرشادي محسوب من الأونصة والدولار',
+    usd:fmt(usd,2)+' ج.م',
+    hold:hold==null?'—':fmt(hold)+' ج.م',
+    holdMeta:hold==null?'ضيف حيازاتك من التطبيق الكامل':'بسعر البيع المحفوظ',
+    updated:'آخر تحديث: '+(p.at?new Date(p.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'مش معروف')+' · سعر محفوظ على جهازك'};
+}
+function render(){
+  var p=readPrices();
+  if(!p||!p.rates){
+    $('g21').textContent='—';
+    $('g21Meta').textContent='لسه مفيش أسعار محفوظة على الجهاز ده.';
+    $('usd').textContent='—';$('hold').textContent='—';
+    $('updated').textContent='افتح التطبيق الكامل مرة واحدة، أو دوس تحديث.';
+    return null;
+  }
+  var s=summary(p);
+  $('g21').textContent=s.g21;$('g21Meta').textContent=s.g21Meta;
+  $('usd').textContent=s.usd;$('hold').textContent=s.hold;$('holdMeta').textContent=s.holdMeta;
+  $('updated').textContent=s.updated;
+  return s;
+}
+function sendToWidget(s){
+  /* يزامن ويدجت ويندوز من نفس البيانات المحفوظة، من غير أي طلب شبكة. */
+  try{
+    if(s&&navigator.serviceWorker&&navigator.serviceWorker.controller)
+      navigator.serviceWorker.controller.postMessage({type:'dahab-widget-data',data:s});
+  }catch(e){}
+}
+function fetchJson(url){
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},7000):null;
+  return fetch(url,ctl?{signal:ctl.signal,cache:'no-store'}:{cache:'no-store'}).then(function(r){
+    if(timer)clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.json();
+  },function(e){if(timer)clearTimeout(timer);throw e;});
+}
+function fetchText(url){
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},7000):null;
+  return fetch(url,ctl?{signal:ctl.signal,cache:'no-store'}:{cache:'no-store'}).then(function(r){
+    if(timer)clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.text();
+  },function(e){if(timer)clearTimeout(timer);throw e;});
+}
+/* تحديث يدوي بس: 3 مصادر خفيفة، وبيندمج في نفس كاش التطبيق من غير ما يمس
+   الحيازات. أسعار البنك المركزي بتتشال مؤقتًا عشان الدولار يبقى محدّث،
+   والتطبيق الكامل بيرجع يجيبها أول ما يتفتح. */
+function manualRefresh(){
+  var btn=$('refresh');btn.disabled=true;$('msg').textContent='بنحدّث…';
+  var jobs=[
+    fetchJson('https://api.gold-api.com/price/XAU')
+      .then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
+    fetchJson('https://open.er-api.com/v6/latest/USD')
+      .then(function(d){return{kind:'cur',name:'ExchangeRate-API',rates:d.rates,
+        at:new Date(d.time_last_update_unix*1000).toISOString()};}),
+    fetchText('https://egy.gold/gold/21')
+      .catch(function(){return fetchText('https://r.jina.ai/https://egy.gold/gold/21');})
+      .then(function(t){
+        var s=t.match(/بيع\s*([0-9][0-9,]{3,})\s*جنيه/);
+        var b=t.match(/شراء\s*([0-9][0-9,]{3,})/);
+        if(!s)throw new Error('parse');
+        var sell=parseFloat(s[1].replace(/,/g,''));
+        return{kind:'sagha',name:'EgyGold (صاغة مصر)',g21:sell,sell:sell,
+          buy:b?parseFloat(b[1].replace(/,/g,'')):null,at:new Date().toISOString()};})
+  ];
+  return Promise.allSettled(jobs).then(function(res){
+    var ok=res.filter(function(r){return r.status==='fulfilled'&&r.value;})
+      .map(function(r){return r.value;});
+    var gold=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;})[0];
+    var cur=ok.filter(function(x){return x.kind==='cur'&&x.rates&&x.rates.EGP;})[0];
+    if(!gold||!cur)throw new Error('sources');
+    var p=readPrices()||{};
+    var sagha=ok.filter(function(x){return x.kind==='sagha';})[0];
+    p.ounceUsd=gold.ounce;
+    p.rates=Object.assign({},p.rates,cur.rates);
+    p.curAt=cur.at;delete p.cbeRates;delete p.cbeBS;
+    p.at=new Date().toISOString();p.stale=false;
+    p.sources=(p.sources||[]).filter(function(x){
+      return x.kind!=='gold'&&x.kind!=='cur'&&x.name!=='EgyGold (صاغة مصر)';}).concat(ok);
+    var theo21=p.ounceUsd/31.1034768*p.rates.EGP*21/24;
+    var saghas=p.sources.filter(function(x){return x.kind==='sagha'&&x.g21>0&&Math.abs(x.g21-theo21)/theo21<0.15;});
+    if(saghas.length){p.premiumAuto=(avg(saghas.map(function(x){return x.g21;}))/theo21-1)*100;
+      p.premiumSources=saghas.map(function(x){return x.name;});
+      p.premiumAt=saghas[saghas.length-1].at;}
+    localStorage.setItem('dahab-prices',JSON.stringify(p));
+    sendToWidget(render());
+    $('msg').textContent='اتحدثت الأسعار واتحفظت على جهازك.';
+  }).catch(function(){
+    $('msg').textContent='ما قدرناش نحدّث، ولسه عارضين آخر سعر محفوظ. اتأكد من النت وجرّب تاني.';
+  }).then(function(){btn.disabled=false;});
+}
+$('refresh').addEventListener('click',manualRefresh);
+sendToWidget(render());
+/* مفيش تسجيل service worker هنا قصدًا: تسجيل التطبيق الكامل بيغطي الصفحة دي
+   بنفس الـscope، وأي register إضافي ممكن يحرّك فحص تحديث على الشبكة. */
+</script>
+</body>
+</html>
