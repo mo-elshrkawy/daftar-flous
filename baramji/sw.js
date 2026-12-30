@@ -1,7 +1,7 @@
 // برامجي — فتح فوري من الكاش، وتحديث في الخلفية، وشغل كامل أوفلاين.
 // الصفحة نفسها: كاش الأول (تفتح فورًا) مع تحديث في الخلفية،
 // ولو مفيش كاش نستنى الشبكة. الخطوط تتحفظ بعد أول مرة.
-const C='baramji-v22',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-team.svg','./team.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html'];
+const C='baramji-v23',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-team.svg','./team.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(
@@ -18,23 +18,22 @@ self.addEventListener('fetch',e=>{
       if(r&&(r.ok||r.type==='opaque'))cache.put(e.request,r.clone());
       return r;
     }).catch(()=>null);
-    if(e.request.mode==='navigate'){
-      const freshNav=await network;
-      if(freshNav)return freshNav;
-      if(cached)return cached;
+    if(e.request.mode==='navigate'&&cached){
+      e.waitUntil(network.catch(()=>{}));
+      return cached;
     }else if(cached){
       // نرجّع الكاش فورًا ونحدّثه في الخلفية للفتحة الجاية.
       e.waitUntil(network.catch(()=>{}));
       return cached;
     }
-    const fresh=await network;
+    const fresh=await Promise.race([network,new Promise(res=>setTimeout(()=>res(null),4000))]);
     if(fresh)return fresh;
     // أوفلاين ومفيش نسخة للطلب ده: الصفحة الرئيسية بديل للتنقل.
     if(e.request.mode==='navigate'){
       const home=await cache.match('./index.html');
       if(home)return home;
     }
-    return new Response('',{status:504,statusText:'Offline'});
+    return new Response('<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="background:#0A1626;color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>برامجي</h2><p>النت ضعيف دلوقتي، دوس وحاول تاني</p><button onclick="location.reload()" style="background:#0FA08C;border:0;border-radius:12px;padding:14px 28px;font-size:18px;font-weight:700">افتح تاني</button>',{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}});
   }));
 });
 
