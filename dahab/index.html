@@ -69,6 +69,14 @@ details.card summary{cursor:pointer;font-weight:600;padding:2px 0}
 .meta-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--muted);background:rgba(15,160,140,.06)}
 .chip b{color:var(--gold);font-weight:600}
+.choice-grid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.choice-grid button{flex:1 1 30%;min-height:48px;font-weight:600;color:var(--muted)}
+.choice-grid button[aria-pressed="true"]{background:linear-gradient(160deg,#17B79E,#0FA08C 48%,#0B7A6B);color:var(--gold-ink);border-color:rgba(255,255,255,.5)}
+.share-row{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;margin-top:8px}
+.share-row label{margin:0}
+.share-row input{text-align:center}
+.amt-total{font-size:22px;font-weight:700;color:var(--gold);text-align:center;margin:12px 0 2px;font-variant-numeric:tabular-nums}
+.amt-warn{color:var(--danger);text-align:center}
 .status-line{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(20,200,168,.7)}
 .dot.stale{background:var(--danger);box-shadow:0 0 8px rgba(255,122,144,.7)}
@@ -122,6 +130,17 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 
   <section id="tab-gold" class="hidden">
     <div class="status-line" data-status="gold"><span class="dot stale"></span><span>الدهب: بنحمّل…</span></div>
+    <h2>أجيب إيه وإيه بالمبلغ؟</h2>
+    <div class="card">
+      <label for="amtCalcAmount">المبلغ اللي معاك (ج.م)</label>
+      <input id="amtCalcAmount" class="amount-input" type="number" inputmode="decimal" min="0" value="100000">
+      <label>اختار تجيب إيه (ممكن أكتر من واحد)</label>
+      <div class="choice-grid" id="amtChoices" role="group" aria-label="اختيارات الشراء"></div>
+      <div id="amtShares"></div>
+      <div id="amtResult"></div>
+      <p class="small" id="amtMeta" style="text-align:center"></p>
+      <button class="primary" id="amtCopy" type="button">انسخ ملخص للمحل</button>
+    </div>
     <h2>حاسبة شراء الدهب</h2>
     <div class="card">
       <label for="buyAmount">المبلغ اللي معاك (ج.م)</label>
@@ -294,7 +313,7 @@ function render(){
     return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">'+src+' · '+at+'</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
-  convert();holdTotal();renderSources();renderSpreads();buyCalc();
+  convert();holdTotal();renderSources();renderSpreads();buyCalc();amtCalc();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
 }
 function timeStr(at){return at?new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';}
@@ -379,6 +398,78 @@ function buyCalc(){
     +' + دمغة '+fmt(stamp,2)+' = '+fmt(perGram)+' ج.م للجرام.\n'
     +'يعني حوالي '+fmt(grams,3)+' جرام، والإجمالي '+fmt(amt)+' ج.م.\n'
     +'ممكن تأكد لي السعر والوزن والمصنعية؟';
+}
+var AMT_CHOICES=[['g24','عيار 24',24],['g21','عيار 21 مشغولات',21],['g18','عيار 18 مشغولات',18],['coin','جنيه دهب',0],['btc','سبائك BTC',0]];
+var amtSelected={g21:true,coin:true};
+function amtSave(){
+  var shares={};
+  AMT_CHOICES.forEach(function(c){var el=$('amt-share-'+c[0]);if(el)shares[c[0]]=parseFloat(el.value)||0;});
+  try{localStorage.setItem('dahab-amount-calc',JSON.stringify({amount:$('amtCalcAmount').value,
+    selected:Object.keys(amtSelected).filter(function(k){return amtSelected[k];}),shares:shares}));}catch(e){}
+}
+function amtBuild(shares){
+  $('amtChoices').innerHTML=AMT_CHOICES.map(function(c){
+    return '<button type="button" data-amt-choice="'+c[0]+'" aria-pressed="'+(amtSelected[c[0]]?'true':'false')+'">'+c[1]+'</button>';
+  }).join('');
+  var sel=AMT_CHOICES.filter(function(c){return amtSelected[c[0]];});
+  $('amtShares').innerHTML=sel.length?('<p class="small" style="margin:10px 0 0">قسّم المبلغ بين اختياراتك بالنسبة % (بتتقسم بالتساوي لما تغيّر الاختيارات):</p>'
+    +sel.map(function(c){
+      var v=shares&&isFinite(shares[c[0]])?shares[c[0]]:Math.round(1000/sel.length)/10;
+      return '<div class="share-row"><label for="amt-share-'+c[0]+'">'+c[1]+'</label>'
+        +'<input id="amt-share-'+c[0]+'" type="number" inputmode="decimal" min="0" max="100" value="'+v+'" aria-label="نسبة '+c[1]+' بالمئة"></div>';
+    }).join('')):'';
+  amtCalc();
+}
+function amtCalc(){
+  if(!$('amtResult'))return;
+  amtSave();
+  var amt=parseFloat($('amtCalcAmount').value)||0;
+  var sel=AMT_CHOICES.filter(function(c){return amtSelected[c[0]];});
+  if(!prices){
+    $('amtResult').innerHTML='<p class="small" style="text-align:center">بنحمّل سعر الدهب… أول ما يوصل هنحسب على طول، ولو مفيش نت هنحسب بآخر سعر محفوظ على جهازك.</p>';
+    $('amtMeta').textContent='';window._amtSummary='';return;
+  }
+  var when=prices.at?new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'}):'';
+  var stale=prices.stale||!navigator.onLine;
+  $('amtMeta').innerHTML='سعر الدهب آخر تحديث: '+when
+    +(stale?'<br><span class="amt-warn">ده آخر سعر محفوظ وممكن يكون قديم، اتأكد من النت وجرّب «تحديث» قبل الشراء.</span>':'');
+  if(!(amt>0)){$('amtResult').innerHTML='<p class="small" style="text-align:center">اكتب المبلغ الأول.</p>';window._amtSummary='';return;}
+  if(!sel.length){$('amtResult').innerHTML='<p class="small" style="text-align:center">اختار حاجة واحدة على الأقل تجيبها.</p>';window._amtSummary='';return;}
+  var weights=sel.map(function(c){var el=$('amt-share-'+c[0]);var v=el?parseFloat(el.value):0;return isFinite(v)&&v>0?v:0;});
+  var wsum=weights.reduce(function(a,b){return a+b;},0);
+  if(!(wsum>0)){weights=sel.map(function(){return 1;});wsum=sel.length;}
+  var spentTotal=0,lines=[];
+  var rows=sel.map(function(c,i){
+    var alloc=amt*weights[i]/wsum,qty='',detail='',spent=0;
+    if(c[2]){
+      var making=c[2]===21?64.41:c[2]===18?96.64:0;
+      var perGram=gram24()*c[2]/24+making*1.14+1.6;
+      var grams=perGram?alloc/perGram:0;
+      qty=fmt(grams,3)+' جرام عيار '+c[2];spent=alloc;
+      detail='الجرام شامل المصنعية والضريبة والدمغة '+fmt(perGram)+' ج.م';
+    }else if(c[0]==='coin'){
+      var coinPrice=gram24()*8*21/24;
+      var n=coinPrice?Math.floor(alloc/coinPrice):0;
+      qty=n+' جنيه دهب';spent=n*coinPrice;
+      detail='الجنيه الدهب '+fmt(coinPrice)+' ج.م';
+    }else{
+      var left=alloc,picks=[];
+      BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(b)-btcBuy(a);}).forEach(function(x){
+        var m=Math.floor(left/btcBuy(x));if(m>0){picks.push(m+' × '+x[1]);left-=m*btcBuy(x);}});
+      qty=picks.length?picks.join(' + '):'المبلغ المخصص أقل من أصغر سبيكة';
+      spent=alloc-left;detail='سبائك BTC بالمصنعية حسب قائمتها';
+    }
+    spentTotal+=spent;
+    lines.push(c[1]+': '+qty+' بـ'+fmt(spent)+' ج.م'+(alloc-spent>0.5?' (يتبقى من حصته '+fmt(alloc-spent)+' ج.م)':''));
+    return '<div class="row"><span>'+c[1]+'<br><span class="small">حصته '+fmt(alloc)+' ج.م · '+detail+'</span></span>'
+      +'<span class="num">'+qty+'<br><span class="small">هتدفع '+fmt(spent)+' ج.م'
+      +(alloc-spent>0.5?' · يتبقى '+fmt(alloc-spent)+' ج.م':'')+'</span></span></div>';
+  }).join('');
+  var rest=Math.max(0,amt-spentTotal);
+  $('amtResult').innerHTML=rows+'<div class="amt-total">هتصرف '+fmt(spentTotal)+' ج.م ويتبقى معاك '+fmt(rest)+' ج.م</div>';
+  window._amtSummary='عاوز أشتري دهب بمبلغ '+fmt(amt)+' ج.م:\n'+lines.join('\n')
+    +'\nالإجمالي '+fmt(spentTotal)+' ج.م ويتبقى '+fmt(rest)+' ج.م.'
+    +'\nحسابي بسعر الدهب آخر تحديث '+when+(stale?' (آخر سعر محفوظ)':'')+'. ممكن تأكد لي الأسعار والتوفر؟';
 }
 function fillSelects(){
   var opts='<option value="EGP">جنيه مصري</option>'+BTC_PRODUCTS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join('')+CUR.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join('')
@@ -581,6 +672,29 @@ $('premium').addEventListener('input',function(){
 ['buyAmount','buyKarat'].forEach(function(id){$(id).addEventListener('input',buyCalc);$(id).addEventListener('change',buyCalc);});
 $('copySummary').addEventListener('click',function(){
   var t=window._buySummary||'';
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(function(){msg('اتنسخ الملخص، الصقه وابعه للمحل.');},
+      function(){msg(t);});
+  else msg(t);
+});
+(function(){
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('dahab-amount-calc')||'null');}catch(e){}
+  if(saved){
+    if(saved.amount)$('amtCalcAmount').value=saved.amount;
+    if(saved.selected&&saved.selected.length){
+      amtSelected={};saved.selected.forEach(function(k){amtSelected[k]=true;});
+    }
+  }
+  amtBuild(saved?saved.shares:null);
+})();
+$('amtChoices').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-amt-choice]');if(!b)return;
+  var k=b.dataset.amtChoice;amtSelected[k]=!amtSelected[k];amtBuild(null);
+});
+$('amtCalcAmount').addEventListener('input',amtCalc);
+$('amtShares').addEventListener('input',amtCalc);
+$('amtCopy').addEventListener('click',function(){
+  var t=window._amtSummary||'اكتب مبلغ واختار تجيب إيه الأول.';
   if(navigator.clipboard&&navigator.clipboard.writeText)
     navigator.clipboard.writeText(t).then(function(){msg('اتنسخ الملخص، الصقه وابعه للمحل.');},
       function(){msg(t);});
