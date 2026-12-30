@@ -95,17 +95,50 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 .gap-big{font-size:34px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .gap-up{color:#FF7A90}.gap-down{color:#0FA08C}
 .gap-meaning{font-size:16px;font-weight:700;margin:4px 0}
+
+/* واجهة زي بوت إيجي جولد: رسايل أسعار وأزرار سريعة وكيبورد تحت */
+main{padding-bottom:172px}
+.bot-online{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:12.5px;font-weight:600;margin-inline-start:8px;vertical-align:middle}
+.bot-msg{position:relative;background:linear-gradient(165deg,#1D334D,#16283D);border:1px solid rgba(15,160,140,.34);border-radius:18px;border-start-start-radius:6px;padding:12px 14px;margin:10px 0 8px;box-shadow:var(--shadow);transition:background .3s}
+.bot-msg.flash{background:linear-gradient(165deg,#23405f,#1D334D)}
+.bot-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+.bot-title{font-weight:700;font-size:16px;color:var(--gold)}
+.bot-time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bot-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(15,160,140,.1)}
+.bot-row:last-of-type{border-bottom:0}
+.bot-name{font-weight:600}
+.bot-prices{text-align:left;font-variant-numeric:tabular-nums}
+.bot-prices b{color:var(--gold);font-size:17px}
+.bot-prices .sell-to{color:var(--ink)}
+.bot-foot{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.5}
+.quick-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px}
+.quick-row button{min-height:46px;border-radius:12px;font-weight:700;font-size:14px;background:linear-gradient(165deg,#1D334D,#16283D);border:1px solid rgba(15,160,140,.3);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.quick-row button:active{background:linear-gradient(160deg,#17B79E,#0B7A6B)}
+.tabs{grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex-direction:row;justify-content:center;gap:6px;min-height:48px;padding:6px 2px;background:linear-gradient(165deg,#1D334D,#16283D);border:1px solid rgba(15,160,140,.22);color:var(--ink);font-size:14px;font-weight:600;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tabs button.active{background:linear-gradient(160deg,#17B79E,#0FA08C 48%,#0B7A6B);color:#FFFFFF;border-color:rgba(255,255,255,.5)}
+.tabs .icon{width:20px;height:20px}
+#msg{bottom:184px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#refresh:disabled svg{animation:none}}
 </style>
 </head>
 <body>
 <main>
   <div class="app-head">
-    <div class="brand"><img class="logo" src="icon.svg" alt="" width="46" height="46"><div><h1>الدهب والعملة</h1><p class="sub" id="updated">بنحدّث الأسعار لحظيًا…</p></div></div>
+    <div class="brand"><img class="logo" src="icon.svg" alt="" width="46" height="46"><div><h1>الدهب والعملة<span class="bot-online"><span class="dot"></span>متصل · بيحدّث لحظيًا</span></h1><p class="sub" id="updated">بنحدّث الأسعار لحظيًا…</p></div></div>
     <button id="refresh" type="button" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span id="refreshLabel">ريفريش</span></button>
   </div>
 
   <section id="tab-prices">
+    <div class="bot-msg" id="botMsg" aria-live="polite"><div class="bot-head"><span class="bot-title">أسعار الدهب دلوقتي</span><span class="bot-time">بنحدّث لحظيًا…</span></div><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+    <div class="quick-row" role="group" aria-label="أزرار سريعة">
+      <button type="button" data-quick="gold">أسعار الدهب</button>
+      <button type="button" data-quick="currency">العملات</button>
+      <button type="button" data-quick="convert">المحول</button>
+      <button type="button" data-quick="holdings">حيازاتي</button>
+      <button type="button" data-quick="sources">مصادر تانية</button>
+      <button type="button" data-quick="refresh">تحديث الأسعار</button>
+    </div>
     <div class="hero">
       <div class="label">جرام الدهب عيار 21</div>
       <div class="balance"><span id="g21">…</span> <span id="trend" style="font-size:28px"></span></div>
@@ -501,8 +534,36 @@ function renderMeta(g21v){
   setStatus('gold',goldAt,'الدهب');
   setStatus('cur',prices.curAt,'العملات'+(prices.curFallback?' (مصدر بديل: '+(prices.curSource||'')+')':' ('+(prices.curSource||'')+')'),75,'وقت المصدر');
   setStatus('btc',goldAt,'سبائك BTC للدهب');
+  renderBot(sagha);
 }
 
+function renderBot(sagha){
+  var box=$('botMsg');if(!box||!prices)return;
+  var g=gram24(),rows='';
+  var row=function(name,shopSell,shopBuy,note){
+    var pricesHtml=(shopSell&&shopBuy)
+      ?'تشتري من المحل <b>'+fmt(shopSell)+' ج.م</b><br><span class="sell-to">تبيع للمحل <b>'+fmt(shopBuy)+' ج.م</b></span>'
+      :'<b>'+fmt(shopSell||shopBuy)+' ج.م</b><br><span class="small">سعر استرشادي واحد</span>';
+    return '<div class="bot-row"><span class="bot-name">'+name+(note?'<br><span class="small">'+note+'</span>':'')+'</span><span class="bot-prices">'+pricesHtml+'</span></div>';
+  };
+  [24,21,18].forEach(function(k){
+    if(sagha&&sagha.sell&&sagha.buy)rows+=row('عيار '+k,sagha.sell*k/21,sagha.buy*k/21,'');
+    else rows+=row('عيار '+k,g*k/24,null,'');
+  });
+  if(sagha&&sagha.sell&&sagha.buy)rows+=row('الجنيه الدهب',sagha.sell*8,sagha.buy*8,'8 جرام عيار 21، من غير مصنعية');
+  else rows+=row('الجنيه الدهب',g*8*21/24,null,'8 جرام عيار 21، من غير مصنعية');
+  var bs=prices.cbeBS&&prices.cbeBS.USD;
+  if(bs)rows+='<div class="bot-row"><span class="bot-name">الدولار<br><span class="small">البنك المركزي المصري</span></span><span class="bot-prices">شراء البنك <b>'+fmt(bs[0],2)+' ج.م</b><br><span class="sell-to">بيع البنك <b>'+fmt(bs[1],2)+' ج.م</b></span></span></div>';
+  else rows+=row('الدولار',egpPerUnit('USD'),null,prices.curSource||'مصادر العملات');
+  var ounce=primaryOunce();
+  rows+='<div class="bot-row"><span class="bot-name">الأونصة عالميًا<br><span class="small">'+(ounce?ounce.name:(prices.ounceSource||'مصدر عالمي'))+'</span></span><span class="bot-prices"><b>'+fmt(ounce?ounce.ounce:prices.ounceUsd)+' $</b></span></div>';
+  var src=sagha?(sagha.name+' · '+timeStr(sagha.at)):((prices.ounceSource||'مصدر عالمي')+' + '+(prices.curSource||'مصدر عملة'));
+  box.innerHTML='<div class="bot-head"><span class="bot-title">أسعار الدهب دلوقتي</span><span class="bot-time">'+timeStr(prices.at)+'</span></div>'
+    +rows
+    +'<div class="bot-foot">المصدر: '+src+' · تحديث لحظي تلقائي'+(prices.stale?' · آخر سعر محفوظ وبنحدّث…':'')+'<br>الأسعار استرشادية مش عرض بيع أو شراء، وكل مصدر مكتوب لوحده من غير متوسط.</div>';
+  box.classList.add('flash');clearTimeout(renderBot._t);
+  renderBot._t=setTimeout(function(){box.classList.remove('flash');},350);
+}
 function renderPriceGap(){
   var boxes=[$('priceGapHome'),$('priceGapGold')].filter(Boolean);
   if(!boxes.length||!prices)return;
@@ -1028,6 +1089,16 @@ document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('active',x===b);});
     ['prices','gold','currency','convert','sources','holdings'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab);});
+  });
+});
+
+document.querySelectorAll('[data-quick]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var q=b.getAttribute('data-quick');
+    if(q==='refresh'){$('refresh').click();return;}
+    var t=document.querySelector('.tabs button[data-tab="'+q+'"]');
+    if(t)t.click();
+    var m=document.querySelector('main');if(m)m.scrollTop=0;
   });
 });
 $('refresh').addEventListener('click',loadPrices);
