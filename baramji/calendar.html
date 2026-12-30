@@ -46,12 +46,14 @@ a{color:var(--brand)}
 .dot.holiday{background:rgba(15,160,140,.22);color:#7FE3D2}
 .dot.birthday{background:rgba(255,122,144,.22);color:var(--pink)}
 .dot.event{background:rgba(230,57,80,.20);color:#FFA3B1}
+.dot.google{background:rgba(15,160,140,.28);color:#A7F0E2}
 .item{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
 .badge{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:3px}
 .badge.holiday{background:rgba(15,160,140,.22);color:#7FE3D2}
 .badge.birthday{background:rgba(255,122,144,.22);color:var(--pink)}
 .badge.event{background:rgba(230,57,80,.20);color:#FFA3B1}
+.badge.google{background:rgba(15,160,140,.28);color:#A7F0E2}
 .item .grow{flex:1;min-width:0}
 .item strong{display:block}
 .item .meta{color:var(--muted);font-size:14px}
@@ -80,6 +82,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
     <div><h1>التقويم</h1><p>إجازات مصر وأعياد الميلاد وأحداثك</p></div>
   </header>
 <div data-baramji-account></div>
+
+  <section class="card" id="googleCard">
+    <h2>أحداث جوجل</h2>
+    <p class="small" id="googleStatus" role="status">لسه ما سحبناش أحداثك من تقويم جوجل على الجهاز ده. أحداثك المحلية وإجازات مصر شغالة زي ما هي.</p>
+    <div class="btnrow">
+      <button type="button" id="pullGoogleBtn">اسحب أحداثي من جوجل</button>
+      <a class="btn" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">افتح تقويم جوجل</a>
+    </div>
+  </section>
 
   <div class="nav">
     <button type="button" id="prevBtn" aria-label="السابق">‹</button>
@@ -133,7 +144,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 
   <section class="card">
     <h2>الحفظ وجوجل</h2>
-    <p class="small">أحداثك وأعياد الميلاد بتتحفظ على الجهاز ده فورًا وبتشتغل أوفلاين. مزامنة جوجل التلقائية لسه مش مفعّلة في التقويم (محتاجة تفعيل الباك إند الجديد على حسابك)، فمش هنقول إنها شغالة وهي مش شغالة. اللي شغال دلوقتي: صدّر ملف ICS واستورده في تقويم جوجل، أو استورد ICS هنا، وخد نسخة احتياطية JSON.</p>
+    <p class="small">أحداثك وأعياد الميلاد بتتحفظ على الجهاز ده فورًا وبتشتغل أوفلاين. أحداث تقويم جوجل بتتسحب من كارت «أحداث جوجل» اللي فوق (قراءة بس، وبتظهر بشارة «جوجل» من غير ما تمس المحلي). ولسه تقدر تصدّر ملف ICS لجوجل، أو تستورد ICS هنا، وتاخد نسخة احتياطية JSON.</p>
     <div class="btnrow">
       <button type="button" id="exportIcsBtn">تصدير ICS لجوجل</button>
       <button type="button" id="importIcsBtn">استيراد ICS</button>
@@ -150,6 +161,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 <script>
 'use strict';
 var STORE_KEY='baramji-calendar-v1';
+var GOOGLE_KEY='baramji-calendar-google-v1'; // آخر سحب من جوجل، منفصل عن المحلي وما بيمسوش
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var DOW=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 var HOLIDAYS_FALLBACK={
@@ -173,6 +185,10 @@ var HOLIDAYS_FALLBACK={
 var holidaysData=HOLIDAYS_FALLBACK;
 var events=[];
 try{var raw=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');events=Array.isArray(raw.events)?raw.events:[];}catch(e){events=[];}
+var googleEvents=[];var googleFetchedAt='';
+try{var graw=JSON.parse(localStorage.getItem(GOOGLE_KEY)||'{}');
+  googleEvents=Array.isArray(graw.events)?graw.events:[];
+  googleFetchedAt=graw.fetchedAt||'';}catch(e){googleEvents=[];}
 var view='month';
 var cursor=new Date();cursor.setHours(0,0,0,0);
 var selected=fmtDate(cursor);
@@ -202,9 +218,26 @@ function itemsOn(dateStr){
       out.push({kind:'event',id:ev.id,title:ev.title,date:dateStr,time:ev.time||'',note:ev.note||''});
     }
   });
+  googleEvents.forEach(function(ev){
+    var startDate=String(ev.start||'').slice(0,10);
+    if(!startDate)return;
+    var endDate=String(ev.end||'').slice(0,10);
+    var inRange=false;
+    if(ev.allDay&&endDate>startDate){
+      // أحداث اليوم الكامل نهايتها في جوجل أول اليوم اللي بعد آخر يوم.
+      var lastDay=fmtDate(addDays(parseDate(endDate),-1));
+      inRange=dateStr>=startDate&&dateStr<=lastDay;
+    }else inRange=dateStr===startDate;
+    if(!inRange)return;
+    var noteParts=[];
+    if(ev.location)noteParts.push(ev.location);
+    if(ev.calendar)noteParts.push('من تقويم: '+ev.calendar);
+    out.push({kind:'google',title:ev.title||'(من غير عنوان)',date:dateStr,
+      time:ev.allDay?'':String(ev.start).slice(11,16),note:noteParts.join(' · ')});
+  });
   return out.sort(function(a,b){return (a.time||'').localeCompare(b.time||'');});
 }
-function kindLabel(k){return k==='holiday'?'إجازة رسمية':(k==='birthday'?'عيد ميلاد':'حدث');}
+function kindLabel(k){return k==='holiday'?'إجازة رسمية':(k==='birthday'?'عيد ميلاد':(k==='google'?'جوجل':'حدث'));}
 function itemHtml(it,showDate){
   var meta=[];
   if(showDate)meta.push(longDate(it.date));
@@ -386,6 +419,67 @@ $('jsonFile').onchange=function(){
   });
   this.value='';
 };
+function googleStatusText(){
+  if(googleFetchedAt){
+    var when=new Date(googleFetchedAt);
+    return 'مربوط بجوجل: عندنا '+googleEvents.length+' حدث من آخر سحب ('+
+      longDate(fmtDate(when))+' الساعة '+pad(when.getHours())+':'+pad(when.getMinutes())+
+      '). بيظهروا بشارة «جوجل» جنب أحداثك المحلية، والسحب قراءة بس ومش بيغيّر حاجة على جوجل ولا على الجهاز.';
+  }
+  return 'لسه ما سحبناش أحداثك من تقويم جوجل على الجهاز ده. أحداثك المحلية وإجازات مصر شغالة زي ما هي.';
+}
+function setGoogleStatus(t){$('googleStatus').textContent=t;}
+var pullingGoogle=false;
+function pullGoogle(manual){
+  if(pullingGoogle)return;
+  if(!window.BaramjiAuth||typeof BaramjiAuth.call!=='function'){
+    setGoogleStatus('لسه بنجهّز تسجيل جوجل. استنى ثواني وجرّب تاني.');
+    return;
+  }
+  var st=BaramjiAuth.getState();
+  if(st==='out'||st==='offline-out'){
+    setGoogleStatus('مش مربوط بجوجل لسه: سجّل بجوجل من الشريط اللي فوق مرة واحدة، وبعدين اضغط «اسحب أحداثي من جوجل».');
+    if(manual)msg('سجّل بجوجل الأول من فوق.');
+    return;
+  }
+  pullingGoogle=true;
+  var btn=$('pullGoogleBtn');btn.disabled=true;btn.textContent='بيسحب من جوجل…';
+  setGoogleStatus('بيسحب أحداثك من تقويم جوجل دلوقتي…');
+  var today=new Date();today.setHours(0,0,0,0);
+  var start=addDays(today<cursor?today:cursor,-7);
+  var endA=addDays(today,95),endB=addDays(cursor,62);
+  var end=endA>endB?endA:endB;
+  BaramjiAuth.call('getCalendarEvents',[start.toISOString(),end.toISOString()],function(r){
+    pullingGoogle=false;btn.disabled=false;btn.textContent='اسحب أحداثي من جوجل';
+    googleEvents=(r&&Array.isArray(r.events))?r.events:[];
+    googleFetchedAt=(r&&r.fetchedAt)||new Date().toISOString();
+    try{localStorage.setItem(GOOGLE_KEY,JSON.stringify({events:googleEvents,fetchedAt:googleFetchedAt}));}catch(e){}
+    setGoogleStatus(googleStatusText());
+    render();
+    msg('اتسحب '+googleEvents.length+' حدث من جوجل.');
+  },function(err){
+    pullingGoogle=false;btn.disabled=false;btn.textContent='اسحب أحداثي من جوجل';
+    var m=err&&err.message?err.message:'';
+    if(/getCalendarEvents|not a function|is not defined/i.test(m)){
+      setGoogleStatus('كل اللي من ناحيتنا جاهز، ولسه خطوة واحدة على حسابك: افتح script.google.com مشروع «برامجي»، الصق Code.gs وIndex.html المحدثين من Meeting-room (apps/daftar-flous-apps-script)، وافق على صلاحية التقويم، وانشر إصدار جديد على نفس عملية النشر. بعدها اضغط الزر ده وهيسحب على طول.');
+    }else{
+      setGoogleStatus('ما قدرناش نسحب من جوجل دلوقتي'+(m?' ('+m+')':'')+'. اتأكد إنك مسجل بجوجل وإن النت شغال، وجرّب تاني. أحداثك المحلية زي ما هي.');
+    }
+    if(manual)msg('السحب ما تمش، شوف الحالة في كارت «أحداث جوجل».');
+  });
+}
+$('pullGoogleBtn').onclick=function(){pullGoogle(true);};
+setGoogleStatus(googleStatusText());
+// أول ما يتأكد تسجيل جوجل، نسحب لوحدنا لو مفيش سحب حديث (أقدم من ساعة).
+var autoPulled=false;
+window.addEventListener('baramji-auth',function(ev){
+  var st=ev.detail&&ev.detail.state;
+  if(autoPulled||st!=='in')return;
+  var fresh=googleFetchedAt&&(Date.now()-new Date(googleFetchedAt).getTime()<60*60*1000);
+  if(fresh)return;
+  autoPulled=true;
+  setTimeout(function(){pullGoogle(false);},400);
+});
 fetch('holidays-eg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;})
   .then(function(d){if(d&&Array.isArray(d.holidays)){holidaysData=d;render();}})
   .catch(function(){});

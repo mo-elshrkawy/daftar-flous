@@ -321,6 +321,9 @@
     getSession: function () { return session; },
     getState: function () { return state; },
     verify: verify,
+    // نفس جسر Apps Script لأي تطبيق جوه برامجي (زي سحب أحداث التقويم
+    // من جوجل): نداء واحد على حساب صاحب الشغل، من غير تسجيل منفصل.
+    call: callBackend,
     signIn: signIn,
     signOut: signOut,
     onChange: function (fn) { listeners.push(fn); }
