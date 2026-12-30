@@ -533,22 +533,38 @@ function pushSync(){if(!gToken)return Promise.resolve();
   {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:payload})
   .then(function(r){return r.json();}).then(function(d){gFileId=d.id;done();});}
 function initGoogle(){
- if(!GOOGLE_CLIENT_ID){syncStatus('تسجيل جوجل جاهز ومستني خطوة إعداد واحدة من صاحب التطبيق. لحد ما تتم، حيازاتك على جهازك بس.');return;}
- var tries=0;(function wait(){
-  if(!(window.google&&google.accounts&&google.accounts.oauth2)){if(++tries<50)setTimeout(wait,200);return;}
-  var client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,
-   scope:'openid email https://www.googleapis.com/auth/drive.appdata',
-   callback:function(resp){
-    if(resp.error){msg('ما كملش تسجيل الدخول، جرّب تاني.');return;}
-    gToken=resp.access_token;
-    fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{'Authorization':'Bearer '+gToken}})
-     .then(function(r){return r.json();}).then(function(u){gEmail=u.email||'';}).catch(function(){})
-     .then(function(){return pullSync();})
-     .then(function(){$('googleSignIn').classList.add('hidden');$('googleSignOut').classList.remove('hidden');msg('اتسجل دخولك وحيازاتك اتزامنت.');})
-     .catch(function(){msg('دخلت، بس المزامنة وقفت. جرّب تسجيل الدخول تاني.');});
-   }});
-  $('googleSignIn').addEventListener('click',function(){client.requestAccessToken({prompt:gToken?'':'consent'});});
- })();
+ var client=null,loading=false;
+ function ensureClient(cb){
+  if(client){cb();return;}
+  if(window.google&&google.accounts&&google.accounts.oauth2){
+   client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,
+    scope:'openid email https://www.googleapis.com/auth/drive.appdata',
+    callback:function(resp){
+     if(resp.error){msg('تسجيل جوجل وقف: '+resp.error+(resp.error_description?' — '+resp.error_description:''));return;}
+     gToken=resp.access_token;
+     fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{'Authorization':'Bearer '+gToken}})
+      .then(function(r){return r.json();}).then(function(u){gEmail=u.email||'';}).catch(function(){})
+      .then(function(){return pullSync();})
+      .then(function(){$('googleSignIn').classList.add('hidden');$('googleSignOut').classList.remove('hidden');msg('اتسجل دخولك وحيازاتك اتزامنت.');})
+      .catch(function(e){msg('دخلت، بس المزامنة وقفت ('+(e&&e.message||e)+'). جرّب تاني.');});
+    },
+    error_callback:function(err){
+     var t=err&&err.type||'';
+     if(t==='popup_closed')msg('قفلت نافذة تسجيل جوجل قبل ما تكمل.');
+     else if(t==='popup_failed_to_open')msg('المتصفح منع نافذة تسجيل جوجل. افتح التطبيق من كروم واسمح بالنوافذ المنبثقة.');
+     else msg('تسجيل جوجل وقف: '+(t||'خطأ غير معروف'));
+    }});
+   cb();return;
+  }
+  if(loading)return;loading=true;
+  var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';
+  sc.onload=function(){loading=false;ensureClient(cb);};
+  sc.onerror=function(){loading=false;msg('ما قدرناش نحمّل تسجيل جوجل، اتأكد من النت وجرّب تاني.');};
+  document.head.appendChild(sc);
+ }
+ $('googleSignIn').addEventListener('click',function(){
+  ensureClient(function(){client.requestAccessToken({prompt:''});});
+ });
  $('googleSignOut').addEventListener('click',function(){
   if(gToken&&window.google)google.accounts.oauth2.revoke(gToken,function(){});
   gToken=null;gFileId=null;gEmail='';
