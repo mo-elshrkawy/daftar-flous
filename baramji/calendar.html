@@ -79,6 +79,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
     <img class="logo" src="icon-calendar.svg" alt="" width="44" height="44">
     <div><h1>التقويم</h1><p>إجازات مصر وأعياد الميلاد وأحداثك</p></div>
   </header>
+<div data-baramji-account></div>
 
   <div class="nav">
     <button type="button" id="prevBtn" aria-label="السابق">‹</button>
@@ -391,5 +392,6 @@ fetch('holidays-eg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
 render();
 </script>
+<script src="auth.js"></script>
 </body>
 </html>

@@ -64,6 +64,7 @@ progress{width:100%;height:14px;accent-color:var(--brand)}
   <img class="logo" src="icon-scanner.svg" alt="" width="44" height="44"><div><h1>سكانر المستندات</h1><p>تصوير، نص، PDF وWord — على جهازك</p></div>
 </div>
 
+<div data-baramji-account></div>
 <div class="hero"><strong>امسح مستندك وحوّله</strong>
 <span>صوّر أو ارفع صور وPDF، استخرج النص عربي وإنجليزي، وصدّر PDF أو Word. ملفاتك ما بتطلعش من جهازك.</span></div>
 
@@ -530,5 +531,6 @@ $('inCompress').onchange=function(){
 renderPages();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
+<script src="auth.js"></script>
 </body>
 </html>
