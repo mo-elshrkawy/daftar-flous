@@ -415,7 +415,23 @@ fillSelects();buildHoldings();loadPrices();initGoogle();
 setInterval(loadGoldFast,15000);
 setInterval(function(){if(!document.hidden)loadPrices();},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)loadGoldFast();});
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
+if('serviceWorker' in navigator){
+ if(sessionStorage.getItem('dahab-updated')){sessionStorage.removeItem('dahab-updated');
+  var t=document.createElement('div');t.textContent='اتحدث التطبيق';
+  t.style.cssText='position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#C6AE79;color:#0B0F0E;font-weight:700;padding:10px 18px;border-radius:999px;z-index:99;font-size:15px';
+  document.body.appendChild(t);setTimeout(function(){t.remove();},4000);}
+ var hadController=!!navigator.serviceWorker.controller,refreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(!hadController||refreshing)return;refreshing=true;
+  sessionStorage.setItem('dahab-updated','1');location.reload();});
+ window.addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+   function check(){reg.update().catch(function(){});}
+   check();setInterval(check,300000);
+   document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  }).catch(function(){});
+ });
+}
 </script>
 </body>
 </html>
