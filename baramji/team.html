@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1626">
+<title>الفريق — برامجي</title>
+<link rel="icon" href="icon-team.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+--bg:#0A1626;--surface:#16283D;--surface-2:#1D334D;--ink:#fff;--muted:#9FB3C8;
+--brand:#0FA08C;--danger:#E63950;--pink:#FF7A90;--line:#243A52;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:0 var(--s4) 48px}
+button,textarea{font-family:var(--font)}
+button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer;padding:var(--s2) var(--s3)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700;width:100%;min-height:56px;font-size:18px}
+button.danger{color:var(--pink);border-color:var(--danger);width:100%}
+.head{position:sticky;top:0;z-index:10;background:rgba(10,22,38,.97);margin:0 calc(-1*var(--s4));padding:12px var(--s4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.head h1{font-size:22px;margin:0}.logo{border-radius:14px;border:1px solid var(--line);display:block;flex:0 0 auto}.head p{margin:0;color:var(--muted);font-size:14px}
+.back{min-height:44px;font-weight:700;color:var(--brand);text-decoration:none;display:inline-flex;align-items:center}
+.hero{background:linear-gradient(160deg,#0B7A6B,#0FA08C);border-radius:20px;padding:var(--s6) var(--s4);margin:var(--s4) 0}
+.hero p{margin:0;font-size:15px;opacity:.92}.hero h2{margin:var(--s1) 0;font-size:30px;line-height:1.3}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);margin:var(--s3) 0}
+.card h2{margin:0 0 var(--s2);font-size:19px}
+.small{color:var(--muted);font-size:14px}
+textarea{width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:16px;padding:var(--s3);resize:vertical}
+.member{display:flex;gap:var(--s3);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);margin:var(--s2) 0}
+.member.on{border-color:var(--brand);background:var(--surface-2)}
+.member.out{opacity:.55}
+.avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--brand)}
+.member.on .avatar{border-color:var(--brand)}
+.member .info{flex:1;min-width:0}.member strong{display:block;font-size:17px}
+.badge{display:inline-block;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700}
+.badge.on{background:var(--brand);color:#fff}.badge.out{background:var(--danger);color:#fff}
+.member .acts{display:flex;flex-direction:column;gap:6px}
+.member .acts button{min-height:44px;padding:4px 12px;font-size:14px}
+.row{display:flex;gap:var(--s2);margin-top:var(--s2)}.row button{flex:1}
+#msg{display:none;background:var(--surface-2);border:1px solid var(--brand);border-radius:14px;padding:var(--s3);margin:var(--s3) 0;font-weight:600}
+.log{margin:0;padding-inline-start:20px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="head">
+<a class="back" href="./">‹ برامجي</a>
+<img class="logo" src="icon-team.svg" alt="" width="44" height="44">
+<div><h1>الفريق</h1><p>كل الأعضاء في مكان واحد، والكلام للي عليه الدور</p></div>
+</header>
+
+<section class="hero">
+<p>اللي عليه الدور دلوقتي</p>
+<h2 id="onDutyName">—</h2>
+<p id="onDutyRole"></p>
+</section>
+
+<div id="msg" role="status"></div>
+
+<section class="card">
+<h2>اكتب مرة واحدة</h2>
+<textarea id="text" placeholder="اكتب طلبك هنا، والتطبيق يجهزه مع رسالة التسليم للي عليه الدور"></textarea>
+<div class="row">
+<button class="primary" id="sendBtn" type="button">انسخ وافتح شات اللي عليه الدور</button>
+</div>
+<div class="row">
+<button id="copyBtn" type="button">انسخ بس</button>
+<button id="waBtn" type="button">ابعت واتساب</button>
+</div>
+<p class="small">الرسالة بيتحط معاها تلقائيًا: إنه عليه الدور، ولوحة الشغل، وقاعة الاجتماعات، عشان يكمل من غير ما يبدأ من الصفر.</p>
+</section>
+
+<section class="card">
+<h2>الدور والاستهلاك</h2>
+<button class="danger" id="handoverBtn" type="button">حد اللي عليه الدور خلص — سلّم اللي بعده</button>
+<p class="small">الدور بيتنقل للي بعده في الترتيب، واللي خلص حده بيتميز «حده خلص». دوس على أي عضو تخليه هو اللي عليه الدور.</p>
+</section>
+
+<section>
+<h2 style="font-size:19px;margin:var(--s6) 0 var(--s2)">كل الأعضاء</h2>
+<div id="members"></div>
+</section>
+
+<section class="card">
+<h2>سجل التسليمات</h2>
+<ul class="log" id="log"></ul>
+<p class="small" id="logEmpty">لسه مفيش تسليمات.</p>
+</section>
+
+<section class="card">
+<h2>بصراحة</h2>
+<p class="small">مفيش طريقة تخلي التطبيق يكلم الأعضاء جواه مباشرة، كل عضو في شاته. التطبيق بيجهز رسالتك مع التسليم وينسخها ويفتح شات اللي عليه الدور، واللصق عليك. حالة «حده خلص» إنت اللي بتحددها، مفيش مصدر تلقائي لاستهلاك كل عضو. Instinct مالوش موقع معروف فمالوش زر فتح.</p>
+</section>
+</main>
+
+<script>
+'use strict';
+var MEMBERS=[
+ {id:'claude2',name:'Muse هنا',role:'مدير التشغيل — واتساب ده',url:'',note:'إنت بتكلمني هنا أصلًا'},
+ {id:'claude-main',name:'claude-main',role:'النائب والمراجع الاستراتيجي',url:'https://claude.ai/',note:'من تطبيق Muse الأساسي'},
+ {id:'helium',name:'Helium',role:'مراجعة الحلقات — Gemini',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1'},
+ {id:'claude',name:'Claude',role:'تصميم ومراجعة',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45'},
+ {id:'chatgpt',name:'ChatGPT',role:'معمارية ومراجعة',url:'https://chatgpt.com/c/6b34e21a-b8f0-83e9-98b8-267128d407ee'},
+ {id:'qwen',name:'Qwen',role:'تخزين واختبارات',url:'https://chat.qwen.ai/c/b3278e8f-48ae-40f1-9098-f3f62751b27e'},
+ {id:'kimi',name:'Kimi',role:'عضو فريق',url:'https://www.kimi.ai/chat/1a2c6973-f9e2-8d49-8000-091c15d0164e'},
+ {id:'deepseek',name:'DeepSeek',role:'عضو فريق',url:'https://chat.deepseek.com/a/chat/s/c0e133bc-b3cd-47ee-8a6d-60aae04d2d0a'},
+ {id:'perplexity',name:'Perplexity',role:'بحث',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e'},
+ {id:'instinct',name:'Instinct',role:'تنفيذ مثبت: مونتاج وQC وكابشن',url:'',note:'مالوش موقع معروف'}
+];
+var KEY='baramji-team-v1';
+var state={duty:'claude2',out:{},log:[]};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.duty)state=saved;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function member(id){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].id===id)return MEMBERS[i];return MEMBERS[0];}
+function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},6000);}
+function render(){
+ var d=member(state.duty);
+ $('onDutyName').textContent=d.name;
+ $('onDutyRole').textContent=d.role+(d.note?' — '+d.note:'');
+ $('sendBtn').textContent=d.url?('انسخ وافتح شات '+d.name):'انسخ الرسالة';
+ $('members').innerHTML=MEMBERS.map(function(m){
+  var on=m.id===state.duty,out=!!state.out[m.id];
+  return '<div class="member'+(on?' on':'')+(out?' out':'')+'">'
+   +'<div class="avatar" aria-hidden="true">'+esc(m.name.charAt(0))+'</div>'
+   +'<div class="info"><strong>'+esc(m.name)+(on?' <span class="badge on">عليه الدور</span>':'')+(out?' <span class="badge out">حده خلص</span>':'')+'</strong>'
+   +'<span class="small">'+esc(m.role)+(m.note?' — '+esc(m.note):'')+'</span></div>'
+   +'<div class="acts">'
+   +(on?'':'<button type="button" data-duty="'+m.id+'">خليه عليه الدور</button>')
+   +(m.url?'<button type="button" data-open="'+m.id+'">افتح الشات</button>':'')
+   +'<button type="button" data-out="'+m.id+'">'+(out?'رجع متاح':'حده خلص')+'</button>'
+   +'</div></div>';
+ }).join('');
+ $('log').innerHTML=state.log.slice(-10).reverse().map(function(l){return '<li>'+esc(l)+'</li>';}).join('');
+ $('logEmpty').style.display=state.log.length?'none':'block';
+}
+function fullMessage(){
+ var d=member(state.duty),t=$('text').value.trim();
+ return 'إنت اللي عليك الدور دلوقتي في فريق الشغل ('+d.name+' — '+d.role+').\n'
+  +(t?('طلب صاحب الشغل: '+t+'\n'):'')
+  +'كمّل من لوحة الشغل وقاعة الاجتماعات (Meeting-room على GitHub)، الشغل والحالة واللي واقف وسببه مسجلين هناك، ومتبدأش من الصفر. '
+  +'اشتغل واحد واحد، واللي يخلص سجّله خلص في اللوحة، ولو حدك قرب يخلص سلّم اللي بعدك قبل ما يخلص.';
+}
+function copyText(t,done){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(done,function(){fallback();});
+ }else fallback();
+ function fallback(){
+  var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+  ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();
+ }
+}
+$('copyBtn').onclick=function(){copyText(fullMessage(),function(){msg('اتنسخت الرسالة، الصقها عند '+member(state.duty).name+'.');});};
+$('sendBtn').onclick=function(){
+ var d=member(state.duty);
+ copyText(fullMessage(),function(){
+  if(d.url){msg('اتنسخت، وبنفتح شات '+d.name+' — الصق وابعت.');window.open(d.url,'_blank');}
+  else msg('اتنسخت الرسالة. '+d.name+' مالوش شات يفتح من هنا'+(d.note?' ('+d.note+')':'')+'.');
+ });
+};
+$('waBtn').onclick=function(){
+ window.open('https://wa.me/?text='+encodeURIComponent(fullMessage()),'_blank');
+};
+$('handoverBtn').onclick=function(){
+ var cur=member(state.duty);
+ state.out[cur.id]=true;
+ var idx=MEMBERS.indexOf(cur),next=null;
+ for(var i=1;i<=MEMBERS.length;i++){
+  var cand=MEMBERS[(idx+i)%MEMBERS.length];
+  if(!state.out[cand.id]){next=cand;break;}
+ }
+ if(!next){save();render();msg('كل الأعضاء حدهم خلص. رجّع حد متاح من القائمة.');return;}
+ state.duty=next.id;
+ state.log.push(new Date().toLocaleString('ar-EG')+' — '+cur.name+' سلّم '+next.name);
+ save();render();
+ msg('الدور بقى على '+next.name+'. اكتب طلبك فوق ودوس انسخ وافتح شاته.');
+};
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('[data-duty],[data-open],[data-out]');
+ if(!b)return;
+ if(b.dataset.duty){state.duty=b.dataset.duty;delete state.out[b.dataset.duty];save();render();msg('الدور بقى على '+member(state.duty).name+'.');}
+ else if(b.dataset.open){window.open(member(b.dataset.open).url,'_blank');}
+ else if(b.dataset.out){
+  var id=b.dataset.out;
+  if(state.out[id])delete state.out[id];else state.out[id]=true;
+  save();render();
+ }
+});
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
+</script>
+</body>
+</html>
