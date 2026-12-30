@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#0A0B0E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>الدهب والعملة</title>
+<title>دهب لحظي — أسعار الذهب في مصر</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -96,116 +96,214 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 .gap-up{color:#FF7A90}.gap-down{color:#0FA08C}
 .gap-meaning{font-size:16px;font-weight:700;margin:4px 0}
 
-/* واجهة زي بوت إيجي جولد: رسايل أسعار وأزرار سريعة وكيبورد تحت */
-main{padding-bottom:172px}
-.bot-online{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:12.5px;font-weight:600;margin-inline-start:8px;vertical-align:middle}
-.bot-msg{position:relative;background:linear-gradient(165deg,#1D334D,#16283D);border:1px solid rgba(15,160,140,.34);border-radius:18px;border-start-start-radius:6px;padding:12px 14px;margin:10px 0 8px;box-shadow:var(--shadow);transition:background .3s}
-.bot-msg.flash{background:linear-gradient(165deg,#23405f,#1D334D)}
-.bot-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
-.bot-title{font-weight:700;font-size:16px;color:var(--gold)}
-.bot-time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bot-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(15,160,140,.1)}
-.bot-row:last-of-type{border-bottom:0}
-.bot-name{font-weight:600}
-.bot-prices{text-align:left;font-variant-numeric:tabular-nums}
-.bot-prices b{color:var(--gold);font-size:17px}
-.bot-prices .sell-to{color:var(--ink)}
-.bot-foot{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.5}
-.quick-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px}
-.quick-row button{min-height:46px;border-radius:12px;font-weight:700;font-size:14px;background:linear-gradient(165deg,#1D334D,#16283D);border:1px solid rgba(15,160,140,.3);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.quick-row button:active{background:linear-gradient(160deg,#17B79E,#0B7A6B)}
-.tabs{grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-.tabs button{flex-direction:row;justify-content:center;gap:6px;min-height:48px;padding:6px 2px;background:linear-gradient(165deg,#1D334D,#16283D);border:1px solid rgba(15,160,140,.22);color:var(--ink);font-size:14px;font-weight:600;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.tabs button.active{background:linear-gradient(160deg,#17B79E,#0FA08C 48%,#0B7A6B);color:#FFFFFF;border-color:rgba(255,255,255,.5)}
-.tabs .icon{width:20px;height:20px}
-#msg{bottom:184px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}#refresh:disabled svg{animation:none}}
-
-/* ===== واجهة إيجي جولد: لوحة أسعار سودا ودهبي زي رسايل القناة والموقع ===== */
-:root{--bg:#0b0b0d;--surface:#151517;--surface-2:#1e1e21;--ink:#ffffff;--muted:#a7a7ad;--gold:#f5c518;--gold-2:#d9a400;--line:rgba(245,197,24,.22);--green:#2ecc71;--danger:#ff5a5a;--shadow:0 8px 24px rgba(0,0,0,.5)}
-body{background:#0b0b0d;font-size:15.5px}
-main{max-width:560px;padding:0 12px 120px}
-.app-head{background:rgba(11,11,13,.96);margin:0 -12px;padding:10px 12px;border-bottom:1px solid var(--line)}
-.app-head h1{font-size:19px;font-weight:700}
-.logo{border-radius:12px;border:1px solid var(--line)}
-.sub{color:var(--muted);font-size:12.5px}
-#refresh{background:var(--gold);color:#111;border:0;border-radius:12px;box-shadow:none;font-weight:700;padding:8px 16px}
-#refresh span{display:inline}
-.card,.hero,.mini,.bot-msg{background:#151517;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin:10px 0;max-width:none}
-.hero{background:linear-gradient(160deg,#1c1a12,#151517 60%);border-color:rgba(245,197,24,.45)}
-.balance{color:var(--gold);text-shadow:none;font-size:48px;font-weight:700}
-.mini .num,.result,.amt-total{color:var(--gold)}
-h2{color:#fff;font-size:17px;margin:18px 2px 6px}
+/* واجهة احترافية — تنفيذ حرفي لمواصفات عضو التصميم (Claude) المعتمدة
+   وقواعد تصميم صاحب الشغل الـ14 وألوان الشغل. طلب تصميم جديد اتبعت
+   لعضو التصميم في قاعة الاجتماعات 2026-12-30، وده المؤقت لحد رده. */
+:root{--bg:#0A1626;--surface:#16283D;--surface-2:#1D334D;--ink:#FFFFFF;--muted:#9FB3C8;
+--accent:#0FA08C;--accent-2:#0B7A6B;--danger:#E63950;--pink:#FF7A90;
+--gold:#0FA08C;--gold-2:#0B7A6B;--gold-ink:#FFFFFF;--line:rgba(159,179,200,.18);--green:#14C8A8;
+--r-control:12px;--r-card:16px;--shadow:0 8px 24px rgba(0,0,0,.35)}
+body{background:var(--bg);font-size:16px}
+main{max-width:480px;padding:0 16px 96px}
+.app-head{background:rgba(10,22,38,.97);margin:0 -16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.app-head h1{font-size:20px;font-weight:700}
+.logo{border-radius:var(--r-control);border:1px solid var(--line)}
+.sub{color:var(--muted);font-size:13px}
+#refresh{background:var(--accent);color:#fff;border:0;border-radius:var(--r-control);box-shadow:none;font-weight:700;min-height:44px;padding:8px 16px}
+.card,.hero,.mini{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.hero{background:var(--surface-2)}
+.balance{color:var(--pink);text-shadow:none;font-size:48px;font-weight:700;font-variant-numeric:tabular-nums}
+.mini .num,.result,.amt-total{color:var(--pink);font-variant-numeric:tabular-nums}
+h2{color:var(--ink);font-size:17px;font-weight:700;margin:24px 0 8px}
 .label,.small{color:var(--muted)}
-.chip{border:1px solid var(--line);background:#1e1e21;color:var(--muted)}.chip b{color:var(--gold)}
-button{background:#1e1e21;border:1px solid var(--line);border-radius:12px;box-shadow:none;color:#fff}
-button.primary{background:var(--gold);color:#111;border:0;border-radius:12px;box-shadow:none;font-weight:700}
-input,select{background:#0b0b0d;border:1px solid var(--line);border-radius:12px;box-shadow:none;color:#fff}
-.amount-input{color:var(--gold)}
+.chip{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:999px}
+.chip b{color:var(--accent)}
+button{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-control);box-shadow:none;color:var(--ink);min-height:44px;transition:background .2s,transform .2s}
+button.primary{background:var(--accent);color:#fff;border:0;border-radius:var(--r-control);box-shadow:none;font-weight:700;min-height:52px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-control);box-shadow:none;color:var(--ink);min-height:48px;font-size:16px}
+.amount-input{color:var(--pink)}
 .choice-grid button{color:var(--muted)}
-.choice-grid button[aria-pressed="true"]{background:var(--gold);color:#111;border:0}
-.swap{background:var(--gold);color:#111;box-shadow:none}
-.bot-msg{padding:14px;font-size:15.5px;line-height:1.6}
-.bot-msg.flash{background:#1c1a12}
-.bot-head{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px;display:flex;justify-content:space-between}
-.bot-title{color:var(--gold);font-weight:700;font-size:17px}
-.bot-time{color:var(--muted);font-size:12px;float:none;margin:0}
-.bot-line{padding:2px 0;white-space:pre-wrap}
-.bot-line b{color:var(--gold)}
-.bot-foot{color:var(--muted);font-size:12.5px;margin-top:8px}
-.price-table{width:100%;border-collapse:collapse;margin-top:6px}
+.choice-grid button[aria-pressed="true"]{background:var(--accent);color:#fff;border:0}
+.swap{background:var(--accent);color:#fff;box-shadow:none}
+a{color:var(--accent)}
+details.card summary{color:var(--ink);font-weight:700;min-height:44px}
+.price-board{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:4px}
+.board-title{font-weight:700;font-size:17px}
+.board-time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board-line{padding:4px 0;color:var(--muted);font-size:14px}
+.board-line b{color:var(--pink);font-variant-numeric:tabular-nums}
+.board-foot{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.6}
+.price-table{width:100%;border-collapse:collapse}
 .price-table th{color:var(--muted);font-size:13px;font-weight:600;text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
 .price-table th.num,.price-table td.num{text-align:left;font-variant-numeric:tabular-nums}
-.price-table td{padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:16px}
+.price-table td{padding:12px 4px;border-bottom:1px solid var(--line);font-size:16px;min-height:44px}
 .price-table tr:last-child td{border-bottom:0}
-.price-table td.sell{color:var(--gold);font-weight:700;font-size:17px}
-.price-table td.buy{color:#fff}
-.price-table .sub2{display:block;color:var(--muted);font-size:12px}
-.quick-row{grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px;max-width:none}
-.quick-row button{min-height:46px;border-radius:12px;font-weight:700;font-size:14px;background:#1e1e21;border:1px solid var(--line);color:#fff;box-shadow:none}
-.quick-row button:active{background:var(--gold);color:#111}
-#tab-prices .hero,#tab-prices .grid,#tab-prices .status-line{display:block}
-#tab-prices .grid{display:grid}
-.tabs{bottom:0;width:min(560px,100%);background:rgba(11,11,13,.97);border-top:1px solid var(--line);box-shadow:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:4px;grid-template-columns:repeat(3,1fr)}
-.tabs button{background:#1e1e21;border:1px solid rgba(255,255,255,.07);border-radius:12px;color:#fff;font-size:13.5px;font-weight:600;min-height:46px;box-shadow:none;flex-direction:row;justify-content:center;gap:5px}
-.tabs button.active{background:var(--gold);color:#111;border:0}
-.tabs .icon{display:none}
-#msg{bottom:124px;background:#1e1e21;border:1px solid var(--line);border-radius:12px}
+.price-table td.sell{color:var(--pink);font-weight:700;font-size:17px}
+.price-table td.buy{color:var(--ink)}
+.price-table .sub2{display:block;color:var(--muted);font-size:12.5px}
+.tabs{grid-template-columns:repeat(6,1fr);gap:2px;width:min(480px,100%);background:rgba(10,22,38,.97);border-top:1px solid var(--line);box-shadow:none;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex-direction:column;justify-content:center;gap:2px;min-height:52px;padding:4px 1px;background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:600;border-radius:var(--r-control);box-shadow:none}
+.tabs button.active{background:var(--surface-2);color:var(--accent)}
+.tabs .icon{display:block;width:22px;height:22px}
+#msg{bottom:96px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-card)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#refresh:disabled svg{animation:none}}
+
+/* دهب لحظي — الشكل الأول (بطاقات) الداكن، تنفيذ حرفي من ملف صاحب الشغل
+   dahb-lahzy-source (gen.py variant_a + DARK). الأرقام حية من مصادر التطبيق. */
+:root{--bg:#0A0B0E;--bg2:#101216;--surface:#15171C;--surface-2:#1B1E24;--ink:#F4F5F7;--text2:#A9AEBA;--muted:#70767F;
+--gold:#EAC87F;--gold-2:#C79F55;--gold-ink:#191308;--accent:#EAC87F;--accent-2:#C79F55;--pink:#F4F5F7;
+--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--green:#3DD68C;--danger:#FF6E6E;
+--r-control:12px;--r-card:18px;--shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.045)}
+body{background:radial-gradient(115% 55% at 50% -8%,#101216 0%,#0A0B0E 52%);font-size:15px}
+main{max-width:480px;padding:0 18px 96px}
+.app-head{background:transparent;backdrop-filter:none;border-bottom:0;margin:0 -18px;padding:14px 18px 2px}
+.app-head h1{font-size:16.5px;font-weight:700;line-height:1.1}
+.brand{gap:9px}.brand .sub{font-size:10.5px;font-weight:500;color:var(--muted);margin-top:3px}
+.logo{border:0;border-radius:0}
+.head-actions{display:flex;align-items:center;gap:7px}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:10.5px;font-weight:500;color:var(--text2);white-space:nowrap}
+.pill .dot{width:5.5px;height:5.5px;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.15)}
+#refresh{width:34px;height:34px;min-height:34px;padding:0;border-radius:12px;background:#15171C;border:1px solid var(--line);color:var(--text2);box-shadow:0 12px 34px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+#refresh svg{width:16px;height:16px}
+#refreshLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.card,.hero,.mini,.price-board{background:#15171C;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:9px 0}
+.hero{position:relative;overflow:hidden;padding:14px 16px 13px;margin-top:14px;background:linear-gradient(145deg,#1D2027 0%,#15171C 78%);border-color:rgba(255,255,255,.12)}
+.hero-glow{position:absolute;inset:auto -40px -70px auto;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(233,199,126,.16) 0%,transparent 70%);pointer-events:none}
+.hero-top{display:flex;align-items:center;justify-content:space-between;position:relative}
+.hero-karat{display:flex;align-items:center;gap:6px}
+.hero-karat b{font-size:12.5px;font-weight:600;color:var(--gold)}
+.hero-karat span{font-size:9px;font-weight:500;color:var(--muted);border:1px solid var(--line2);border-radius:6px;padding:1px 5px}
+.hero-gram{font-size:9.5px;font-weight:500;color:var(--muted)}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:9px;position:relative;gap:10px}
+.hero-price{display:flex;align-items:baseline;gap:7px}
+.balance{font-size:39px;font-weight:700;line-height:.95;letter-spacing:-.8px;color:var(--ink);text-shadow:none;font-variant-numeric:tabular-nums;margin:0}
+.hero-unit{font-size:12.5px;font-weight:600;color:var(--text2)}
+.hero-chg{display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-bottom:2px}
+.hero-chg .lbl{font-size:9.5px;font-weight:500;color:var(--muted)}
+.chg{direction:ltr;display:inline-flex;align-items:center;gap:3.5px;font-size:11px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chg .pct{opacity:.6;font-weight:500;font-size:10px}
+.chg.up{color:#3DD68C}.chg.down{color:#FF6E6E}.chg.flat{color:var(--muted)}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.kcard{background:#15171C;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:12px 13px 11px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px}
+.kcard-top{display:flex;align-items:center;justify-content:space-between}
+.kcard-top .name{font-size:10.5px;font-weight:500;color:var(--muted)}
+.kcard-top .unit{font-size:9px;font-weight:500;color:var(--muted)}
+.kcard .num{font-size:21px;font-weight:700;line-height:1.1;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
+.kcard .chg{margin-top:4px}
+.chart-card{padding:12px 14px 9px}
+.chart-head{display:flex;align-items:center;justify-content:space-between}
+.chart-title{display:flex;align-items:center;gap:6px}
+.chart-title b{font-size:12px;font-weight:600}
+.chart-title span{font-size:9.5px;font-weight:500;color:var(--muted)}
+.seg{display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:2px;gap:2px}
+.seg button{min-height:0;padding:4px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:10px;font-weight:500;box-shadow:none}
+.seg button.active{background:#15171C;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.chart-box{direction:ltr;margin-top:6px}
+.chart-times{direction:ltr;display:flex;justify-content:space-between;font-size:8.5px;font-weight:500;color:var(--muted);margin-top:1px}
+.chart-stats{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.chart-stats .st span{font-size:9px;font-weight:500;color:var(--muted)}
+.chart-stats .st b{font-size:11px;font-weight:600;margin-inline-start:4px;font-variant-numeric:tabular-nums}
+.ou-card{padding:11px 14px;display:flex;gap:14px}
+.ou-card .half{flex:1}
+.ou-card .lbl{font-size:10px;font-weight:500;color:var(--muted)}
+.ou-card .val{display:flex;align-items:baseline;gap:4px;margin-top:3px}
+.ou-card .val b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.ou-card .val span{font-size:9.5px;font-weight:600;color:var(--muted)}
+.ou-card .chg{margin-top:4px}
+.ou-div{width:1px;background:var(--line)}
+.home-foot{margin-top:12px}
+.home-foot .times{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.home-foot .times span:first-child{font-size:9.5px;font-weight:500;color:var(--text2)}
+.home-foot .times span:last-child{font-size:9.5px;font-weight:500;color:var(--muted)}
+#refreshBig{width:100%;height:48px;min-height:48px;border-radius:15px;border:0;background:linear-gradient(135deg,#EAC87F 0%,#C79F55 100%);color:#191308;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:700;box-shadow:0 8px 22px rgba(233,199,126,.14)}
+#refreshBig svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#refreshBig:disabled{opacity:.65;cursor:wait}
+#refreshBig:disabled svg{animation:spin 1s linear infinite}
+.home-source{text-align:center;font-size:8.5px;font-weight:500;color:var(--muted);margin-top:6px}
+.mini .num,.result,.amt-total{color:var(--ink)}
+.balance{color:var(--ink)}
+h2{color:var(--ink);font-size:15px}
+.label,.small{color:var(--muted)}
+.chip{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text2)}
+.chip b{color:var(--gold)}
+button{background:#1B1E24;border:1px solid var(--line);border-radius:12px;color:var(--ink);box-shadow:none}
+button.primary{background:linear-gradient(135deg,#EAC87F,#C79F55);color:#191308;border:0;border-radius:15px;font-weight:700;box-shadow:0 8px 22px rgba(233,199,126,.14)}
+input,select{background:#0A0B0E;border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.amount-input{color:var(--gold)}
+.choice-grid button{color:var(--muted)}
+.choice-grid button[aria-pressed="true"]{background:linear-gradient(135deg,#EAC87F,#C79F55);color:#191308;border:0}
+.swap{background:linear-gradient(135deg,#EAC87F,#C79F55);color:#191308}
 a{color:var(--gold)}
-details.card summary{color:var(--gold)}
+.row{border-bottom:1px solid var(--line)}
+.price-table th{color:var(--muted);border-bottom:1px solid var(--line)}
+.price-table td{border-bottom:1px solid var(--line)}
+.price-table td.sell{color:var(--gold)}
+.tabs{background:rgba(10,11,14,.97);border-top:1px solid var(--line);width:min(480px,100%)}
+.tabs button{color:var(--muted)}
+.tabs button.active{background:#1B1E24;color:var(--gold)}
+#msg{background:#1B1E24;border:1px solid var(--line2)}
+.gap-up{color:#FF6E6E}.gap-down{color:#3DD68C}
+.dot{background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.15)}
+.dot.stale{background:#FF6E6E;box-shadow:0 0 0 3px rgba(255,110,110,.15)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#refreshBig:disabled svg{animation:none}}
 </style>
 </head>
 <body>
 <main>
   <div class="app-head">
-    <div class="brand"><img class="logo" src="icon.svg" alt="" width="42" height="42"><div><h1>الدهب والعملة</h1><p class="sub" id="updated">بنحدّث لحظيًا…</p></div></div>
-    <button id="refresh" type="button" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span id="refreshLabel">ريفريش</span></button>
+    <div class="brand"><svg class="logo" width="27" height="27" viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x=".7" y=".7" width="24.6" height="24.6" rx="8.2" fill="#C79F55" fill-opacity=".15" stroke="#C79F55" stroke-opacity=".38"/><path d="M7.6 17 L9.4 9.6 H16.6 L18.4 17 Z" fill="#EAC87F"/><path d="M9.4 9.6 L16.6 9.6 L17.5 11.9 H8.5 Z" fill="#fff" fill-opacity=".38"/></svg><div><h1>دهب لحظي</h1><p class="sub">أسعار الذهب في مصر</p></div></div>
+    <div class="head-actions"><span class="pill"><span class="dot" id="liveDot"></span><span id="liveLabel">متصل</span></span>
+    <button id="refresh" type="button" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span id="refreshLabel">ريفريش</span></button></div>
   </div>
+  <p class="small" id="updated" style="display:none">بنحدّث لحظيًا…</p>
 
   <section id="tab-prices">
-    <div class="bot-msg" id="botMsg" aria-live="polite"><div class="bot-head"><span class="bot-title">أسعار الدهب دلوقتي</span><span class="bot-time">بنحدّث لحظيًا…</span></div><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
-    <div class="quick-row" role="group" aria-label="أزرار سريعة">
-      <button type="button" data-quick="gold">🟡 أسعار الدهب</button>
-      <button type="button" data-quick="currency">💱 العملات</button>
-      <button type="button" data-quick="convert">🔄 المحول</button>
-      <button type="button" data-quick="holdings">💼 حيازاتي</button>
-      <button type="button" data-quick="sources">📰 مصادر تانية</button>
-      <button type="button" data-quick="refresh">♻️ تحديث الأسعار</button>
-    </div>
     <div class="hero">
-      <div class="label">سعر بيع جرام عيار 21 · بدون مصنعية</div>
-      <div class="balance"><span id="g21">…</span> <span id="trend" style="font-size:28px"></span></div>
-      <div class="ledger-lines"><i></i></div>
-      <div class="meta-line" id="heroMeta"><span class="chip">بنحدّث السعر لحظيًا…</span></div>
+      <div class="hero-glow"></div>
+      <div class="hero-top">
+        <div class="hero-karat"><b>عيار 21</b><span>الأكثر تداولًا</span></div>
+        <span class="hero-gram">سعر الجرام</span>
+      </div>
+      <div class="hero-row">
+        <div class="hero-price"><div class="balance" id="g21">…</div><div class="hero-unit">ج.م</div></div>
+        <div class="hero-chg"><span class="lbl" id="heroChgLabel">التغير عن إغلاق أمس</span><span class="chg flat" id="heroChg">—</span></div>
+      </div>
     </div>
-    <div class="status-line" data-status="gold"><span class="dot stale"></span><span>الدهب: بنحدّث…</span></div>
+    <div class="kgrid">
+      <div class="kcard"><div class="kcard-top"><span class="name">عيار 24</span><span class="unit">ج.م</span></div><div><div class="num" id="g24">…</div><div><span class="chg flat" id="chg24">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">عيار 18</span><span class="unit">ج.م</span></div><div><div class="num" id="g18">…</div><div><span class="chg flat" id="chg18">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">عيار 14</span><span class="unit">ج.م</span></div><div><div class="num" id="g14">…</div><div><span class="chg flat" id="chg14">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">جنيه الذهب</span><span class="unit">ج.م</span></div><div><div class="num" id="gcoin">…</div><div><span class="chg flat" id="chgCoin">—</span></div></div></div>
+    </div>
+    <div class="card chart-card">
+      <div class="chart-head">
+        <div class="chart-title"><b>حركة عيار 21</b><span id="chartRangeLabel">آخر 24 ساعة</span></div>
+        <div class="seg" role="group" aria-label="مدى الشارت"><button type="button" id="segDay" class="active">يوم</button><button type="button" id="segWeek">أسبوع</button></div>
+      </div>
+      <div class="chart-box" id="homeChart"></div>
+      <div class="chart-times" id="chartTimes"><span>11ص</span><span>2م</span><span>5م</span><span>8م</span><span>11م</span></div>
+      <div class="chart-stats">
+        <div class="st"><span>الافتتاح</span><b id="stOpen">—</b></div>
+        <div class="st"><span>أعلى</span><b id="stHigh" style="color:#3DD68C">—</b></div>
+        <div class="st"><span>أدنى</span><b id="stLow" style="color:#FF6E6E">—</b></div>
+        <div class="st"><span>المدى</span><b id="stRange" dir="ltr">—</b></div>
+      </div>
+    </div>
+    <div class="card ou-card">
+      <div class="half"><div class="lbl">الأونصة عالمي</div><div class="val"><b id="ounce">…</b></div><div><span class="chg flat" id="chgOunce">—</span></div></div>
+      <div class="ou-div"></div>
+      <div class="half"><div class="lbl">الدولار مقابل الجنيه</div><div class="val"><b id="usdHome">…</b><span>ج.م</span></div><div><span class="chg flat" id="chgUsd">—</span></div></div>
+    </div>
+    <div class="home-foot">
+      <div class="times"><span id="homeUpdated">آخر تحديث —</span><span>تحديث تلقائي كل 30 ث</span></div>
+      <button id="refreshBig" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>تحديث الأسعار</button>
+      <div class="home-source" id="homeSource">المصدر: بنحدّث لحظيًا…</div>
+    </div>
+    <div style="display:none"><span id="trend"></span><div id="heroMeta"></div><div id="usdMeta"></div><div id="gcoinMeta"></div><div id="ounceMeta"></div><div class="price-board" id="botMsg"></div></div>
+    <div class="status-line" data-status="gold" style="margin-top:14px"><span class="dot stale"></span><span>الدهب: بنحدّث…</span></div>
     <div class="grid">
-      <div class="mini hero-mini"><div class="label">الدولار</div><div class="num" id="usdHome">…</div><div class="small" id="usdMeta"></div></div>
-      <div class="mini hero-mini"><div class="label">قيمة حيازاتك</div><div class="num" id="holdHome">…</div><div class="small" id="holdHomeMeta"></div></div>
-      <div class="mini"><div class="label">عيار 24</div><div class="num" id="g24">…</div></div>
-      <div class="mini"><div class="label">عيار 18</div><div class="num" id="g18">…</div></div>
-      <div class="mini"><div class="label">الجنيه الدهب</div><div class="num" id="gcoin">…</div><div class="small" id="gcoinMeta"></div></div>
-      <div class="mini"><div class="label">الأونصة عالميًا</div><div class="num" id="ounce">…</div><div class="small" id="ounceMeta"></div></div>
+      <div class="mini"><div class="label">قيمة حيازاتك</div><div class="num" id="holdHome">…</div><div class="small" id="holdHomeMeta"></div></div>
       <div class="mini"><div class="label">جرام الفضة 999</div><div class="num" id="silverGram">…</div><div class="small" id="silverMeta"></div></div>
       <div class="mini"><div class="label">أونصة الفضة</div><div class="num" id="silverOunce">…</div><div class="small" id="silverOunceMeta"></div></div>
     </div>
@@ -403,12 +501,12 @@ details.card summary{color:var(--gold)}
 </main>
 
 <nav class="tabs">
-  <button type="button" data-tab="prices" class="active"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>🟡 أسعار الدهب</button>
-  <button type="button" data-tab="gold"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 6-7 12L5 9zM5 9h14"/></svg>🧮 حاسبات الدهب</button>
-  <button type="button" data-tab="currency"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16v10H4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>💱 العملات</button>
-  <button type="button" data-tab="convert"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>🔄 المحول</button>
-  <button type="button" data-tab="sources"><svg class="icon" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>📰 مصادر تانية</button>
-  <button type="button" data-tab="holdings"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM4 8l3-4h10l3 4M9 13h6"/></svg>💼 حيازاتي</button>
+  <button type="button" data-tab="prices" class="active"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>الرئيسية</button>
+  <button type="button" data-tab="gold"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 6-7 12L5 9zM5 9h14"/></svg>الدهب</button>
+  <button type="button" data-tab="currency"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16v10H4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>العملات</button>
+  <button type="button" data-tab="convert"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>المحول</button>
+  <button type="button" data-tab="sources"><svg class="icon" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>مصادر تانية</button>
+  <button type="button" data-tab="holdings"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM4 8l3-4h10l3 4M9 13h6"/></svg>حيازاتي</button>
 </nav>
 
 <script>
@@ -529,7 +627,7 @@ function unitName(code){
 function render(){
   if(!prices)return;
   var g=gram24();
-  $('g24').textContent=fmt(g)+' ج.م';
+  $('g24').textContent=fmt(g);
   var g21v=g*21/24;
   if(render._prev&&Math.abs(g21v-render._prev)>0.5){
     var up=g21v>render._prev;
@@ -538,11 +636,11 @@ function render(){
     $('trend').title=(up?'طالع ':'نازل ')+fmt(Math.abs(g21v-render._prev))+' ج.م عن آخر تحديث';
   }
   render._prev=g21v;
-  $('g21').textContent=fmt(g21v)+' ج.م';
-  $('g18').textContent=fmt(g*18/24)+' ج.م';
-  $('gcoin').textContent=fmt(g*8*21/24)+' ج.م';
+  $('g21').textContent=fmt(g21v);
+  $('g18').textContent=fmt(g*18/24);if($('g14'))$('g14').textContent=fmt(g*14/24);
+  $('gcoin').textContent=fmt(g*8*21/24);
   var _ounce=primaryOunce();
-  $('ounce').textContent=fmt(_ounce?_ounce.ounce:prices.ounceUsd)+' $';
+  $('ounce').textContent='$'+fmt(_ounce?_ounce.ounce:prices.ounceUsd,2);
   if($('ounceMeta'))$('ounceMeta').textContent=_ounce?(_ounce.name+' · '+timeStr(_ounce.at)):(prices.ounceSource||'');
   var _silver=primarySilver(),_silverGram=silverGram999();
   $('silverGram').textContent=_silverGram?fmt(_silverGram,2)+' ج.م':'…';
@@ -563,7 +661,7 @@ function render(){
     return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">المصدر: '+src+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+at+' ('+ageStr(prices.curAt)+')</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
-  convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();renderEgyTools();
+  renderHomeA(g21v);convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();renderEgyTools();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
 }
 function timeStr(at){return at?new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';}
@@ -574,7 +672,7 @@ function renderMeta(g21v){
     +'<span class="chip">'+(sagha?(sagha.name+' · '+timeStr(sagha.at)):((prices.ounceSource||'مصدر عالمي')+' + '+(prices.curSource||'مصدر عملة')))+'</span>'
     +'<span class="chip">وقت مصدر الدولار '+timeStr(prices.curAt)+' ('+ageStr(prices.curAt)+')'+(prices.stale?' · آخر سعر محفوظ':'')+'</span><span class="chip">تحديث لحظي تلقائي</span>';
   var usd=egpPerUnit('USD');
-  $('usdHome').textContent=fmt(usd,2)+' ج.م';
+  $('usdHome').textContent=fmt(usd,2);
   $('usdMeta').textContent='المصدر: '+(prices.curSource||'مصادر العملات')+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+timeStr(prices.curAt)+' ('+ageStr(prices.curAt)+')';
   var setStatus=function(key,at,label,mins,word){
     document.querySelectorAll('[data-status="'+key+'"]').forEach(function(el){
@@ -608,15 +706,116 @@ function renderBot(sagha){
   var bs=prices.cbeBS&&prices.cbeBS.USD;
   var usdLine=bs?('الدولار في البنك: شراء <b>'+fmt(bs[0],2)+'</b> | بيع <b>'+fmt(bs[1],2)+'</b> جنيه'):('الدولار: <b>'+fmt(egpPerUnit('USD'),2)+'</b> جنيه');
   var src=sagha?sagha.name:((prices.ounceSource||'مصدر عالمي')+' + '+(prices.curSource||'مصدر عملة'));
-  box.innerHTML='<div class="bot-head"><span class="bot-title">🔔 أسعار الذهب اليوم في مصر 🇪🇬</span><span class="bot-time">'+timeStr(prices.at)+'</span></div>'
-    +'<div class="bot-line">📊 أسعار الذهب الآن (بدون مصنعية) — بالجنيه للجرام:</div>'
+  box.innerHTML='<div class="board-head"><span class="board-title">أسعار الذهب اليوم في مصر</span><span class="board-time">'+timeStr(prices.at)+'</span></div>'
+    +'<div class="board-line">أسعار الذهب الآن بدون مصنعية، بالجنيه للجرام</div>'
     +'<table class="price-table"><thead><tr><th>العيار</th><th class="num">بيع</th><th class="num">شراء</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    +'<div class="bot-line" style="margin-top:8px">🌍 الأوقية عالميًا: <b>'+fmt(ounce?ounce.ounce:prices.ounceUsd)+' $</b></div>'
-    +'<div class="bot-line">💵 '+usdLine+'</div>'
-    +'<div class="bot-foot">المصدر: '+src+(prices.stale?' · آخر سعر محفوظ وبنحدّث…':'')+' · الأسعار استرشادية دون المصنعية والضريبة</div>';
-  box.classList.add('flash');clearTimeout(renderBot._t);
-  renderBot._t=setTimeout(function(){box.classList.remove('flash');},350);
+    +'<div class="board-line" style="margin-top:8px">الأوقية عالميًا: <b>'+fmt(ounce?ounce.ounce:prices.ounceUsd)+' $</b></div>'
+    +'<div class="board-line">'+usdLine+'</div>'
+    +'<div class="board-foot">المصدر: '+src+(prices.stale?' · آخر سعر محفوظ وبنحدّث…':'')+' · الأسعار استرشادية دون المصنعية والضريبة</div>';
 }
+
+/* دهب لحظي — الشكل الأول: تغير عن إغلاق أمس من سجل الجهاز، وشارت من قراءات الجهاز */
+var chartMode='day';
+function chgHtml(diff,base,dec){
+  if(diff==null||!isFinite(diff)||!base)return '<span>—</span>';
+  var up=diff>=0,pct=diff/base*100;
+  var arrow=up?'<svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 1 L7.4 6.6 H0.6 Z" fill="currentColor"/></svg>'
+              :'<svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 7 L0.6 1.4 H7.4 Z" fill="currentColor"/></svg>';
+  return arrow+'<span>'+(up?'+':'')+fmt(diff,dec||0)+'</span><span class="pct">'+(up?'+':'')+fmt(pct,2)+'%</span>';
+}
+function setChg(id,diff,base,dec){var el=$(id);if(!el)return;
+  el.className='chg '+(diff==null||!isFinite(diff)?'flat':(diff>=0?'up':'down'));
+  el.innerHTML=chgHtml(diff,base,dec);}
+function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function smoothPath(pts){
+  if(pts.length<3)return 'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L');
+  var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(var i=0;i<pts.length-1;i++){
+    var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    var c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+    var c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+    d+=' C'+c1x.toFixed(1)+' '+c1y.toFixed(1)+', '+c2x.toFixed(1)+' '+c2y.toFixed(1)+', '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);
+  }
+  return d;
+}
+function drawChart(vals){
+  var box=$('homeChart');if(!box)return;
+  var w=324,h=76;
+  if(!vals||vals.length<2){vals=[vals&&vals[0]||0,vals&&vals[0]||0];}
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),pad=(mx-mn)*0.14||1;
+  mn-=pad;mx+=pad;
+  var pts=vals.map(function(v,i){return [4+i*(w-8)/(vals.length-1),h-4-(v-mn)/(mx-mn)*(h-8)];});
+  var line=smoothPath(pts),last=pts[pts.length-1];
+  box.innerHTML='<svg width="100%" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" style="display:block;height:76px" aria-hidden="true">'
+    +'<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAC87F" stop-opacity=".32"/><stop offset="1" stop-color="#EAC87F" stop-opacity="0"/></linearGradient></defs>'
+    +'<path d="'+line+' L'+last[0].toFixed(1)+' '+h+' L'+pts[0][0].toFixed(1)+' '+h+' Z" fill="url(#hg)"/>'
+    +'<path d="'+line+'" fill="none" stroke="#EAC87F" stroke-width="2.2" stroke-linecap="round"/>'
+    +'<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="3.4" fill="#EAC87F"/>'
+    +'<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="6.5" fill="#EAC87F" fill-opacity=".22"/></svg>';
+  var open=vals[0],hi=Math.max.apply(null,vals),lo=Math.min.apply(null,vals);
+  $('stOpen').textContent=fmt(open);$('stHigh').textContent=fmt(hi);$('stLow').textContent=fmt(lo);
+  $('stRange').textContent=open?fmt((hi-lo)/open*100,2)+'%':'—';
+}
+function renderHomeA(g21v){
+  var sagha=primarySagha();
+  var sell21=sagha&&sagha.sell?sagha.sell:g21v;
+  /* قراءات اليوم على الجهاز للشارت */
+  var now=Date.now(),intra=[];
+  try{intra=JSON.parse(localStorage.getItem('dahab-intraday')||'[]');}catch(e){}
+  intra=intra.filter(function(x){return now-x.t<24*3600*1000;});
+  if(!intra.length||now-intra[intra.length-1].t>60000){intra.push({t:now,v:Math.round(sell21)});}
+  else intra[intra.length-1].v=Math.round(sell21);
+  try{localStorage.setItem('dahab-intraday',JSON.stringify(intra));}catch(e){}
+  /* إغلاق أمس من سجل الأيام */
+  var hist={};try{hist=JSON.parse(localStorage.getItem('dahab-history')||'{}');}catch(e){}
+  var yest=new Date();yest.setDate(yest.getDate()-1);
+  var yClose=hist[dayKey(yest)]&&hist[dayKey(yest)].g21;
+  var diff=yClose?sell21-yClose:null;
+  if(diff==null&&intra.length>1){diff=sell21-intra[0].v;yClose=intra[0].v;
+    $('heroChgLabel').textContent='التغير من أول قراءة النهاردة';}
+  else $('heroChgLabel').textContent='التغير عن إغلاق أمس';
+  setChg('heroChg',diff,yClose);
+  var ratio=function(k){return diff==null?null:diff*k/21;};
+  setChg('chg24',ratio(24),yClose?yClose*24/21:null);
+  setChg('chg18',ratio(18),yClose?yClose*18/21:null);
+  setChg('chg14',ratio(14),yClose?yClose*14/21:null);
+  setChg('chgCoin',diff==null?null:diff*8,yClose?yClose*8:null);
+  /* الأونصة والدولار: التغير عن أول قراءة النهاردة على الجهاز */
+  var ounce=primaryOunce(),ounceV=ounce?ounce.ounce:prices.ounceUsd,usdV=egpPerUnit('USD');
+  var openRec={};try{openRec=JSON.parse(localStorage.getItem('dahab-dayopen')||'{}');}catch(e){}
+  if(openRec.day!==dayKey(new Date())){openRec={day:dayKey(new Date()),ounce:ounceV,usd:usdV};
+    try{localStorage.setItem('dahab-dayopen',JSON.stringify(openRec));}catch(e){}}
+  setChg('chgOunce',ounceV-openRec.ounce,openRec.ounce,2);
+  setChg('chgUsd',usdV-openRec.usd,openRec.usd,2);
+  /* الشارت */
+  if(chartMode==='week'){
+    var keys=Object.keys(hist).sort().slice(-7);
+    var vals=keys.map(function(k){return hist[k].g21;});
+    if(!vals.length||vals[vals.length-1]!==Math.round(sell21))vals.push(Math.round(sell21));
+    drawChart(vals);
+    $('chartRangeLabel').textContent='آخر أسبوع';
+    $('chartTimes').innerHTML=keys.map(function(k){return '<span>'+k.slice(5)+'</span>';}).join('')||'<span>النهاردة</span>';
+  }else{
+    drawChart(intra.map(function(x){return x.v;}));
+    $('chartRangeLabel').textContent='آخر 24 ساعة';
+    var fmtT=function(t){return new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric'});};
+    var t0=intra.length?intra[0].t:now;
+    $('chartTimes').innerHTML=[0,0.25,0.5,0.75,1].map(function(f){
+      return '<span>'+fmtT(t0+(now-t0)*f)+'</span>';}).join('');
+  }
+  $('homeUpdated').textContent='آخر تحديث '+new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})+(prices.stale?' · آخر سعر محفوظ':'');
+  $('homeSource').textContent='المصدر: '+(sagha?sagha.name:((prices.ounceSource||'مصدر عالمي')+' + '+(prices.curSource||'مصدر عملة')))+' · الأسعار استرشادية بدون مصنعية';
+  var dot=$('liveDot'),lab=$('liveLabel');
+  if(dot){dot.style.background=prices.stale?'#FF6E6E':'#3DD68C';}
+  if(lab)lab.textContent=prices.stale?'آخر سعر محفوظ':'متصل';
+}
+document.addEventListener('DOMContentLoaded',function(){
+  var rb=$('refreshBig');if(rb)rb.addEventListener('click',function(){$('refresh').click();});
+  var sd=$('segDay'),sw=$('segWeek');
+  if(sd)sd.addEventListener('click',function(){chartMode='day';sd.classList.add('active');sw.classList.remove('active');if(prices)render();});
+  if(sw)sw.addEventListener('click',function(){chartMode='week';sw.classList.add('active');sd.classList.remove('active');if(prices)render();});
+});
+
 function renderPriceGap(){
   var boxes=[$('priceGapHome'),$('priceGapGold')].filter(Boolean);
   if(!boxes.length||!prices)return;
