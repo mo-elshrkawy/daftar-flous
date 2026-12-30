@@ -17,9 +17,9 @@
 --radius-s:14px;--radius-m:16px;--radius-l:20px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6}
-button,input{font-family:var(--font)}
+button,input,textarea,select{font-family:var(--font)}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .app{max-width:560px;margin:0 auto;min-height:100dvh;border-inline:1px solid var(--line);padding-bottom:32px}
 .head{position:sticky;top:0;z-index:15;background:rgba(10,22,38,.97);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
 .back{min-width:44px;min-height:44px;font-weight:700;color:var(--brand);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
@@ -34,7 +34,22 @@ main{padding:16px}
 .search::placeholder{color:var(--muted)}
 .last{display:none;width:100%;min-height:56px;border:0;border-radius:var(--radius-m);background:var(--brand);color:#fff;font-size:18px;font-weight:700;margin-bottom:16px;padding:10px 14px}
 .last.show{display:block}
-.service{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:16px;margin-bottom:12px}
+.service,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:16px;margin-bottom:12px}
+.panel h2{font-size:20px;margin:0;line-height:1.4}
+.reply{width:100%;min-height:88px;border:1px solid var(--line);border-radius:var(--radius-m);padding:10px 14px;font-size:16px;background:var(--bg);color:var(--ink);margin-top:12px;resize:vertical}
+.reply::placeholder{color:var(--muted)}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;min-height:48px;border:1px solid var(--brand);border-radius:var(--radius-s);background:transparent;color:var(--brand);font-weight:700;padding:8px 14px}
+.status{color:var(--brand);font-size:14px;margin:8px 0 0;min-height:22px}
+.person{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-m);padding:10px 12px;margin-top:10px}
+.person .who{flex:1;min-width:0}
+.person .who strong{display:block;line-height:1.4;overflow-wrap:anywhere}
+.person .who span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.person .go{flex:0 0 auto;min-height:48px;border:0;border-radius:var(--radius-s);background:var(--brand);color:#fff;font-weight:700;padding:8px 16px}
+.person .del{flex:0 0 auto;min-width:44px;min-height:48px;border:1px solid var(--line);border-radius:var(--radius-s);background:transparent;color:var(--pink);font-weight:700;padding:8px 10px}
+.add{display:grid;gap:8px;margin-top:12px}
+.add input,.add select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--radius-s);padding:8px 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.add button{min-height:52px;border:0;border-radius:var(--radius-m);background:var(--brand);color:#fff;font-size:17px;font-weight:700}
 .service-top{display:flex;align-items:center;gap:12px}
 .s-icon{width:56px;height:56px;flex:0 0 56px;border-radius:16px;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
 .s-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -65,10 +80,38 @@ main{padding:16px}
     <div><h1>الرسايل</h1><p>واتساب وفيسبوك وتليجرام من مكان واحد</p></div>
   </header>
   <main>
-    <p class="lead"><strong>رسايلك كلها، دوسة واحدة</strong>
-    <span>اختار الخدمة، هتفتح رسميًا وترد منها على طول.</span></p>
+    <p class="lead"><strong>اكتب ردك مرة واحدة، ورد على أي حد</strong>
+    <span>دوس على الشخص، محادثته هتفتح رسميًا والرد جاهز، وتدوس إرسال هناك.</span></p>
 
-    <input class="search" id="search" type="search" placeholder="دوّر: واتساب، ماسنجر، تليجرام…" aria-label="بحث في الخدمات">
+    <section class="panel" aria-label="اكتب ردك">
+      <h2>ردك</h2>
+      <textarea class="reply" id="reply" rows="3" placeholder="اكتب الرد هنا مرة واحدة…" aria-label="نص الرد"></textarea>
+      <div class="row">
+        <button type="button" id="copyReply">انسخ الرد</button>
+        <button type="button" id="clearReply">امسح الرد</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-label="ناسك">
+      <h2>ناسك — دوسة واحدة وترد</h2>
+      <p class="hint">احفظ أي حد مرة واحدة، وبعدها دوس «رد عليه» ومحادثته هتفتح بالرد اللي كتبته فوق.</p>
+      <div id="peopleList"></div>
+      <p class="hint" id="peopleEmpty">لسه ما حفظتش حد. ضيف أول شخص من تحت.</p>
+      <div class="add">
+        <input id="pName" placeholder="اسم الشخص" aria-label="اسم الشخص">
+        <select id="pService" aria-label="الخدمة">
+          <option value="whatsapp">واتساب — برقم الموبايل</option>
+          <option value="messenger">ماسنجر — باسم مستخدم فيسبوك</option>
+          <option value="telegram">تليجرام — باسم المستخدم</option>
+        </select>
+        <input id="pHandle" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم الموبايل أو اسم المستخدم">
+        <button type="button" id="addPerson">احفظ الشخص</button>
+      </div>
+      <p class="hint">ناسك وردك بيتحفظوا على جهازك بس، ما بيتبعتوش لحد.</p>
+    </section>
+
+    <input class="search" id="search" type="search" placeholder="دوّر: اسم شخص، واتساب، ماسنجر، تليجرام…" aria-label="بحث في الناس والخدمات">
     <button class="last" id="lastBtn" type="button"></button>
 
     <section class="service" data-name="واتساب whatsapp wa" data-id="whatsapp">
@@ -80,9 +123,9 @@ main{padding:16px}
       <button class="open" type="button" data-open="whatsapp">افتح واتساب ورد</button>
       <div class="quick">
         <input id="waNumber" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم موبايل لمحادثة واتساب">
-        <button type="button" id="waChat">كلّم الرقم ده</button>
+        <button type="button" id="waChat">افتح ورد عليه</button>
       </div>
-      <p class="hint">اختصار: اكتب رقم وافتح محادثته على طول، من غير ما تحفظه.</p>
+      <p class="hint">اكتب رقم وافتح محادثته على طول من غير ما تحفظه. لو كاتب رد فوق، هيبقى مكتوب جاهز في المحادثة وتدوس إرسال في واتساب — واتساب ما بيسمحش بالإرسال من برّه.</p>
     </section>
 
     <section class="service" data-name="فيسبوك ماسنجر messenger facebook" data-id="messenger">
@@ -92,7 +135,11 @@ main{padding:16px}
         <span class="badge" data-badge>آخر مرة</span>
       </div>
       <button class="open" type="button" data-open="messenger">افتح ماسنجر ورد</button>
-      <p class="hint">سجّل بحساب فيسبوك بتاعك هناك أول مرة، وبعدها هيفتح على طول.</p>
+      <div class="quick">
+        <input id="fbUser" dir="ltr" placeholder="username" aria-label="اسم مستخدم فيسبوك">
+        <button type="button" id="fbChat">افتح ورد عليه</button>
+      </div>
+      <p class="hint">اكتب اسم مستخدم فيسبوك بتاع الشخص (اللي بعد facebook.com/) ومحادثته هتفتح على طول. ماسنجر ما بيقبلش رد جاهز في الرابط، فالرد اللي كتبته فوق هيتنسخ وتلصقه هناك وتدوس إرسال. وسجّل بحساب فيسبوك بتاعك هناك أول مرة.</p>
     </section>
 
     <section class="service" data-name="تليجرام telegram tg" data-id="telegram">
@@ -104,16 +151,17 @@ main{padding:16px}
       <button class="open" type="button" data-open="telegram">افتح تليجرام ورد</button>
       <div class="quick">
         <input id="tgUser" dir="ltr" placeholder="@username" aria-label="اسم مستخدم تليجرام">
-        <button type="button" id="tgChat">افتح حسابه</button>
+        <button type="button" id="tgChat">افتح ورد عليه</button>
       </div>
-      <p class="hint">اختصار: اكتب اسم مستخدم وافتح صفحته على طول.</p>
+      <p class="hint">اكتب اسم مستخدم وافتح محادثته على طول. لو كاتب رد فوق، هيبقى مكتوب جاهز في المحادثة وتدوس إرسال في تليجرام — تليجرام ما بيسمحش بالإرسال من برّه.</p>
     </section>
 
     <p class="empty" id="empty">مفيش خدمة بالاسم ده. جرّب: واتساب، ماسنجر، تليجرام.</p>
 
     <section class="note" aria-label="حدود التطبيق">
-      <p><strong>بصراحة:</strong> المنصات التلاتة مانعة رسايلها تظهر جوه أي تطبيق تاني، فالرد بيتم في صفحتها الرسمية اللي بتفتح من هنا.</p>
-      <p>أول مرة بس: سجّل بنفسك في كل خدمة (واتساب بمسح الكود من موبايلك، وماسنجر وتليجرام بحسابك). ما حدش هيطلب منك باسورد هنا، ومفيش أي بيانات بتتحفظ غير آخر خدمة فتحتها على جهازك.</p>
+      <p><strong>بصراحة:</strong> مفيش منصة من التلاتة بتسمح إن الرد يتبعت من جوه برامجي، ولا إن رسايلها تظهر هنا. اللي بيحصل فعليًا: بتكتب الرد مرة واحدة هنا، تدوس على الشخص، محادثته الرسمية تفتح، وتدوس إرسال هناك.</p>
+      <p><strong>واتساب:</strong> الرد بيبقى مكتوب جاهز في المحادثة. <strong>تليجرام:</strong> الرد بيبقى مكتوب جاهز في المحادثة باسم المستخدم. <strong>ماسنجر:</strong> ما بيقبلش رد جاهز في الرابط، فالرد بيتنسخ وتلصقه في المحادثة.</p>
+      <p>أول مرة بس: سجّل بنفسك في كل خدمة (واتساب بمسح الكود من موبايلك، وماسنجر وتليجرام بحسابك). ما حدش هيطلب منك باسورد هنا، وردك وناسك وآخر خدمة فتحتها بيتحفظوا على جهازك بس.</p>
     </section>
   </main>
 </div>
@@ -125,11 +173,65 @@ main{padding:16px}
     telegram:{name:'تليجرام',url:'https://web.telegram.org/'}
   };
   var KEY='baramji.messages.last.v1';
+  var REPLY_KEY='baramji.messages.reply.v1';
+  var PEOPLE_KEY='baramji.messages.people.v1';
+  var replyEl=document.getElementById('reply');
+  var statusEl=document.getElementById('status');
+  function status(msg){statusEl.textContent=msg||'';}
+  function replyText(){return replyEl.value.trim();}
   function readLast(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
   function saveLast(id){try{localStorage.setItem(KEY,JSON.stringify({id:id,at:Date.now()}));}catch(e){}renderLast();}
   function openService(id,url){
     saveLast(id);
     window.open(url||SERVICES[id].url,'_blank','noopener');
+  }
+  function copyText(text){
+    if(!text)return;
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(fallback);
+    }else{fallback();}
+  }
+  /* تطبيع العنوان حسب الخدمة، ويرجع '' لو مش صالح */
+  function normalize(service,raw){
+    raw=(raw||'').trim();
+    if(service==='whatsapp'){
+      var digits=raw.replace(/[^0-9]/g,'');
+      if(digits.indexOf('0')===0)digits='2'+digits; /* رقم مصري محلي -> دولي */
+      return digits.length>=10?digits:'';
+    }
+    if(service==='telegram'){
+      var user=raw.replace(/^@/,'').replace(/^https?:\/\/(t\.me|telegram\.me)\//i,'').split(/[/?#]/)[0].replace(/[^A-Za-z0-9_]/g,'');
+      return user;
+    }
+    /* messenger: يقبل username أو رابط فيسبوك/ماسنجر كامل */
+    var handle=raw.replace(/^@/,'')
+      .replace(/^https?:\/\/(www\.|m\.)?(facebook\.com|messenger\.com|m\.me)\/(t\/)?/i,'')
+      .split(/[/?#]/)[0].replace(/[^A-Za-z0-9.]/g,'');
+    return handle;
+  }
+  /* فتح محادثة شخص بالرد: واتساب وتليجرام الرد جاهز مكتوب،
+     ماسنجر ما بيقبلش نص في الرابط فالرد بيتنسخ للصق.
+     الإرسال نفسه بيتم في الخدمة، مفيش منصة بتسمح بيه من هنا. */
+  function replyTo(service,handle){
+    var text=replyText();
+    if(service==='whatsapp'){
+      openService('whatsapp','https://wa.me/'+handle+(text?'?text='+encodeURIComponent(text):''));
+      status(text?'اتفتحت محادثة واتساب والرد مكتوب جاهز، دوس إرسال هناك.':'اتفتحت محادثة واتساب.');
+    }else if(service==='telegram'){
+      openService('telegram','https://t.me/'+handle+(text?'?text='+encodeURIComponent(text):''));
+      status(text?'اتفتحت محادثة تليجرام والرد مكتوب جاهز، دوس إرسال هناك.':'اتفتحت محادثة تليجرام.');
+    }else{
+      if(text)copyText(text);
+      openService('messenger','https://m.me/'+handle);
+      status(text?'اتنسخ الرد واتفتحت محادثة ماسنجر، الصقه هناك ودوس إرسال.':'اتفتحت محادثة ماسنجر.');
+    }
   }
   function renderLast(){
     var last=readLast(),btn=document.getElementById('lastBtn');
@@ -141,22 +243,114 @@ main{padding:16px}
       if(card)card.classList.add('show');
     }else{btn.classList.remove('show');}
   }
+  /* الرد: يتحفظ على الجهاز بس */
+  try{replyEl.value=localStorage.getItem(REPLY_KEY)||'';}catch(e){}
+  replyEl.addEventListener('input',function(){
+    try{localStorage.setItem(REPLY_KEY,replyEl.value);}catch(e){}
+  });
+  document.getElementById('copyReply').addEventListener('click',function(){
+    if(!replyText()){replyEl.focus();status('اكتب الرد الأول.');return;}
+    copyText(replyText());status('اتنسخ الرد، الصقه في أي محادثة.');
+  });
+  document.getElementById('clearReply').addEventListener('click',function(){
+    replyEl.value='';
+    try{localStorage.removeItem(REPLY_KEY);}catch(e){}
+    status('اتمسح الرد.');replyEl.focus();
+  });
+  /* الناس: على الجهاز بس */
+  function readPeople(){
+    try{var list=JSON.parse(localStorage.getItem(PEOPLE_KEY)||'[]');return Array.isArray(list)?list:[];}
+    catch(e){return[];}
+  }
+  function savePeople(list){try{localStorage.setItem(PEOPLE_KEY,JSON.stringify(list));}catch(e){}}
+  function renderPeople(){
+    var list=readPeople(),box=document.getElementById('peopleList');
+    box.textContent='';
+    document.getElementById('peopleEmpty').style.display=list.length?'none':'';
+    list.forEach(function(person,index){
+      var row=document.createElement('div');row.className='person';
+      row.setAttribute('data-person-name',(person.name+' '+SERVICES[person.service].name).toLowerCase());
+      var who=document.createElement('div');who.className='who';
+      var name=document.createElement('strong');name.textContent=person.name;
+      var meta=document.createElement('span');
+      meta.textContent=SERVICES[person.service].name+' — '+(person.service==='whatsapp'?person.handle:'@'+person.handle);
+      who.appendChild(name);who.appendChild(meta);
+      var go=document.createElement('button');go.type='button';go.className='go';go.textContent='رد عليه';
+      go.addEventListener('click',function(){replyTo(person.service,person.handle);});
+      var del=document.createElement('button');del.type='button';del.className='del';del.textContent='حذف';
+      del.setAttribute('aria-label','حذف '+person.name);
+      del.addEventListener('click',function(){
+        var current=readPeople();current.splice(index,1);savePeople(current);renderPeople();
+        status('اتحذف '+person.name+' من ناسك.');
+      });
+      row.appendChild(who);row.appendChild(go);row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  var handleEl=document.getElementById('pHandle');
+  var serviceEl=document.getElementById('pService');
+  function syncHandlePlaceholder(){
+    handleEl.placeholder=serviceEl.value==='whatsapp'?'01xxxxxxxxx':'username';
+  }
+  serviceEl.addEventListener('change',syncHandlePlaceholder);syncHandlePlaceholder();
+  document.getElementById('addPerson').addEventListener('click',function(){
+    var name=document.getElementById('pName').value.trim();
+    var service=serviceEl.value;
+    var handle=normalize(service,handleEl.value);
+    if(!name){document.getElementById('pName').focus();status('اكتب اسم الشخص الأول.');return;}
+    if(!handle){handleEl.focus();status(service==='whatsapp'?'اكتب رقم موبايل صح.':'اكتب اسم مستخدم صح.');return;}
+    var list=readPeople();
+    list.push({name:name,service:service,handle:handle});
+    savePeople(list);renderPeople();
+    document.getElementById('pName').value='';handleEl.value='';
+    status('اتحفظ '+name+'، دوس «رد عليه» وقت ما تحب.');
+  });
+  /* فتح الخدمة نفسها: بالرد لو مكتوب، على قد ما كل منصة تسمح */
   document.querySelectorAll('[data-open]').forEach(function(b){
-    b.addEventListener('click',function(){openService(b.getAttribute('data-open'));});
+    b.addEventListener('click',function(){
+      var id=b.getAttribute('data-open'),text=replyText();
+      if(id==='whatsapp'&&text){
+        openService(id,'https://wa.me/?text='+encodeURIComponent(text));
+        status('اختار الشخص في واتساب، الرد مكتوب جاهز ودوس إرسال هناك.');
+      }else if(text){
+        copyText(text);openService(id);
+        status('اتنسخ الرد، اختار الشخص في '+SERVICES[id].name+' والصقه هناك ودوس إرسال.');
+      }else{openService(id);}
+    });
   });
   document.getElementById('lastBtn').addEventListener('click',function(){
     var last=readLast();if(last)openService(last.id);
   });
   document.getElementById('waChat').addEventListener('click',function(){
-    var raw=document.getElementById('waNumber').value.replace(/[^0-9]/g,'');
-    if(!raw){document.getElementById('waNumber').focus();return;}
-    if(raw.indexOf('0')===0)raw='2'+raw; /* رقم مصري محلي -> دولي */
-    openService('whatsapp','https://wa.me/'+raw);
+    var handle=normalize('whatsapp',document.getElementById('waNumber').value);
+    if(!handle){
+      if(replyText()){
+        openService('whatsapp','https://wa.me/?text='+encodeURIComponent(replyText()));
+        status('اختار الشخص في واتساب، الرد مكتوب جاهز ودوس إرسال هناك.');
+      }else{document.getElementById('waNumber').focus();}
+      return;
+    }
+    replyTo('whatsapp',handle);
+  });
+  document.getElementById('fbChat').addEventListener('click',function(){
+    var handle=normalize('messenger',document.getElementById('fbUser').value);
+    if(!handle){
+      if(replyText()){copyText(replyText());openService('messenger');
+        status('اتنسخ الرد، اختار الشخص في ماسنجر والصقه هناك ودوس إرسال.');}
+      else{document.getElementById('fbUser').focus();}
+      return;
+    }
+    replyTo('messenger',handle);
   });
   document.getElementById('tgChat').addEventListener('click',function(){
-    var user=document.getElementById('tgUser').value.trim().replace(/^@/,'').replace(/[^A-Za-z0-9_]/g,'');
-    if(!user){document.getElementById('tgUser').focus();return;}
-    openService('telegram','https://t.me/'+user);
+    var handle=normalize('telegram',document.getElementById('tgUser').value);
+    if(!handle){
+      if(replyText()){copyText(replyText());openService('telegram');
+        status('اتنسخ الرد، اختار الشخص في تليجرام والصقه هناك ودوس إرسال.');}
+      else{document.getElementById('tgUser').focus();}
+      return;
+    }
+    replyTo('telegram',handle);
   });
   document.getElementById('search').addEventListener('input',function(e){
     var q=e.target.value.trim().toLowerCase(),shown=0;
@@ -164,9 +358,13 @@ main{padding:16px}
       var hit=!q||card.getAttribute('data-name').indexOf(q)>-1;
       card.style.display=hit?'':'none';if(hit)shown++;
     });
+    document.querySelectorAll('[data-person-name]').forEach(function(row){
+      var hit=!q||row.getAttribute('data-person-name').indexOf(q)>-1;
+      row.style.display=hit?'':'none';if(hit)shown++;
+    });
     document.getElementById('empty').classList.toggle('show',shown===0);
   });
-  renderLast();
+  renderLast();renderPeople();
   if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
 })();
 </script>
