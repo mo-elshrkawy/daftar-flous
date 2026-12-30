@@ -110,18 +110,43 @@ a{color:var(--gold)}
 #msg button{margin-inline-start:12px;background:var(--gold);color:var(--brand-ink);border:0;font-weight:700}
 .cat-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
 
+#routerApp{font-size:16px}
+#routerApp .sub{font-size:16px}
 .r-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.r-chip{direction:ltr;font-variant-numeric:tabular-nums}
-.r-tasks{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
-.r-task{min-height:52px;font-weight:700}
-.r-steps{margin:0;padding-inline-start:22px}
-.r-steps li{margin-bottom:var(--space-2)}
+.r-chip{direction:ltr;font-variant-numeric:tabular-nums;min-height:44px;padding:var(--space-2) var(--space-4)}
+.r-hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-6) var(--space-4) var(--space-4);margin:var(--space-4) 0}
+.r-hero-top{display:flex;align-items:center;gap:var(--space-4)}
+.r-hero-icon{width:64px;height:64px;flex:0 0 64px;border-radius:50%;background:rgba(198,174,121,.14);color:var(--gold);display:flex;align-items:center;justify-content:center}
+.r-hero-icon svg{width:36px;height:36px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.r-hero-text{min-width:0}
+.r-hero-text strong{display:block;font-size:22px;line-height:1.4}
+.r-hero-text span{display:block;color:var(--muted);overflow-wrap:anywhere}
+.r-hero-actions{margin:var(--space-4) 0 var(--space-3)}
+.r-more{margin-top:var(--space-4);border-top:1px solid var(--line);padding-top:var(--space-2)}
+.r-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--gold)}
+.r-tasks{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.r-task{min-height:118px;text-align:right;padding:var(--space-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);display:flex;flex-direction:column;gap:var(--space-1)}
+.r-task:active{background:var(--surface-2)}
+.r-task svg{width:32px;height:32px;color:var(--gold);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:var(--space-2)}
+.r-task strong{font-size:18px;line-height:1.45}
+.r-task span{color:var(--muted);font-size:16px;line-height:1.5}
+.r-honest{margin-top:var(--space-4)}
+.r-back-task{margin:var(--space-4) 0;min-height:48px;font-weight:700;color:var(--gold);padding:var(--space-2) var(--space-4)}
+.r-what{background:rgba(198,174,121,.12);border:1px solid var(--gold);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4);margin:0 0 var(--space-4)}
+.r-what strong{color:var(--gold)}
+.r-steps{list-style:none;margin:0 0 var(--space-4);padding:0;counter-reset:rstep}
+.r-steps li{counter-increment:rstep;position:relative;padding-inline-start:52px;margin-bottom:var(--space-4);min-height:40px}
+.r-steps li::before{content:counter(rstep);position:absolute;inset-inline-start:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--brand-ink);font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .r-warn{background:var(--surface-2);border:1px solid var(--gold);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4)}
+.r-subtasks{display:grid;grid-template-columns:1fr;gap:var(--space-2);margin:var(--space-4) 0}
+.r-subtasks button{min-height:56px;text-align:right;font-weight:700;font-size:17px;padding:var(--space-3) var(--space-4)}
+.r-tool{margin-top:var(--space-4)}
+.r-tool-title{font-size:19px;margin:0 0 var(--space-2)}
 .r-qr{text-align:center;margin-top:var(--space-4)}
 .r-qr canvas{max-width:100%;height:auto;background:#fff;border-radius:var(--radius-m);padding:8px}
 .r-tips{margin:0;padding-inline-start:20px}
 .r-tips li{margin-bottom:var(--space-2)}
-#routerApp input[type=range]{accent-color:var(--gold);padding:0}
+#routerApp input[type=range]{accent-color:var(--gold);padding:0;min-height:44px}
 #backHomeRouter{min-width:44px;min-height:44px}
 .search{font-size:16px}
 .month-summary{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-4);margin-bottom:var(--space-4)}
@@ -293,133 +318,145 @@ a{color:var(--gold)}
 
   </section>
 
-  <!-- تاني برنامج: التحكم في الراوتر. كله محلي على جهاز المستخدم، من غير أي سيرفر. -->
+  <!-- تاني برنامج: التحكم في الراوتر. كله محلي على جهاز المستخدم، من غير أي سيرفر.
+       الفكرة: شاشة واحدة فيها الحالة وأزرار مهام كبيرة بلغة بسيطة، وكل مهمة
+       تفتح خطوات قصيرة. التغيير نفسه بيتم من صفحة الراوتر. -->
   <section id="routerApp" class="hidden">
-  <header class="app-head"><button class="back" id="backHomeRouter" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>التحكم في الراوتر</h1><p class="sub">كل حاجة على جهازك، ومفيش باسورد بيتبعت لأي مكان</p></div></header>
+  <header class="app-head"><button class="back" id="backHomeRouter" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>الراوتر</h1><p class="sub">تحكم بسيط في الواي فاي، من غير تعقيد</p></div></header>
 
-  <div class="card">
-    <p style="margin:0">البرنامج ده يوصّلك لإعدادات الراوتر بسرعة ويديك أدوات محلية جاهزة. تغيير الإعدادات نفسه بيتم من صفحة الراوتر، عشان المتصفح ما يقدرش يتحكم في الراوتر مباشرة بأمان.</p>
+  <div id="rHome">
+    <section class="r-hero" aria-label="حالة الاتصال">
+      <div class="r-hero-top">
+        <span class="r-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></span>
+        <div class="r-hero-text">
+          <strong id="rOnline">بنفحص الاتصال…</strong>
+          <span id="rHeroNet">اسم الشبكة هيظهر هنا لو حفظته على جهازك</span>
+          <span id="rConnType">نوع الاتصال مش معروف من المتصفح</span>
+        </div>
+      </div>
+      <label for="rBrand">راوترك نوعه إيه؟</label>
+      <select id="rBrand">
+        <option value="we">WE (المصرية للاتصالات)</option>
+        <option value="huawei">Huawei</option>
+        <option value="zte">ZTE</option>
+        <option value="tplink">TP-Link</option>
+        <option value="vodafone">Vodafone</option>
+        <option value="orange">Orange</option>
+        <option value="etisalat">Etisalat</option>
+        <option value="other">مش عارف / نوع تاني</option>
+      </select>
+      <p class="r-hero-actions"><button class="primary" id="rOpenGateway" type="button">افتح صفحة الراوتر</button></p>
+      <div class="grid">
+        <button id="rPingBtn" type="button">افحص الاتصال</button>
+        <button id="rCopyGateway" type="button">انسخ عنوان الراوتر</button>
+      </div>
+      <p class="small" id="rPing">لسه ما فحصناش سرعة الوصول.</p>
+      <details class="r-more">
+        <summary>عنوان الراوتر والحفظ على جهازي</summary>
+        <label>العنوان الشائع لراوترك</label>
+        <div class="r-chips" id="rGateways" role="group" aria-label="عناوين الراوتر الشائعة"></div>
+        <label for="rGateway">أو اكتب العنوان بنفسك</label>
+        <input id="rGateway" type="text" inputmode="url" dir="ltr" autocomplete="off" placeholder="192.168.1.1">
+        <p><button id="rTryGateway" type="button">جرّب الاتصال المباشر</button></p>
+        <p class="small" id="rGatewayMsg">لازم تكون متصل بنفس شبكة الراوتر (واي فاي أو كابل) عشان الصفحة تفتح. بيانات الدخول غالبًا مكتوبة على ملصق تحت الراوتر.</p>
+        <p class="small">الحفظ اختياري وعلى الجهاز ده بس: الماركة والعنوان واسم الشبكة، عشان تلاقيهم جاهزين المرة الجاية.</p>
+        <label class="check" for="rSavePass"><input id="rSavePass" type="checkbox"> احفظ باسورد الواي فاي كمان على جهازي</label>
+        <p><button id="rSavePrefs" type="button">احفظ اختياراتي على جهازي</button></p>
+        <button id="rClearPrefs" type="button">امسح كل المحفوظ على الجهاز</button>
+        <p class="small" id="rPrefsMsg"></p>
+      </details>
+    </section>
+
+    <h2 class="section-title">عايز تعمل إيه؟</h2>
+    <div class="r-tasks" id="rTasks" role="group" aria-label="مهام الراوتر"></div>
+    <p class="small r-honest">التغيير نفسه بيتم من صفحة الراوتر، وإحنا بنوصّلك للمكان الصح بخطوات سهلة على حسب نوع راوترك. مفيش باسورد بيتبعت لأي مكان.</p>
   </div>
 
-  <h2 class="section-title">حالة الاتصال</h2>
-  <div class="card">
-    <div class="row"><span>الاتصال بالإنترنت</span><strong id="rOnline">…</strong></div>
-    <div class="row"><span>نوع الاتصال</span><strong id="rConnType">مش معروف</strong></div>
-    <div class="row"><span>زمن الوصول التقريبي</span><strong id="rPing">لسه ما اتقاسش</strong></div>
-    <p><button class="primary" id="rPingBtn" type="button">افحص الاتصال</button></p>
-    <div class="grid">
-      <button id="rSpeedFast" type="button">قياس السرعة: Fast</button>
-      <button id="rSpeedTest" type="button">قياس السرعة: Speedtest</button>
-    </div>
-    <p class="small">قياس السرعة بيفتح موقع القياس في صفحة جديدة، والنتيجة بتتأثر ببعدك عن الراوتر وعدد الأجهزة المتصلة.</p>
+  <div id="rTaskView" class="hidden">
+    <button class="r-back-task" id="rBackTasks" type="button">‹ كل المهام</button>
+    <div id="rTaskDetail" aria-live="polite"></div>
+    <div id="rToolSlot"></div>
   </div>
 
-  <h2 class="section-title">افتح صفحة الراوتر</h2>
-  <div class="card">
-    <label for="rBrand">ماركة الراوتر أو الشركة</label>
-    <select id="rBrand">
-      <option value="we">WE (المصرية للاتصالات)</option>
-      <option value="huawei">Huawei</option>
-      <option value="zte">ZTE</option>
-      <option value="tplink">TP-Link</option>
-      <option value="vodafone">Vodafone</option>
-      <option value="orange">Orange</option>
-      <option value="etisalat">Etisalat</option>
-      <option value="other">أخرى / مش عارف</option>
-    </select>
-    <label>العنوان الشائع لراوترك</label>
-    <div class="r-chips" id="rGateways" role="group" aria-label="عناوين الراوتر الشائعة"></div>
-    <label for="rGateway">أو اكتب العنوان بنفسك</label>
-    <input id="rGateway" type="text" inputmode="url" dir="ltr" autocomplete="off" placeholder="192.168.1.1">
-    <p><button class="primary" id="rOpenGateway" type="button">افتح صفحة الراوتر</button></p>
-    <div class="grid">
-      <button id="rCopyGateway" type="button">انسخ العنوان</button>
-      <button id="rTryGateway" type="button">جرّب الاتصال المباشر</button>
-    </div>
-    <p class="small" id="rGatewayMsg">لازم تكون متصل بنفس شبكة الراوتر (واي فاي أو كابل) عشان الصفحة تفتح. بيانات الدخول غالبًا مكتوبة على ملصق تحت الراوتر.</p>
-  </div>
+  <!-- أدوات محلية بتتنقل لمكانها الطبيعي جوه كل مهمة -->
+  <div id="rToolPark" class="hidden" aria-hidden="true">
+    <section class="card r-tool" id="rToolPass">
+      <h3 class="r-tool-title">اعمل باسورد قوي هنا</h3>
+      <p class="small">ده هيعمل إيه؟ هيعملك باسورد صعب يتخمّن، على جهازك بس، وانت تحطه في الراوتر بنفسك.</p>
+      <label for="rPassLen">طول الباسورد: <span id="rPassLenVal">16</span> حرف</label>
+      <input id="rPassLen" type="range" min="12" max="32" step="1" value="16">
+      <label class="check" for="rPassLetters"><input id="rPassLetters" type="checkbox" checked> حروف كبيرة وصغيرة</label>
+      <label class="check" for="rPassNumbers"><input id="rPassNumbers" type="checkbox" checked> أرقام</label>
+      <label class="check" for="rPassSymbols"><input id="rPassSymbols" type="checkbox"> رموز</label>
+      <p><button class="primary" id="rGenPass" type="button">اعمل باسورد جديد</button></p>
+      <label for="rPassOut">الباسورد</label>
+      <input id="rPassOut" type="text" dir="ltr" readonly placeholder="دوس «اعمل باسورد جديد»">
+      <p class="small" id="rPassStrength"></p>
+      <div class="grid">
+        <button id="rCopyPass" type="button">انسخ الباسورد</button>
+        <button id="rUsePassQr" type="button">استخدمه في كود QR</button>
+      </div>
+      <p class="small">الباسورد بيتعمل على جهازك بس، ومش بيتبعت ولا بيتحفظ في أي مكان.</p>
+    </section>
 
-  <h2 class="section-title">عايز تعمل إيه؟</h2>
-  <div class="card">
-    <p class="small" style="margin-top:0">اختار المهمة، وهنقولك الخطوات على حسب ماركة راوترك. أسماء القوائم ممكن تختلف شوية حسب الموديل.</p>
-    <div class="r-tasks" id="rTasks" role="group" aria-label="مهام الراوتر الشائعة"></div>
-    <div id="rTaskDetail"></div>
-  </div>
+    <section class="card r-tool" id="rToolQr">
+      <h3 class="r-tool-title">كود QR للواي فاي</h3>
+      <p class="small">ده هيعمل إيه؟ اللي يصوّر الكود بكاميرا الموبايل يتصل بالشبكة على طول، من غير ما يكتب الباسورد.</p>
+      <label for="rSsid">اسم الشبكة</label>
+      <input id="rSsid" type="text" autocomplete="off" placeholder="اسم شبكة الواي فاي بتاعتك">
+      <label for="rSecurity">نوع الحماية</label>
+      <select id="rSecurity">
+        <option value="WPA">WPA / WPA2 / WPA3 (الأشيع)</option>
+        <option value="WEP">WEP (قديم)</option>
+        <option value="nopass">من غير باسورد</option>
+      </select>
+      <div id="rQrPassWrap">
+        <label for="rQrPass">باسورد الواي فاي</label>
+        <input id="rQrPass" type="text" dir="ltr" autocomplete="off" placeholder="باسورد الشبكة الحالي">
+      </div>
+      <label class="check" for="rHidden"><input id="rHidden" type="checkbox"> الشبكة مخفية</label>
+      <p><button class="primary" id="rMakeQr" type="button">اعمل الكود</button></p>
+      <div class="r-qr hidden" id="rQrWrap">
+        <canvas id="rQrCanvas" width="288" height="288" aria-label="كود QR للاتصال بالواي فاي"></canvas>
+        <p class="small" id="rQrCaption"></p>
+        <button id="rDownloadQr" type="button">نزّل صورة الكود</button>
+      </div>
+      <p class="small">الكود بيترسم على جهازك بس. الباسورد ما بيتبعتش لأي سيرفر، ومش بيتحفظ غير لو اخترت الحفظ بنفسك.</p>
+    </section>
 
-  <h2 class="section-title">باسورد واي فاي قوي</h2>
-  <div class="card">
-    <label for="rPassLen">طول الباسورد: <span id="rPassLenVal">16</span> حرف</label>
-    <input id="rPassLen" type="range" min="12" max="32" step="1" value="16">
-    <label class="check" for="rPassLetters"><input id="rPassLetters" type="checkbox" checked> حروف كبيرة وصغيرة</label>
-    <label class="check" for="rPassNumbers"><input id="rPassNumbers" type="checkbox" checked> أرقام</label>
-    <label class="check" for="rPassSymbols"><input id="rPassSymbols" type="checkbox"> رموز</label>
-    <p><button class="primary" id="rGenPass" type="button">اعمل باسورد جديد</button></p>
-    <label for="rPassOut">الباسورد</label>
-    <input id="rPassOut" type="text" dir="ltr" readonly placeholder="دوس «اعمل باسورد جديد»">
-    <p class="small" id="rPassStrength"></p>
-    <div class="grid">
-      <button id="rCopyPass" type="button">انسخ الباسورد</button>
-      <button id="rUsePassQr" type="button">استخدمه في كود QR</button>
-    </div>
-    <p class="small">الباسورد بيتعمل على جهازك بس، ومش بيتبعت ولا بيتحفظ في أي مكان.</p>
-  </div>
+    <section class="card r-tool" id="rToolDevices">
+      <h3 class="r-tool-title">أجهزتي اللي أعرفها</h3>
+      <p class="small">ده هيعمل إيه؟ سجّل أجهزة بيتك هنا، وقارنها بقائمة الراوتر عشان تلاحظ أي جهاز غريب. القائمة على جهازك بس.</p>
+      <label for="rDevName">اسم الجهاز</label>
+      <input id="rDevName" type="text" placeholder="مثال: موبايل أحمد">
+      <label for="rDevMac">عنوان MAC (اختياري)</label>
+      <input id="rDevMac" type="text" dir="ltr" autocomplete="off" placeholder="AA:BB:CC:DD:EE:FF">
+      <label for="rDevNote">ملاحظة (اختياري)</label>
+      <input id="rDevNote" type="text" placeholder="أي ملاحظة تفتكرها بيه">
+      <p><button class="primary" id="rAddDevice" type="button">ضيف الجهاز</button></p>
+      <div id="rDevices"></div>
+    </section>
 
-  <h2 class="section-title">كود QR للواي فاي</h2>
-  <div class="card">
-    <p class="small" style="margin-top:0">اعمل كود، واللي يصوّره بكاميرا الموبايل يتصل بالشبكة على طول من غير ما يكتب الباسورد.</p>
-    <label for="rSsid">اسم الشبكة (SSID)</label>
-    <input id="rSsid" type="text" autocomplete="off" placeholder="اسم شبكة الواي فاي بتاعتك">
-    <label for="rSecurity">نوع الحماية</label>
-    <select id="rSecurity">
-      <option value="WPA">WPA / WPA2 / WPA3 (الأشيع)</option>
-      <option value="WEP">WEP (قديم)</option>
-      <option value="nopass">من غير باسورد</option>
-    </select>
-    <div id="rQrPassWrap">
-      <label for="rQrPass">باسورد الواي فاي</label>
-      <input id="rQrPass" type="text" dir="ltr" autocomplete="off" placeholder="باسورد الشبكة الحالي">
-    </div>
-    <label class="check" for="rHidden"><input id="rHidden" type="checkbox"> الشبكة مخفية</label>
-    <p><button class="primary" id="rMakeQr" type="button">اعمل الكود</button></p>
-    <div class="r-qr hidden" id="rQrWrap">
-      <canvas id="rQrCanvas" width="288" height="288" aria-label="كود QR للاتصال بالواي فاي"></canvas>
-      <p class="small" id="rQrCaption"></p>
-      <button id="rDownloadQr" type="button">نزّل صورة الكود</button>
-    </div>
-    <p class="small">الكود بيترسم على جهازك بس. الباسورد ما بيتبعتش لأي سيرفر، ومش بيتحفظ غير لو اخترت الحفظ بنفسك تحت.</p>
-  </div>
+    <section class="card r-tool" id="rToolSpeed">
+      <h3 class="r-tool-title">قيس سرعتك الأول</h3>
+      <p class="small">ده هيعمل إيه؟ هيفتح موقع قياس السرعة في صفحة جديدة، عشان تعرف سرعتك قبل ما تحدّد حاجة.</p>
+      <div class="grid">
+        <button id="rSpeedFast" type="button">قياس السرعة: Fast</button>
+        <button id="rSpeedTest" type="button">قياس السرعة: Speedtest</button>
+      </div>
+      <p class="small">النتيجة بتتأثر ببعدك عن الراوتر وعدد الأجهزة المتصلة.</p>
+    </section>
 
-  <h2 class="section-title">أجهزتي وملاحظاتي</h2>
-  <div class="card">
-    <p class="small" style="margin-top:0">سجّل الأجهزة اللي تعرفها عشان تلاحظ أي جهاز غريب على شبكتك. القائمة دي محفوظة على جهازك بس.</p>
-    <label for="rDevName">اسم الجهاز</label>
-    <input id="rDevName" type="text" placeholder="مثال: موبايل أحمد">
-    <label for="rDevMac">عنوان MAC (اختياري)</label>
-    <input id="rDevMac" type="text" dir="ltr" autocomplete="off" placeholder="AA:BB:CC:DD:EE:FF">
-    <label for="rDevNote">ملاحظة (اختياري)</label>
-    <input id="rDevNote" type="text" placeholder="أي ملاحظة تفتكرها بيه">
-    <p><button class="primary" id="rAddDevice" type="button">ضيف الجهاز</button></p>
-    <div id="rDevices"></div>
-  </div>
-
-  <h2 class="section-title">الحفظ على جهازك</h2>
-  <div class="card">
-    <p class="small" style="margin-top:0">الحفظ اختياري. لو دوست «احفظ»، هنحفظ الماركة والعنوان واسم الشبكة على الجهاز ده بس عشان تلاقيهم جاهزين المرة الجاية.</p>
-    <label class="check" for="rSavePass"><input id="rSavePass" type="checkbox"> احفظ باسورد الواي فاي كمان على جهازي</label>
-    <p><button class="primary" id="rSavePrefs" type="button">احفظ اختياراتي على جهازي</button></p>
-    <button id="rClearPrefs" type="button">امسح كل المحفوظ على الجهاز</button>
-    <p class="small" id="rPrefsMsg"></p>
-  </div>
-
-  <h2 class="section-title">نصايح أمان سريعة</h2>
-  <div class="card">
-    <ul class="r-tips">
-      <li>غيّر باسورد دخول الراوتر الافتراضي، وخليه مختلف عن باسورد الواي فاي.</li>
-      <li>استخدم حماية WPA2 أو WPA3، واقفل WPS لو مش محتاجه.</li>
-      <li>باسورد الواي فاي يكون طويل ومش اسمك ولا رقم موبايلك.</li>
-      <li>قبل أي تعديل كبير، اعمل نسخة احتياطية من إعدادات الراوتر.</li>
-      <li>لو شكيت في جهاز غريب، غيّر باسورد الواي فاي ووصّل أجهزتك من جديد.</li>
-    </ul>
+    <section class="card r-tool" id="rToolTips">
+      <h3 class="r-tool-title">نصايح أمان سريعة</h3>
+      <ul class="r-tips">
+        <li>غيّر باسورد دخول الراوتر الافتراضي، وخليه مختلف عن باسورد الواي فاي.</li>
+        <li>استخدم حماية WPA2 أو WPA3، واقفل WPS لو مش محتاجه.</li>
+        <li>باسورد الواي فاي يكون طويل ومش اسمك ولا رقم موبايلك.</li>
+        <li>قبل أي تعديل كبير، اعمل نسخة احتياطية من إعدادات الراوتر.</li>
+        <li>لو شكيت في جهاز غريب، غيّر باسورد الواي فاي ووصّل أجهزتك من جديد.</li>
+      </ul>
+    </section>
   </div>
   </section>
 
@@ -928,64 +965,69 @@ var ROUTER_BRANDS={
     system:'دور على قسم اسمه System أو Administration أو Maintenance'}
 };
 var ROUTER_TASKS=[
- {id:'wifi-pass',title:'غيّر اسم وباسورد الواي فاي',area:'wifi',steps:[
+ {id:'wifi-pass',title:'غيّر اسم الشبكة والباسورد',desc:'اسم وباسورد جداد للواي فاي',icon:'wifi',tools:'rToolPass,rToolQr',main:true,what:'هيغيّر اسم شبكتك وباسوردها، فاللي معاه الباسورد القديم مش هيعرف يدخل تاني.',area:'wifi',steps:[
    'افتح صفحة الراوتر من الزرار اللي فوق، وسجّل دخول ببيانات الملصق اللي تحت الراوتر لو لسه ما غيرتهاش.',
    '{wifi}.',
    'غيّر اسم الشبكة (SSID) لاسم واضح، وحط باسورد قوي 12 حرف على الأقل. تقدر تعمل واحد من مولّد الباسورد تحت.',
    'اتأكد إن الحماية WPA2 أو WPA3، وبعدين احفظ (Save / Apply).',
    'الشبكة هتفصل لحظة، وصّل أجهزتك تاني بالاسم والباسورد الجديدين.'],
   warn:'كل الأجهزة هتحتاج الباسورد الجديد، فخليه معاك قبل ما تحفظ.'},
- {id:'hide',title:'اخفي الشبكة',area:'wifi',steps:[
+ {id:'hide',title:'اخفي اسم الشبكة',desc:'الشبكة ما تظهرش في البحث',icon:'eye',tools:'',main:false,what:'اسم شبكتك مش هيظهر في قائمة الشبكات، وهتوصل بيها بكتابة اسمها بنفسك.',area:'wifi',steps:[
    'افتح صفحة الراوتر وسجّل دخول.',
    '{wifi}.',
    'دور على اختيار اسمه Hide SSID أو Broadcast SSID وشيل علامة الإظهار (أو فعّل الإخفاء حسب الموديل).',
    'احفظ، وبعدها الشبكة مش هتظهر في البحث، وهتوصل بيها يدويًا بكتابة اسمها.'],
   warn:'إخفاء الشبكة مش حماية حقيقية لوحده؛ الباسورد القوي أهم.'},
- {id:'guest',title:'شبكة ضيوف',area:'wifi',steps:[
+ {id:'guest',title:'شبكة للضيوف',desc:'نت للضيوف من غير باسوردك الأساسي',icon:'people',tools:'rToolQr',main:true,what:'هيعمل شبكة لوحدها للضيوف بباسورد مختلف، فباسوردك الأساسي يفضل معاك انت بس.',area:'wifi',steps:[
    'افتح صفحة الراوتر وسجّل دخول.',
    '{wifi}، ودور على اختيار اسمه Guest Network.',
    'فعّله، وحط له اسم وباسورد مختلفين عن شبكتك الأساسية.',
    'لو فيه اختيار لعزل الضيوف عن أجهزتك (AP Isolation) فعّله.'],
   warn:'مش كل الموديلات فيها شبكة ضيوف؛ لو ما لقيتهاش فالموديل غالبًا ما يدعمهاش.'},
- {id:'block',title:'احظر جهاز غريب',area:'devices',steps:[
+ {id:'block',title:'الأجهزة المتصلة',desc:'شوف مين متصل واحظر الغريب',icon:'devices',tools:'rToolDevices',main:true,what:'هتشوف الأجهزة اللي على شبكتك دلوقتي، وتقدر تمنع أي جهاز ما تعرفوش.',area:'devices',steps:[
    'افتح صفحة الراوتر وسجّل دخول.',
    '{devices}، وشوف الأجهزة المتصلة وعناوين MAC بتاعتها.',
    'قارنها بقائمة «أجهزتي» اللي مسجلها تحت، وأي جهاز ما تعرفوش انسخ عنوان MAC بتاعه.',
    'دور في إعدادات الواي فاي على MAC Filtering أو Access Control، وضيف العنوان في قائمة الحظر (Blacklist / Deny)، واحفظ.'],
   warn:'أقوى حل لو فيه جهاز غريب فعلًا: غيّر باسورد الواي فاي، وكده كل الأجهزة هتتفصل وتتصل من جديد بالباسورد الجديد.'},
- {id:'speed-limit',title:'حدّد سرعة جهاز',area:'devices',steps:[
+ {id:'speed-limit',title:'حدّد السرعة',desc:'قلّل سرعة جهاز معين',icon:'gauge',tools:'rToolSpeed',main:true,what:'هيحدد أقصى سرعة لجهاز معين، عشان ما ياكلش النت كله من باقي البيت.',area:'devices',steps:[
    'افتح صفحة الراوتر وسجّل دخول.',
    '{devices} واعرف عنوان IP أو MAC للجهاز اللي عايز تحدده.',
    'دور على قسم اسمه QoS أو Bandwidth Control أو Speed Limit.',
    'ضيف قاعدة للجهاز وحدد أقصى سرعة تحميل ورفع، واحفظ.'],
   warn:'مش كل الموديلات بتدعم تحديد السرعة لكل جهاز؛ لو القسم مش موجود فالموديل غالبًا ما يدعمهاش.'},
- {id:'restart',title:'إعادة تشغيل الراوتر',area:'system',steps:[
+ {id:'restart',title:'إعادة تشغيل الراوتر',desc:'حل سريع لو النت علّق',icon:'restart',tools:'',main:true,what:'هيطفي الراوتر ويشغّله من جديد، وده بيحل تعليق كتير. النت هيفصل دقيقتين.',area:'system',steps:[
    'افتح صفحة الراوتر وسجّل دخول.',
    '{system}.',
    'دور على اختيار اسمه Reboot أو Restart ودوسه، واستنى دقيقتين لحد ما اللمبات تثبت.'],
   warn:'تقدر كمان تفصل الكهربا 30 ثانية وتوصلها تاني، ودي أبسط طريقة.'},
- {id:'backup',title:'نسخة احتياطية للإعدادات',area:'system',steps:[
+ {id:'backup',title:'نسخة احتياطية',desc:'احفظ إعداداتك قبل أي تعديل',icon:'save',tools:'',main:false,what:'هينزّل ملف فيه إعدادات راوترك، ترجع بيه بسرعة لو حاجة باظت.',area:'system',steps:[
    'افتح صفحة الراوتر وسجّل دخول.',
    '{system}.',
    'دور على اختيار اسمه Backup أو Export Configuration ونزّل ملف الإعدادات.',
    'احفظ الملف في مكان آمن، وترجعه من نفس المكان باختيار Restore أو Import.'],
   warn:'اعمل النسخة قبل أي تعديل كبير أو تحديث، عشان ترجع بسرعة لو حاجة باظت.'},
- {id:'update',title:'تحديث الراوتر',area:'system',steps:[
+ {id:'update',title:'تحديث الراوتر',desc:'أحدث نسخة من الشركة',icon:'update',tools:'',main:false,what:'هيحدّث برنامج الراوتر نفسه، وده بيصلح مشاكل وبيقفل ثغرات.',area:'system',steps:[
    'اعمل نسخة احتياطية من الإعدادات الأول.',
    'افتح صفحة الراوتر وسجّل دخول.',
    '{system}، ودور على اختيار اسمه Firmware Upgrade أو Update.',
    'لو فيه تحديث تلقائي فعّله، أو نزّل التحديث من موقع الشركة المصنعة لنفس موديلك بالحرف وارفعه من نفس الصفحة.'],
   warn:'ما تفصلش الكهربا أثناء التحديث، وما تستخدمش ملف تحديث لموديل تاني.'},
- {id:'admin-pass',title:'غيّر باسورد دخول الراوتر',area:'system',steps:[
+ {id:'admin-pass',title:'باسورد دخول الراوتر',desc:'غيّر باسورد صفحة الإعدادات',icon:'lock',tools:'',main:false,what:'هيغيّر الباسورد اللي بتدخل بيه صفحة إعدادات الراوتر، وده غير باسورد الواي فاي.',area:'system',steps:[
    'افتح صفحة الراوتر وسجّل دخول بالبيانات الحالية.',
    '{system}، ودور على اختيار اسمه Change Password أو Account Management.',
    'حط باسورد جديد قوي ومختلف عن باسورد الواي فاي، واحفظه في مكان آمن عندك.'],
   warn:'لو نسيت باسورد الدخول، الحل غالبًا إعادة ضبط المصنع من زرار Reset، وده بيمسح كل الإعدادات.'},
- {id:'wps',title:'اقفل WPS',area:'wifi',steps:[
+ {id:'wps',title:'اقفل WPS',desc:'أمان أكتر لشبكتك',icon:'shield',tools:'',main:false,what:'هيقفل خاصية الاتصال بزرار WPS، لأنها ممكن تتستغل للدخول على شبكتك.',area:'wifi',steps:[
    'افتح صفحة الراوتر وسجّل دخول.',
    '{wifi}، ودور على اختيار اسمه WPS.',
    'اقفله (Disable) واحفظ.'],
   warn:'WPS بيسهّل الاتصال بزرار، بس قفله أأمن لشبكتك.'}
+ ,{id:'advanced',title:'إعدادات متقدمة',desc:'إخفاء الشبكة والتحديث والأمان',icon:'gear',tools:'rToolTips',main:true,
+  what:'حاجات إضافية لو محتاجها: إخفاء الشبكة، قفل WPS، نسخة احتياطية، تحديث الراوتر، وتغيير باسورد دخول الإعدادات.',
+  area:'system',steps:[
+   'اختار الحاجة اللي عايزها من الأزرار اللي تحت، وهنوريك خطواتها على حسب نوع راوترك.'],
+  warn:'ما تغيّرش حاجة مش فاهمها؛ ولو هتعدّل تعديل كبير اعمل نسخة احتياطية الأول.'}
 ];
 var routerInited=false,routerTaskId=null;
 function routerBrand(){return ROUTER_BRANDS[$('rBrand').value]||ROUTER_BRANDS.other;}
@@ -995,25 +1037,70 @@ function renderGateways(){
     return '<button type="button" class="r-chip'+(g===$('rGateway').value?' active':'')+'" data-gateway="'+esc(g)+'">'+esc(g)+'</button>';
   }).join('');
 }
-function renderTasks(activeId){
-  $('rTasks').innerHTML=ROUTER_TASKS.map(function(t){
-    return '<button type="button" class="r-task'+(t.id===activeId?' active':'')+'" data-task="'+t.id+'">'+esc(t.title)+'</button>';
+var ROUTER_ICONS={
+ wifi:'<path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+ devices:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 5.6M18.5 15.3c1.6.7 2.5 2.2 2.5 4.7"/>',
+ restart:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/>',
+ gauge:'<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.5-4.5"/><path d="M3 19h18"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+ eye:'<path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
+ shield:'<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+ save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+ update:'<path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 19h16"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1" fill="currentColor"/>'
+};
+function routerIcon(name){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ROUTER_ICONS[name]||ROUTER_ICONS.gear)+'</svg>';
+}
+function renderTasks(){
+  $('rTasks').innerHTML=ROUTER_TASKS.filter(function(t){return t.main;}).map(function(t){
+    return '<button type="button" class="r-task" data-task="'+t.id+'">'+routerIcon(t.icon)+
+      '<strong>'+esc(t.title)+'</strong><span>'+esc(t.desc)+'</span></button>';
   }).join('');
+}
+function parkTools(){
+  var park=$('rToolPark');
+  ['rToolPass','rToolQr','rToolDevices','rToolSpeed','rToolTips'].forEach(function(id){
+    if($(id))park.appendChild($(id));
+  });
 }
 function showTask(id){
   var t=null;ROUTER_TASKS.forEach(function(x){if(x.id===id)t=x;});
   if(!t)return;
   routerTaskId=id;
-  renderTasks(id);
   var b=routerBrand();
-  var steps=t.steps.map(function(s){
-    return '<li>'+esc(s.replace('{wifi}',b.wifi).replace('{devices}',b.devices).replace('{system}',b.system))+'</li>';
+  var steps=t.steps.map(function(step){
+    return '<li>'+esc(step.replace('{wifi}',b.wifi).replace('{devices}',b.devices).replace('{system}',b.system))+'</li>';
   }).join('');
-  $('rTaskDetail').innerHTML='<h3 class="section-title">'+esc(t.title)+' — '+esc(b.name)+'</h3>'+
+  var subs='';
+  if(id==='advanced'){
+    subs='<div class="r-subtasks">'+ROUTER_TASKS.filter(function(x){return !x.main;}).map(function(x){
+      return '<button type="button" data-subtask="'+x.id+'">'+esc(x.title)+'</button>';
+    }).join('')+'</div>';
+  }
+  $('rTaskDetail').innerHTML='<h2 class="section-title" style="margin-top:0">'+esc(t.title)+'</h2>'+
+    '<p class="r-what"><strong>ده هيعمل إيه؟</strong> '+esc(t.what)+'</p>'+
+    '<p class="small">الخطوات دي على حسب راوترك: '+esc(b.name)+'، وأسماء القوائم ممكن تختلف حاجة بسيطة حسب الموديل.</p>'+
     '<ol class="r-steps">'+steps+'</ol>'+
+    subs+
     (t.warn?'<p class="r-warn">'+esc(t.warn)+'</p>':'')+
     '<p><button class="primary" id="rTaskOpen" type="button">افتح صفحة الراوتر وكمل من هناك</button></p>';
   $('rTaskOpen').onclick=openGateway;
+  parkTools();
+  (t.tools?t.tools.split(','):[]).forEach(function(toolId){
+    if($(toolId))$('rToolSlot').appendChild($(toolId));
+  });
+  $('rHome').classList.add('hidden');
+  $('rTaskView').classList.remove('hidden');
+  document.querySelector('main').scrollTop=0;
+}
+function showRouterHome(){
+  routerTaskId=null;
+  parkTools();
+  $('rTaskView').classList.add('hidden');
+  $('rHome').classList.remove('hidden');
+  document.querySelector('main').scrollTop=0;
 }
 function validGateway(g){
   return /^(\d{1,3}\.){3}\d{1,3}$/.test(g)||/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(g);
@@ -1036,11 +1123,13 @@ function copyText(t,okMsg){
   }
 }
 function updateOnline(){
-  $('rOnline').textContent=navigator.onLine?'متصل':'غير متصل';
+  $('rOnline').textContent=navigator.onLine?'النت متصل':'مفيش نت دلوقتي';
   var c=navigator.connection;
+  var ssid=$('rSsid')?$('rSsid').value.trim():'';
+  $('rHeroNet').textContent=ssid?('شبكتك: '+ssid):'اسم الشبكة هيظهر هنا لو حفظته على جهازك';
   if(c&&(c.effectiveType||c.downlink)){
     $('rConnType').textContent=(c.effectiveType||'')+(c.downlink?' · سرعة تقريبية '+c.downlink+' ميجا':'');
-  }else{$('rConnType').textContent='المتصفح ما بيقولش النوع';}
+  }else{$('rConnType').textContent='راوترك: '+routerBrand().name;}
 }
 function pingCheck(){
   updateOnline();
@@ -1319,7 +1408,7 @@ function savePrefs(){
   try{
     localStorage.setItem(ROUTER_PREFS_KEY,JSON.stringify(prefs));
     $('rPrefsMsg').textContent='اتحفظت اختياراتك على الجهاز ده بس'+($('rSavePass').checked?'، وباسورد الواي فاي معاها زي ما اخترت.':'. الباسورد ما اتحفظش.');
-    msg('اتحفظت اختياراتك على جهازك.');
+    updateOnline();msg('اتحفظت اختياراتك على جهازك.');
   }catch(e){msg('الحفظ ما نفعش على الجهاز ده.',true);}
 }
 function loadPrefs(){
@@ -1338,12 +1427,12 @@ function initRouter(){
   if(routerInited)return;routerInited=true;
   loadPrefs();
   if(!$('rGateway').value)$('rGateway').value=routerBrand().gateways[0];
-  renderGateways();renderTasks(null);renderDevices();updateOnline();
+  renderGateways();renderTasks();renderDevices();updateOnline();
   $('rQrPassWrap').classList.toggle('hidden',$('rSecurity').value==='nopass');
   $('backHomeRouter').onclick=showHome;
   $('rBrand').onchange=function(){
     $('rGateway').value=routerBrand().gateways[0];
-    renderGateways();
+    renderGateways();updateOnline();
     if(routerTaskId)showTask(routerTaskId);
   };
   $('rGateways').addEventListener('click',function(ev){
@@ -1361,6 +1450,11 @@ function initRouter(){
     var b=ev.target.closest&&ev.target.closest('[data-task]');
     if(b)showTask(b.dataset.task);
   });
+  $('rBackTasks').onclick=showRouterHome;
+  $('rTaskDetail').addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-subtask]');
+    if(b)showTask(b.dataset.subtask);
+  });
   $('rPassLen').addEventListener('input',function(){$('rPassLenVal').textContent=$('rPassLen').value;});
   $('rGenPass').onclick=function(){
     var p=genPassword();if(!p)return;
@@ -1373,7 +1467,7 @@ function initRouter(){
     $('rQrPassWrap').classList.remove('hidden');
     $('rQrPass').value=$('rPassOut').value;
     msg('حطينا الباسورد في خانة كود QR. ما تنساش تغيّره في الراوتر نفسه الأول.');
-    $('rSsid').scrollIntoView({behavior:'smooth',block:'center'});
+    $('rToolQr').scrollIntoView({behavior:'smooth',block:'start'});
   };
   $('rSecurity').onchange=function(){
     $('rQrPassWrap').classList.toggle('hidden',$('rSecurity').value==='nopass');
