@@ -129,7 +129,7 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
     </div>
     <h2>المصادر</h2>
     <div class="card" id="sources"><p class="small">لسه مفيش أسعار — دوس ريفريش فوق.</p></div>
-    <p class="small">الأسعار المعروضة متوسط المصادر المتاحة، واسترشادية مش عرض بيع أو شراء.</p>
+    <p class="small">سعر العملة من أحدث مصدر وقت ما تدوس ريفريش، وكل مصدر مكتوب لوحده بوقته فوق. المركزي رسمي يومي للمقارنة بس. الأسعار استرشادية مش عرض بيع أو شراء.</p>
     </details>
   </section>
 
@@ -278,7 +278,6 @@ function egpPerUnit(code){
     if(localStorage.getItem('dahab-making')==='1'){
       if(code==='g21')v+=64.41*1.14; else if(code==='g18')v+=96.64*1.14;}
     return v;}
-  if(prices&&prices.cbeRates&&prices.cbeRates[code])return prices.cbeRates[code];
   if(!prices||!prices.rates[code])return 0;
   return prices.rates.EGP/prices.rates[code];
 }
@@ -313,7 +312,7 @@ function render(){
   }).join('');
   var _ch=CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
-    var src=(prices.cbeRates&&prices.cbeRates[c[0]])?'البنك المركزي المصري':'متوسط ExchangeRate-API وCurrency-API';
+    var src=prices.curSource||'مصادر العملات';
     var at=prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';
     return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">'+src+' · '+at+'</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
@@ -331,17 +330,17 @@ function renderMeta(g21v){
     +'<span class="chip">آخر تحديث '+timeStr(prices.at)+(prices.stale?' · آخر سعر محفوظ':'')+'</span><span class="chip">التحديث بالريفريش بس</span>';
   var usd=egpPerUnit('USD');
   $('usdHome').textContent=fmt(usd,2)+' ج.م';
-  $('usdMeta').textContent=((prices.cbeRates&&prices.cbeRates.USD)?'البنك المركزي المصري':'متوسط مصادر العملات')+' · '+timeStr(prices.curAt);
-  var setStatus=function(key,at,label){
+  $('usdMeta').textContent=(prices.curSource||'مصادر العملات')+' · '+timeStr(prices.curAt);
+  var setStatus=function(key,at,label,mins){
     document.querySelectorAll('[data-status="'+key+'"]').forEach(function(el){
-      var fresh=at&&(Date.now()-new Date(at).getTime()<15*60000)&&!prices.stale;
+      var fresh=at&&(Date.now()-new Date(at).getTime()<(mins||15)*60000)&&!prices.stale;
       el.innerHTML='<span class="dot'+(fresh?'':' stale')+'"></span><span>'+label+': آخر تحديث '
         +timeStr(at)+(prices.stale?' · آخر سعر محفوظ':'')+'</span>';});
   };
   var goldAt=(prices.sources||[]).filter(function(x){return x.kind==='sagha'||x.kind==='gold';})
     .map(function(x){return x.at;}).sort().pop()||prices.at;
   setStatus('gold',goldAt,'الدهب');
-  setStatus('cur',prices.curAt,'العملات');
+  setStatus('cur',prices.curAt,'العملات',75);
   setStatus('btc',goldAt,'سبائك BTC للدهب');
 }
 function spreadRow(name,buy,sell,unit,note){
@@ -362,7 +361,7 @@ function renderSpreads(){
   CUR.forEach(function(c){
     var bs=prices.cbeBS&&prices.cbeBS[c[0]];
     if(bs)rows.push(spreadRow(c[1],bs[0],bs[1],'ج.م','البنك المركزي المصري'));
-    else rows.push(spreadRow(c[1],null,egpPerUnit(c[0]),'ج.م','متوسط مصادر العملات'));
+    else rows.push(spreadRow(c[1],null,egpPerUnit(c[0]),'ج.م',prices.curSource||'مصادر العملات'));
   });
   ['btc_coin_1','btc_bar_10'].forEach(function(code){var x=btcProduct(code);
     rows.push(spreadRow(x[1],btcSell(x),btcBuy(x),'ج.م','مصنعية BTC '+fmt(btcMaking(x))+' ج.م/جرام'));});
@@ -586,7 +585,7 @@ function cbeSource(){
       });
       if(!out.USD||out.USD<20||out.USD>200)throw new Error('cbe parse');
       if(out.JPY&&out.JPY>5)out.JPY=out.JPY/100;
-      return{kind:'cbe',name:'البنك المركزي المصري',egpRates:out,at:new Date().toISOString()};
+      return{kind:'cbe',name:'البنك المركزي المصري (رسمي يومي)',egpRates:out,at:new Date().toISOString()};
     }).catch(function(){return attempt(i+1);});
   }
   return attempt(0);
@@ -598,22 +597,26 @@ function loadPrices(){
   $('refresh').disabled=true;
   $('refreshLabel').textContent='بيحدّث…';
   $('updated').textContent='بنحدّث الأسعار…';
-  var ok=[],pending=8,shown=false;
+  var ok=[],pending=0,shown=false;
   function tryShow(final){
     var golds=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;});
     var curs=ok.filter(function(x){return x.kind==='cur'&&x.rates&&x.rates.EGP;});
     if(golds.length&&curs.length){
+      var sorted=curs.filter(function(c){return c.rates.EGP>20&&c.rates.EGP<200&&new Date(c.at).getTime()<Date.now()+15*60000;})
+        .sort(function(a,b){return new Date(b.at)-new Date(a.at);});
+      if(!sorted.length)sorted=curs;
+      var egpVals=sorted.map(function(c){return c.rates.EGP;}).sort(function(a,b){return a-b;});
+      var med=egpVals[Math.floor(egpVals.length/2)];
+      var primary=sorted.filter(function(c){return Math.abs(c.rates.EGP-med)/med<0.03;})[0]||sorted[0];
       var rates={};
-      curs.forEach(function(c){Object.keys(c.rates).forEach(function(k){
-        if(typeof c.rates[k]==='number'){(rates[k]=rates[k]||[]).push(c.rates[k]);}});});
-      Object.keys(rates).forEach(function(k){rates[k]=avg(rates[k]);});
+      [primary].concat(sorted).forEach(function(c){Object.keys(c.rates).forEach(function(k){
+        if(rates[k]==null&&typeof c.rates[k]==='number'&&c.rates[k]>0)rates[k]=c.rates[k];});});
       var ounceAvg=avg(golds.map(function(g){return g.ounce;}));
       var theo21=ounceAvg/31.1034768*rates.EGP*21/24;
       var saghas=ok.filter(function(x){return x.kind==='sagha'&&x.g21>0&&Math.abs(x.g21-theo21)/theo21<0.15;});
       var premiumAuto=saghas.length?(avg(saghas.map(function(x){return x.g21;}))/theo21-1)*100:null;
       var cbe=ok.filter(function(x){return x.kind==='cbe'&&x.egpRates&&x.egpRates.USD;})[0];
-      if(cbe)rates.EGP=cbe.egpRates.USD;
-      prices={cbeRates:cbe?cbe.egpRates:null,cbeBS:cbe?(cbe.egpRates._bs||null):null,curAt:cbe?cbe.at:(curs[0]&&curs[0].at),ounceUsd:ounceAvg,premiumAuto:premiumAuto,premiumSources:saghas.map(function(x){return x.name;}),premiumAt:saghas.length?saghas[saghas.length-1].at:null,rates:rates,
+      prices={cbeRates:cbe?cbe.egpRates:null,cbeBS:cbe?(cbe.egpRates._bs||null):null,curAt:primary.at,curSource:primary.name,ounceUsd:ounceAvg,premiumAuto:premiumAuto,premiumSources:saghas.map(function(x){return x.name;}),premiumAt:saghas.length?saghas[saghas.length-1].at:null,rates:rates,
         at:new Date().toISOString(),sources:ok.slice()};
       try{localStorage.setItem('dahab-prices',JSON.stringify(prices));}catch(e){}
       render();shown=true;
@@ -628,10 +631,26 @@ function loadPrices(){
     fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
     fetchJson('https://xaus.com/api/v1/spot').then(function(d){return{kind:'gold',name:'XAUS',ounce:d.spot_usd_oz,at:d.updated_at||new Date().toISOString()};}),
     fetchJson('https://api.goldprice.dev/v1/spot/XAU').then(function(d){return{kind:'gold',name:'GoldPrice.dev (متأخر 15 دقيقة)',ounce:parseFloat(d.price),at:d.computed_at};}),
-    fetchJson('https://open.er-api.com/v6/latest/USD').then(function(d){return{kind:'cur',name:'ExchangeRate-API',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
-    fetchJson('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json').then(function(d){
+    fetchJson('https://open.er-api.com/v6/latest/USD').then(function(d){return{kind:'cur',name:'ExchangeRate-API (يومي)',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
+    fetchJson('https://latest.currency-api.pages.dev/v1/currencies/usd.json').then(function(d){
       var rates={};Object.keys(d.usd).forEach(function(k){rates[k.toUpperCase()]=d.usd[k];});
-      return{kind:'cur',name:'Currency-API',rates:rates,at:d.date+'T00:00:00Z'};}),
+      return{kind:'cur',name:'Currency-API (يومي)',rates:rates,at:d.date+'T00:00:00Z'};}),
+    fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=egp,eur,gbp,sar,aed,kwd,qar,chf,cny,try,jpy,usd&include_last_updated_at=true').then(function(d){
+      var t=d.tether;if(!t||!(t.egp>20&&t.egp<200)||!(t.usd>0.95&&t.usd<1.05))throw new Error('gecko');
+      var rates={USD:1};['EGP','EUR','GBP','SAR','AED','KWD','QAR','CHF','CNY','TRY','JPY'].forEach(function(k){
+        var v=t[k.toLowerCase()];if(typeof v==='number'&&v>0)rates[k]=v/t.usd;});
+      return{kind:'cur',name:'CoinGecko — تيثر ≈ دولار (لحظي)',rates:rates,at:new Date(t.last_updated_at*1000).toISOString()};}),
+    fetchJson('https://api.exchangerate.fun/latest').then(function(d){
+      if(!d.rates||!d.rates.EGP)throw new Error('fun');
+      return{kind:'cur',name:'ExchangeRate.fun (كل ساعة)',rates:d.rates,at:new Date(d.timestamp*1000).toISOString()};}),
+    fetchJson('https://www.floatrates.com/daily/usd.json').then(function(d){
+      var rates={USD:1};Object.keys(d).forEach(function(k){var v=parseFloat(d[k].rate);if(v>0)rates[k.toUpperCase()]=v;});
+      if(!rates.EGP||!d.egp)throw new Error('float');
+      return{kind:'cur',name:'FloatRates',rates:rates,at:new Date(d.egp.date).toISOString()};}),
+    fetchJson('https://api.frankfurter.dev/v2/rates?base=usd&quotes=egp,eur,gbp,sar,aed,kwd,qar,chf,cny,try,jpy').then(function(d){
+      var rates={USD:1},date=null;(Array.isArray(d)?d:[]).forEach(function(x){rates[x.quote]=x.rate;date=x.date;});
+      if(!rates.EGP||!date)throw new Error('frank');
+      return{kind:'cur',name:'Frankfurter (يومي)',rates:rates,at:date+'T00:00:00Z'};}),
     saghaSource('EgyGold (صاغة مصر)','https://egy.gold/gold/21',function(t){
       var s=t.match(/بيع\s*([0-9][0-9,]{3,})\s*جنيه/);
       var b=t.match(/شراء\s*([0-9][0-9,]{3,})/);
@@ -644,6 +663,7 @@ function loadPrices(){
       return m?{g21:parseFloat(m[1].replace(/,/g,''))}:null;}),
     cbeSource()
   ];
+  pending=jobs.length;
   jobs.forEach(function(j){
     j.then(function(v){if(v)ok.push(v);},function(){}).then(function(){pending--;tryShow(pending===0);});
   });
