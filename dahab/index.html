@@ -70,7 +70,7 @@ input,select{width:100%;min-height:52px;border:1px solid var(--line);border-radi
   <section id="tab-prices">
     <div class="hero">
       <div class="label">جرام الدهب عيار 21</div>
-      <div class="balance" id="g21">…</div>
+      <div class="balance"><span id="g21">…</span> <span id="trend" style="font-size:28px"></span></div>
       <div class="ledger-lines"><i></i></div>
       <p class="small">سعر استرشادي محسوب من الأونصة العالمية وسعر الدولار مع فرق الصاغة، من غير مصنعية أو دمغة، وممكن يختلف عن سعر المحل.</p>
     </div>
@@ -156,11 +156,19 @@ function render(){
   if(!prices)return;
   var g=gram24();
   $('g24').textContent=fmt(g)+' ج.م';
-  $('g21').textContent=fmt(g*21/24)+' ج.م';
+  var g21v=g*21/24;
+  if(render._prev&&Math.abs(g21v-render._prev)>0.5){
+    var up=g21v>render._prev;
+    $('trend').textContent=up?'▲':'▼';
+    $('trend').style.color=up?'var(--green)':'var(--danger)';
+    $('trend').title=(up?'طالع ':'نازل ')+fmt(Math.abs(g21v-render._prev))+' ج.م عن آخر تحديث';
+  }
+  render._prev=g21v;
+  $('g21').textContent=fmt(g21v)+' ج.م';
   $('g18').textContent=fmt(g*18/24)+' ج.م';
   $('gcoin').textContent=fmt(g*8*21/24)+' ج.م';
   $('ounce').textContent=fmt(prices.ounceUsd)+' $';
-  $('updated').textContent='آخر تحديث: '+new Date(prices.at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})+(prices.stale?' (آخر أسعار محفوظة)':'');
+  $('updated').textContent='آخر تحديث: '+new Date(prices.at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' (آخر أسعار محفوظة)':'');
   $('currencies').innerHTML=CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
     return '<div class="row"><span>'+c[1]+(per>1?' (١٠٠)':'')+'</span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
@@ -238,7 +246,7 @@ function loadPrices(){
 }
 function renderSources(){
   if(!prices||!prices.sources)return;
-  var when=function(at){return new Date(at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});};
+  var when=function(at){return new Date(at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'medium'});};
   $('sources').innerHTML=prices.sources.map(function(s){
     var val=s.kind==='gold'?('الأونصة '+fmt(s.ounce,2)+' $'):('الدولار '+fmt(s.rates.EGP,2)+' ج.م');
     return '<div class="row"><span>'+s.name+'<br><span class="small">'+when(s.at)+'</span></span><span class="num">'+val+'</span></div>';
@@ -276,7 +284,26 @@ $('saveHold').addEventListener('click',function(){
 $('clearHold').addEventListener('click',function(){
   localStorage.removeItem('dahab-holdings');buildHoldings();holdTotal();msg('اتمسحت حيازاتك من الجهاز.');
 });
+function loadGoldFast(){
+  if(document.hidden||!prices)return;
+  Promise.allSettled([
+    fetch('https://api.gold-api.com/price/XAU').then(function(r){return r.json();}).then(function(d){return{name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
+    fetch('https://xaus.com/api/v1/spot').then(function(r){return r.json();}).then(function(d){return{name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||new Date().toISOString()};})
+  ]).then(function(res){
+    var golds=res.filter(function(r){return r.status==='fulfilled'&&r.value.ounce>0;}).map(function(r){return r.value;});
+    if(!golds.length)return;
+    prices.sources=(prices.sources||[]).filter(function(x){return x.kind!=='gold'||x.name.indexOf('GoldPrice')===0;})
+      .concat(golds.map(function(g){return{kind:'gold',name:g.name,ounce:g.ounce,at:g.at};}));
+    var all=prices.sources.filter(function(x){return x.kind==='gold';}).map(function(x){return x.ounce;});
+    prices.ounceUsd=avg(all);prices.at=new Date().toISOString();prices.stale=false;
+    localStorage.setItem('dahab-prices',JSON.stringify(prices));
+    render();
+  });
+}
 fillSelects();buildHoldings();loadPrices();
+setInterval(loadGoldFast,15000);
+setInterval(function(){if(!document.hidden)loadPrices();},300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)loadGoldFast();});
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
 </script>
 </body>
