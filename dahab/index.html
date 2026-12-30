@@ -247,6 +247,16 @@ a{color:var(--gold)}
 .dot{background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.15)}
 .dot.stale{background:#FF6E6E;box-shadow:0 0 0 3px rgba(255,110,110,.15)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#refreshBig:disabled svg{animation:none}}
+/* سعر البيع والشراء في الواجهة الجديدة: الرقم الكبير هو البيع، والشراء والفرق تحته */
+.hero-buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);position:relative}
+.hero-buy .lbl{font-size:10.5px;font-weight:600;color:var(--muted)}
+.hero-buy .val{font-size:19px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.hero-buy .val span{font-size:11px;font-weight:600;color:var(--text2)}
+.hero-buy .spread{font-size:10.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kbuy{font-size:11px;font-weight:500;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.kbuy b{color:var(--gold);font-weight:700}
+.ou-bs{font-size:10.5px;font-weight:500;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.ou-bs b{color:var(--gold);font-weight:700}
 </style>
 </head>
 <body>
@@ -263,18 +273,19 @@ a{color:var(--gold)}
       <div class="hero-glow"></div>
       <div class="hero-top">
         <div class="hero-karat"><b>عيار 21</b><span>الأكثر تداولًا</span></div>
-        <span class="hero-gram">سعر الجرام</span>
+        <span class="hero-gram">سعر البيع · للجرام</span>
       </div>
       <div class="hero-row">
         <div class="hero-price"><div class="balance" id="g21">…</div><div class="hero-unit">ج.م</div></div>
         <div class="hero-chg"><span class="lbl" id="heroChgLabel">التغير عن إغلاق أمس</span><span class="chg flat" id="heroChg">—</span></div>
       </div>
+      <div class="hero-buy"><span class="lbl">سعر الشراء · للجرام</span><span class="val"><span id="buy21">…</span> <span>ج.م</span></span><span class="spread" id="spread21"></span></div>
     </div>
     <div class="kgrid">
-      <div class="kcard"><div class="kcard-top"><span class="name">عيار 24</span><span class="unit">ج.م</span></div><div><div class="num" id="g24">…</div><div><span class="chg flat" id="chg24">—</span></div></div></div>
-      <div class="kcard"><div class="kcard-top"><span class="name">عيار 18</span><span class="unit">ج.م</span></div><div><div class="num" id="g18">…</div><div><span class="chg flat" id="chg18">—</span></div></div></div>
-      <div class="kcard"><div class="kcard-top"><span class="name">عيار 14</span><span class="unit">ج.م</span></div><div><div class="num" id="g14">…</div><div><span class="chg flat" id="chg14">—</span></div></div></div>
-      <div class="kcard"><div class="kcard-top"><span class="name">جنيه الذهب</span><span class="unit">ج.م</span></div><div><div class="num" id="gcoin">…</div><div><span class="chg flat" id="chgCoin">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">عيار 24</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="g24">…</div><div class="kbuy">شراء <b id="buy24">…</b></div><div><span class="chg flat" id="chg24">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">عيار 18</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="g18">…</div><div class="kbuy">شراء <b id="buy18">…</b></div><div><span class="chg flat" id="chg18">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">عيار 14</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="g14">…</div><div class="kbuy">شراء <b id="buy14">…</b></div><div><span class="chg flat" id="chg14">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">جنيه الذهب</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="gcoin">…</div><div class="kbuy">شراء <b id="buyCoin">…</b></div><div><span class="chg flat" id="chgCoin">—</span></div></div></div>
     </div>
     <div class="card chart-card">
       <div class="chart-head">
@@ -293,7 +304,7 @@ a{color:var(--gold)}
     <div class="card ou-card">
       <div class="half"><div class="lbl">الأونصة عالمي</div><div class="val"><b id="ounce">…</b></div><div><span class="chg flat" id="chgOunce">—</span></div></div>
       <div class="ou-div"></div>
-      <div class="half"><div class="lbl">الدولار مقابل الجنيه</div><div class="val"><b id="usdHome">…</b><span>ج.م</span></div><div><span class="chg flat" id="chgUsd">—</span></div></div>
+      <div class="half"><div class="lbl">الدولار مقابل الجنيه · بيع</div><div class="val"><b id="usdHome">…</b><span>ج.م</span></div><div class="ou-bs" id="usdBuy"></div><div><span class="chg flat" id="chgUsd">—</span></div></div>
     </div>
     <div class="home-foot">
       <div class="times"><span id="homeUpdated">آخر تحديث —</span><span>تحديث تلقائي كل 30 ث</span></div>
@@ -639,6 +650,13 @@ function render(){
   $('g21').textContent=fmt(g21v);
   $('g18').textContent=fmt(g*18/24);if($('g14'))$('g14').textContent=fmt(g*14/24);
   $('gcoin').textContent=fmt(g*8*21/24);
+  /* سعر الشراء في الواجهة الجديدة من مصدر الصاغة الأساسي نفسه، من غير تقدير */
+  var _sagha=primarySagha(),_buy21=_sagha&&_sagha.buy>0?_sagha.buy:null;
+  var setBuy=function(id,v){var el=$(id);if(el)el.textContent=v?fmt(v):'—';};
+  setBuy('buy21',_buy21);setBuy('buy24',_buy21?_buy21*24/21:null);
+  setBuy('buy18',_buy21?_buy21*18/21:null);setBuy('buy14',_buy21?_buy21*14/21:null);
+  setBuy('buyCoin',_buy21?_buy21*8:null);
+  if($('spread21'))$('spread21').textContent=_buy21?('الفرق '+fmt(g21v-_buy21)+' ج.م'):'الشراء مش متاح من المصدر دلوقتي';
   var _ounce=primaryOunce();
   $('ounce').textContent='$'+fmt(_ounce?_ounce.ounce:prices.ounceUsd,2);
   if($('ounceMeta'))$('ounceMeta').textContent=_ounce?(_ounce.name+' · '+timeStr(_ounce.at)):(prices.ounceSource||'');
@@ -673,6 +691,8 @@ function renderMeta(g21v){
     +'<span class="chip">وقت مصدر الدولار '+timeStr(prices.curAt)+' ('+ageStr(prices.curAt)+')'+(prices.stale?' · آخر سعر محفوظ':'')+'</span><span class="chip">تحديث لحظي تلقائي</span>';
   var usd=egpPerUnit('USD');
   $('usdHome').textContent=fmt(usd,2);
+  var _usdBS=prices.cbeBS&&prices.cbeBS.USD;
+  if($('usdBuy'))$('usdBuy').innerHTML=_usdBS?('شراء <b>'+fmt(_usdBS[0],2)+'</b> ج.م · الفرق '+fmt(_usdBS[1]-_usdBS[0],2)):'الشراء مش متاح من المصدر دلوقتي';
   $('usdMeta').textContent='المصدر: '+(prices.curSource||'مصادر العملات')+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+timeStr(prices.curAt)+' ('+ageStr(prices.curAt)+')';
   var setStatus=function(key,at,label,mins,word){
     document.querySelectorAll('[data-status="'+key+'"]').forEach(function(el){
