@@ -114,7 +114,7 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
       <div class="mini hero-mini"><div class="label">قيمة حيازاتك</div><div class="num" id="holdHome">…</div><div class="small" id="holdHomeMeta"></div></div>
       <div class="mini"><div class="label">عيار 24</div><div class="num" id="g24">…</div></div>
       <div class="mini"><div class="label">عيار 18</div><div class="num" id="g18">…</div></div>
-      <div class="mini"><div class="label">الجنيه الدهب</div><div class="num" id="gcoin">…</div></div>
+      <div class="mini"><div class="label">الجنيه الدهب</div><div class="num" id="gcoin">…</div><div class="small" id="gcoinMeta"></div></div>
       <div class="mini"><div class="label">الأونصة عالميًا</div><div class="num" id="ounce">…</div><div class="small" id="ounceMeta"></div></div>
       <div class="mini"><div class="label">جرام الفضة 999</div><div class="num" id="silverGram">…</div><div class="small" id="silverMeta"></div></div>
       <div class="mini"><div class="label">أونصة الفضة</div><div class="num" id="silverOunce">…</div><div class="small" id="silverOunceMeta"></div></div>
@@ -168,11 +168,20 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
     <p class="small">سبائك BTC للدهب عيار 24 وجنيهاتها عيار 21. سعر الشراء من الشركة شامل المصنعية حسب قائمة BTC الرسمية، وسعر البيع للشركة بسعر شراء الصاغة مع الكاش باك المعلن في السوق بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
     <h2>البيع والشراء والفرق</h2>
     <div class="card" id="spreads"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+    <h2>الجنيه الدهب والعملات الدهب: المصنعية والضريبة والبيع والشراء</h2>
+    <div class="card">
+      <div id="coinTax"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+      <label for="coinMaking">مصنعية جنيه الصاغة (ج.م/جرام) — عدّلها حسب محلك</label>
+      <input id="coinMaking" type="number" inputmode="decimal" min="0" step="0.01" value="64.41">
+      <p class="small">المصنعية الرسمية المعتمدة ضريبيًا لعيار 21: 64.41 ج.م/جرام، وضريبتها 14% = 9.02 ج.م/جرام، سارية من يوليو 2026 حتى يونيو 2027. المصدر: مصلحة الضرائب المصرية بالاتفاق مع شعبة الذهب. دي قيمة افتراضية موثقة وقابلة للتعديل، ومصنعية المحل الفعلية ممكن تختلف. الضريبة على المصنعية بس، مش على قيمة الدهب.</p>
+      <p class="small">عملات BTC: المصنعية من قائمة BTC الرسمية المعلنة (قائمة يوليو 2026، وقائمة 2027 من 1 يناير 2027)، وسعر الشراء شامل المصنعية المعلنة النهائية فالضريبة الرسمية ظاهرة كرقم مرجعي ومش بتتزود فوقها تاني. سعر البيع للشركة بسعر شراء الصاغة + الكاش باك المعلن بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
+    </div>
     <h2>المصنعية الرسمية</h2>
     <div class="card">
       <div class="row"><span>عيار 21</span><span class="num">64.41 ج.م/جرام</span></div>
       <div class="row"><span>عيار 18</span><span class="num">96.64 ج.م/جرام</span></div>
-      <div class="row"><span>عيار 24 والجنيه الدهب</span><span class="num">من غير مصنعية مشغولات</span></div>
+      <div class="row"><span>الجنيه الدهب والعملات الدهب عيار 21</span><span class="num">64.41 + ضريبة 9.02 ج.م/جرام</span></div>
+      <div class="row"><span>عيار 24</span><span class="num">من غير مصنعية مشغولات</span></div>
       <p class="small">متوسط المصنعية المعتمد من مصلحة الضرائب بالاتفاق مع شعبة الذهب لحساب ضريبة 14% على المصنعية، ساري من يوليو 2026 حتى يونيو 2027، والمصنعية الفعلية في المحل ممكن تختلف. المصدر: مصلحة الضرائب المصرية عبر شعبة الذهب.</p>
       <label style="display:flex;gap:8px;align-items:center"><input id="withMaking" type="checkbox" style="width:auto"> احسب سعر الشراء بالمصنعية والضريبة في المحول والحيازات</label>
     </div>
@@ -263,6 +272,8 @@ function btcMaking(x){return new Date()>=new Date('2027-01-01T00:00:00+02:00')?x
 function btcBuy(x){return x[2]*(gram24()*x[3]/24+btcMaking(x));}
 function btcSell(x){var sagha=primarySagha();if(sagha&&!sagha.buy)sagha=null;
  var buyGram=sagha?sagha.buy*x[3]/21:gram24()*x[3]/24*0.99;return x[2]*(buyGram+x[6]);}
+var OFFICIAL_MAKING_21=64.41,OFFICIAL_TAX_21=OFFICIAL_MAKING_21*0.14;
+function coinMakingPerGram(){var v=parseFloat(localStorage.getItem('dahab-coin-making'));return isFinite(v)&&v>=0?v:OFFICIAL_MAKING_21;}
 var prices=null;
 var $=function(id){return document.getElementById(id);};
 var fmt=function(n,d){return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?0:d});};
@@ -358,7 +369,7 @@ function render(){
     return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">'+src+' · '+at+'</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
-  convert();holdTotal();renderSources();renderSpreads();renderSilver();buyCalc();amtCalc();
+  convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();buyCalc();amtCalc();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
 }
 function timeStr(at){return at?new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';}
@@ -405,6 +416,21 @@ function spreadRow(name,buy,sell,unit,note){
     return '<div class="row"><span>'+name+'<br><span class="small">'+note+'</span></span><span class="num">شراء '+fmt(buy,2)+' · بيع '+fmt(sell,2)+' '+unit+'<br><span class="small">الفرق '+fmt(sell-buy,2)+' '+unit+'</span></span></div>';
   var one=sell||buy;
   return '<div class="row"><span>'+name+'<br><span class="small">'+note+'</span></span><span class="num">'+(one?fmt(one,2)+' '+unit:'…')+'<br><span class="small">المصدر بيدي سعر واحد بس</span></span></div>';
+}
+function renderCoinTax(){
+  if(!$('coinTax')||!prices)return;
+  var sagha=primarySagha();if(sagha&&!(sagha.sell&&sagha.buy))sagha=null;
+  var g=gram24(),g21=g*21/24,mk=coinMakingPerGram(),tax=mk*0.14;
+  var rawSell=sagha?sagha.sell*8:g21*8, rawBuy=sagha?sagha.buy*8:null;
+  var buyTotal=rawSell+8*(mk+tax);
+  var src=sagha?(sagha.name+' · '+timeStr(sagha.at)):'سعر محسوب من الأونصة والدولار، والمصدر بيدي سعر واحد بس';
+  var rows=['<div class="row"><span>الجنيه الدهب (صاغة) 8 جرام عيار 21<br><span class="small">'+src+'</span><br><span class="small">مصنعية '+fmt(mk,2)+' ج.م/جرام ('+fmt(mk*8,2)+' ج.م) + ضريبة رسمية 14% '+fmt(tax,2)+' ج.م/جرام ('+fmt(tax*8,2)+' ج.م)</span></span><span class="num">شراء '+fmt(buyTotal)+' ج.م<br><span class="small">بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'—')+' · قيمة الدهب '+fmt(rawSell)+' ج.م</span></span></div>'];
+  ['btc_coin_q','btc_coin_h','btc_coin_1','btc_coin_20','btc_coin_40','btc_coin_80'].forEach(function(code){
+    var x=btcProduct(code),m=btcMaking(x);
+    rows.push('<div class="row"><span>'+x[1]+' '+fmt(x[2],1)+' جرام عيار '+x[3]+'<br><span class="small">مصنعية BTC الرسمية '+fmt(m)+' ج.م/جرام ('+fmt(m*x[2])+' ج.م) · ضريبة رسمية مرجعية '+fmt(OFFICIAL_TAX_21,2)+' ج.م/جرام ('+fmt(OFFICIAL_TAX_21*x[2],2)+' ج.م) · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م</span></span></div>');
+  });
+  $('coinTax').innerHTML=rows.join('');
+  if($('gcoinMeta'))$('gcoinMeta').textContent='شراء بالمصنعية والضريبة '+fmt(buyTotal)+' ج.م · بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'—');
 }
 function renderSpreads(){
   if(!prices)return;
@@ -999,6 +1025,7 @@ function initGoogle(){
 }
 
 (function(){
+  var cm=$('coinMaking');if(cm){cm.value=coinMakingPerGram();cm.addEventListener('input',function(){var v=parseFloat(cm.value);if(isFinite(v)&&v>=0){localStorage.setItem('dahab-coin-making',String(v));renderCoinTax();}});}
   var wm=$('withMaking');wm.checked=localStorage.getItem('dahab-making')==='1';
   wm.addEventListener('change',function(){localStorage.setItem('dahab-making',wm.checked?'1':'0');render();});
   var saved={};try{saved=JSON.parse(localStorage.getItem('dahab-alerts')||'{}');}catch(e){}
