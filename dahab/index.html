@@ -87,7 +87,10 @@ input,select{width:100%;min-height:52px;border:1px solid var(--line);border-radi
     </div>
     <h2>العملات مقابل الجنيه</h2>
     <div class="card" id="currencies"><p class="small">بنحمّل…</p></div>
-    <p class="small">مصدر الدهب: gold-api.com، ومصدر العملات: exchangerate-api.com. الأسعار استرشادية مش عرض بيع أو شراء.</p>
+    <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
+    <h2>المصادر</h2>
+    <div class="card" id="sources"><p class="small">بنحمّل…</p></div>
+    <p class="small">الأسعار المعروضة متوسط المصادر المتاحة، واسترشادية مش عرض بيع أو شراء.</p>
   </section>
 
   <section id="tab-convert" class="hidden">
@@ -162,7 +165,7 @@ function render(){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
     return '<div class="row"><span>'+c[1]+(per>1?' (١٠٠)':'')+'</span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
-  convert();holdTotal();
+  convert();holdTotal();renderSources();
 }
 function fillSelects(){
   var opts='<option value="EGP">جنيه مصري</option>'+CUR.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join('')
@@ -202,14 +205,29 @@ function holdTotal(){
   Object.keys(h).forEach(function(k){total+=h[k]*egpPerUnit(k);});
   $('holdTotal').textContent=fmt(total)+' ج.م';
 }
+function avg(a){return a.reduce(function(x,y){return x+y;},0)/a.length;}
 function loadPrices(){
   $('refresh').disabled=true;
-  Promise.all([
-    fetch('https://api.gold-api.com/price/XAU').then(function(r){return r.json();}),
-    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();})
-  ]).then(function(res){
-    if(!res[0].price||!res[1].rates||!res[1].rates.EGP)throw new Error('bad');
-    prices={ounceUsd:res[0].price,rates:res[1].rates,at:res[0].updatedAt||new Date().toISOString()};
+  var jobs=[
+    fetch('https://api.gold-api.com/price/XAU').then(function(r){return r.json();}).then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
+    fetch('https://xaus.com/api/v1/spot').then(function(r){return r.json();}).then(function(d){return{kind:'gold',name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||d.updated_at||new Date().toISOString()};}),
+    fetch('https://api.goldprice.dev/v1/spot/XAU').then(function(r){return r.json();}).then(function(d){return{kind:'gold',name:'GoldPrice.dev (متأخر ١٥ دقيقة)',ounce:parseFloat(d.price),at:d.computed_at};}),
+    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(d){return{kind:'cur',name:'ExchangeRate-API',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
+    fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json').then(function(r){return r.json();}).then(function(d){
+      var rates={};Object.keys(d.usd).forEach(function(k){rates[k.toUpperCase()]=d.usd[k];});
+      return{kind:'cur',name:'Currency-API',rates:rates,at:d.date+'T00:00:00Z'};})
+  ];
+  Promise.allSettled(jobs).then(function(res){
+    var ok=res.filter(function(r){return r.status==='fulfilled'&&r.value;}).map(function(r){return r.value;});
+    var golds=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;});
+    var curs=ok.filter(function(x){return x.kind==='cur'&&x.rates&&x.rates.EGP;});
+    if(!golds.length||!curs.length)throw new Error('bad');
+    var rates={};
+    curs.forEach(function(c){Object.keys(c.rates).forEach(function(k){
+      if(typeof c.rates[k]==='number'){(rates[k]=rates[k]||[]).push(c.rates[k]);}});});
+    Object.keys(rates).forEach(function(k){rates[k]=avg(rates[k]);});
+    prices={ounceUsd:avg(golds.map(function(g){return g.ounce;})),rates:rates,
+      at:golds.map(function(g){return g.at;}).sort().pop(),sources:ok};
     localStorage.setItem('dahab-prices',JSON.stringify(prices));
     render();
   }).catch(function(){
@@ -217,6 +235,23 @@ function loadPrices(){
     if(saved){prices=saved;prices.stale=true;render();msg('ما قدرناش نحدّث، دي آخر أسعار محفوظة على جهازك.');}
     else{$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت وجرّب تحديث.';}
   }).then(function(){$('refresh').disabled=false;});
+}
+function renderSources(){
+  if(!prices||!prices.sources)return;
+  var when=function(at){return new Date(at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});};
+  $('sources').innerHTML=prices.sources.map(function(s){
+    var val=s.kind==='gold'?('الأونصة '+fmt(s.ounce,2)+' $'):('الدولار '+fmt(s.rates.EGP,2)+' ج.م');
+    return '<div class="row"><span>'+s.name+'<br><span class="small">'+when(s.at)+'</span></span><span class="num">'+val+'</span></div>';
+  }).join('');
+  var golds=prices.sources.filter(function(s){return s.kind==='gold';}).map(function(s){return s.ounce;});
+  var egps=prices.sources.filter(function(s){return s.kind==='cur';}).map(function(s){return s.rates.EGP;});
+  var spread=function(a){return a.length>1?(Math.max.apply(null,a)-Math.min.apply(null,a))/avg(a)*100:0;};
+  var gs=spread(golds),es=spread(egps),notes=[];
+  if(gs>0.5)notes.push('مصادر الدهب مختلفة بنسبة '+fmt(gs,2)+'٪');
+  if(es>1)notes.push('مصادر الدولار مختلفة بنسبة '+fmt(es,2)+'٪');
+  var al=$('alert');
+  if(notes.length){al.textContent='تنبيه: '+notes.join('، ')+'، فالسعر المعروض متوسط تقريبي.';al.classList.remove('hidden');}
+  else al.classList.add('hidden');
 }
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
