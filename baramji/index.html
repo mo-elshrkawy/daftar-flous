@@ -2081,6 +2081,7 @@ $('syncStatus').onclick=function(){
   if(syncQueueOps.length)syncNow();else refreshDaftarBackground();
 };
 function openProgram(id){
+  if(id==='daftar'){location.href='daftar.html';return;}
   if(id==='scanner'){location.href='scanner.html';return;}
   if(id==='team'){location.href='team.html';return;}
   if(id==='calendar'){location.href='calendar.html';return;}
