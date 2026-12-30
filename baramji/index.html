@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F0E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>برامجي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --bg:#0B0F0E; --surface:#111816; --surface-2:#18211D; --ink:#E9EFEA; --muted:#A8B5AC;
+  --brand:#C6AE79; --brand-ink:#14110A; --danger:#E07A63; --line:#26312C; --gold:#C6AE79; --green:#5FC98B;
+  --radius-s:14px; --radius-m:16px; --radius-l:20px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --shadow:0 8px 24px rgba(29,42,36,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font);font-size:15px;line-height:1.6}
+button,input,select,textarea{font-family:var(--font)}
+html,body{height:100%}body{overflow:hidden}main{max-width:560px;height:100dvh;margin:0 auto;padding:0 var(--space-4) 112px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+h1{font-size:28px;margin:var(--space-6) 0 var(--space-1)}
+.sub{color:var(--muted);margin:0 0 var(--space-6)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);
+  padding:var(--space-4);margin-bottom:var(--space-4)}
+.balance{font-size:56px;font-weight:700;line-height:1.15;margin:var(--space-1) 0;font-variant-numeric:tabular-nums}
+.label{color:var(--muted);font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.num{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.in{color:var(--green)} .out{color:var(--danger)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-2);position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(11,15,14,.96);border-top:1px solid var(--line);z-index:20}
+button{min-height:44px;border-radius:var(--radius-s);border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;padding:var(--space-2) var(--space-3)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);width:100%;font-weight:700;min-height:56px;font-size:18px;border-radius:var(--radius-m)}
+button.active{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+button:disabled{opacity:.55;cursor:wait}
+label{display:block;margin:var(--space-4) 0 var(--space-1);font-weight:700}
+input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--radius-s);
+  padding:var(--space-2) var(--space-3);font:inherit;background:var(--surface);color:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);
+  min-height:64px;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.small{color:var(--muted);font-size:16px}
+.del{color:var(--danger);border:0;background:none;min-height:44px}
+.hidden{display:none}
+.program{display:flex;align-items:center;gap:var(--space-4);width:100%;text-align:right;padding:var(--space-6);margin-bottom:var(--space-4);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l)}
+.program strong{display:block;font-size:22px;margin-bottom:var(--space-1)}
+.program span{color:var(--muted)}
+.back{margin-top:var(--space-6)}
+#msg{position:sticky;bottom:96px;background:var(--surface-2);color:var(--ink);border:1px solid var(--gold);
+  border-radius:var(--radius-m);padding:var(--space-3) var(--space-4);display:none}
+.check{display:flex;align-items:center;gap:var(--space-2);font-weight:700;margin:var(--space-4) 0 var(--space-1)}
+.check input{width:22px;height:22px;min-height:22px;accent-color:var(--gold)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+
+.hero{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-l);margin:0 0 var(--space-4);padding:var(--space-6) var(--space-4) var(--space-4)}
+.hero .label{color:var(--muted)}
+.hero .num{color:var(--ink)}.hero .in{color:var(--green)}.hero .out{color:var(--danger)}
+.balance{color:var(--gold);font-weight:600}
+.ledger-lines{border-top:3px solid var(--gold);margin-top:var(--space-2);padding-top:3px}
+.ledger-lines i{display:block;border-top:1px solid var(--gold)}
+.hero-grid{background:var(--surface-2);border-radius:var(--radius-m);padding:var(--space-3);margin-top:var(--space-4)}
+.day-group{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:var(--space-4)}
+.day-head{background:var(--surface-2);padding:var(--space-2) var(--space-3);font-weight:700;font-size:16px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2)}
+.cat-grid button{min-height:52px;background:var(--bg);border-radius:var(--radius-m);font-size:16px}
+.cat-grid button.active{background:var(--gold);color:var(--brand-ink);border-color:var(--gold);font-weight:600}
+.icon{width:24px;height:24px;flex:0 0 24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
+.program .icon{width:36px;height:36px;flex-basis:36px;color:var(--gold);background:rgba(198,174,121,.12);border-radius:12px;padding:6px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;background:transparent;border:0;color:var(--muted);font-size:13px}
+.tabs button.active{background:var(--surface-2);color:var(--gold)}
+.amount-input{font-size:32px;font-weight:700;min-height:64px;text-align:center;font-variant-numeric:tabular-nums}
+#typeExpense,#typeIncome{min-height:64px;font-size:20px;font-weight:600;border-radius:var(--radius-m);background:transparent}
+#typeExpense{color:var(--danger);border-color:var(--danger)}
+#typeIncome{color:var(--green);border-color:var(--green)}
+#typeExpense.active{background:rgba(224,122,99,.14);color:var(--danger)}
+#typeIncome.active{background:rgba(95,201,139,.14);color:var(--green)}
+input,select{color-scheme:dark}
+a{color:var(--gold)}
+
+.app-head{position:sticky;top:0;z-index:15;background:rgba(11,15,14,.97);margin:0 calc(-1*var(--space-4));padding:12px var(--space-4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.app-head h1{font-size:22px;margin:0}.app-head .sub{margin:0;font-size:13px}.back{margin:0!important;min-height:40px}
+.tabs{align-items:end}.tabs .add-fab{width:58px;height:58px;min-height:58px;border-radius:50%;background:var(--gold);color:var(--brand-ink);margin:-24px auto 0;box-shadow:0 8px 22px rgba(198,174,121,.35);font-weight:700}
+.tabs .add-fab .icon{width:28px;height:28px}.tabs .add-fab.active{background:var(--gold);color:var(--brand-ink)}
+.sheet-wrap{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap.hidden{display:none}.sheet{width:min(560px,100%);max-height:92dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:12px var(--space-4) calc(20px + env(safe-area-inset-bottom));animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-handle{width:48px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}.sheet-head h2{margin:0;font-size:20px}
+.section-title{font-size:18px;margin:20px 0 10px}.dash-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.dash-actions button{min-height:64px;font-size:20px;font-weight:700;border-radius:var(--radius-m);background:transparent}
+#dashExpense{color:var(--danger);border-color:var(--danger)}#dashIncome{color:var(--green);border-color:var(--green)}
+.mini-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-4);margin-bottom:12px}
+.search{margin-bottom:14px}.report-row{margin:14px 0}.report-row .row{min-height:40px;border:0;padding:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <!-- الشاشة الرئيسية: مجموعة البرامج في مكان واحد، والتنقل داخلي. -->
+  <section id="home">
+    <h1>برامجي</h1>
+    <p class="sub">برامجك كلها في مكان واحد، وبياناتك على جوجل بتاعك.</p>
+    <div id="programs"><p class="small">بنحمّل البرامج…</p></div>
+    <p class="small">برامج تانية تتضاف هنا بعدين، كل برنامج ببياناته لوحده.</p>
+  </section>
+
+  <!-- أول برنامج: دفتر الفلوس. بياناته تتحمل أول ما يتفتح بس. -->
+  <section id="daftarApp" class="hidden">
+  <header class="app-head"><button class="back" id="backHome" type="button" aria-label="رجوع للبرامج">‹</button><div><h1>دفتر الفلوس</h1><p class="sub">بياناتك على جوجل بتاعك</p></div></header>
+  <section id="tab-home">
+
+  <section class="hero" aria-label="الرصيد">
+    <div class="label">رصيدك دلوقتي</div>
+    <div class="balance" id="balance">…</div>
+    <div class="ledger-lines" aria-hidden="true"><i></i></div>
+    <div class="grid hero-grid">
+      <div><div class="label">الدخل</div><div class="num in" id="income">…</div></div>
+      <div><div class="label">المصروفات</div><div class="num out" id="expense">…</div></div>
+      <div><div class="label">ليّا عند الناس</div><div class="num" id="owedToMe">…</div></div>
+      <div><div class="label">عليّا للناس</div><div class="num" id="owedByMe">…</div></div>
+    </div>
+  </section>
+  <div class="dash-actions"><button id="dashExpense" type="button">صرفت</button><button id="dashIncome" type="button">جالي</button></div>
+  <h2 class="section-title">آخر الحركات</h2><div id="latestEntries"></div>
+  <h2 class="section-title">أقرب دين</h2><div id="nearestDebt"></div>
+  <h2 class="section-title">أكتر صرف الشهر ده</h2><div id="topSpending"></div>
+  </section>
+
+  <nav class="tabs" aria-label="الأقسام">
+    <button data-tab="home" class="active"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>الرئيسية</button>
+    <button data-tab="list"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>الحركات</button>
+    <button id="openAdd" class="add-fab" type="button" aria-label="ضيف حركة"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>ضيف</button>
+    <button data-tab="debts"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>الديون</button>
+    <button data-tab="report"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>التقارير</button>
+  </nav>
+
+  <div class="sheet-wrap hidden" id="addSheet"><section class="sheet" id="tab-add" role="dialog" aria-modal="true" aria-label="ضيف حركة"><div class="sheet-handle"></div><div class="sheet-head"><h2>ضيف حركة</h2><button id="closeAdd" type="button" aria-label="اقفل">✕</button></div>
+    <div class="grid">
+      <button id="typeExpense" class="active" type="button">صرفت</button>
+      <button id="typeIncome" type="button">جالي</button>
+    </div>
+    <label for="amount">المبلغ</label>
+    <input class="amount-input" id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+    <label>الفئة</label>
+    <div class="cat-grid" id="categoryGrid" role="group" aria-label="الفئة">
+      <button type="button" data-cat="أكل وشرب" class="active">أكل وشرب</button>
+      <button type="button" data-cat="مواصلات">مواصلات</button>
+      <button type="button" data-cat="بيت">بيت</button>
+      <button type="button" data-cat="صحة">صحة</button>
+      <button type="button" data-cat="تعليم">تعليم</button>
+      <button type="button" data-cat="شغل">شغل</button>
+      <button type="button" data-cat="مرتب">مرتب</button>
+      <button type="button" data-cat="فواتير">فواتير</button>
+      <button type="button" data-cat="أخرى">أخرى</button>
+    </div>
+    <label for="date">التاريخ</label>
+    <input id="date" type="date">
+    <label for="note">ملاحظة</label>
+    <input id="note" type="text" placeholder="اختياري">
+    <p><button class="primary" id="saveEntry">سجّل</button></p>
+  </section></div>
+
+  <section class="hidden" id="tab-list"><h2 class="section-title">الحركات</h2><input class="search" id="entrySearch" type="search" placeholder="دوّر في الحركات…"><div id="entries"></div></section>
+
+  <section class="hidden" id="tab-debts"><h2 class="section-title">الديون</h2><div class="card">
+    <div class="grid">
+      <button id="dirByMe" class="active" type="button">عليّا</button>
+      <button id="dirToMe" type="button">ليّا</button>
+    </div>
+    <label for="person">الشخص</label>
+    <input id="person" type="text">
+    <label for="debtAmount">المبلغ</label>
+    <input id="debtAmount" type="number" inputmode="decimal" min="0" step="0.01">
+    <label for="dueDate">ميعاد السداد</label>
+    <input id="dueDate" type="date">
+    <label class="check" for="debtAffects"><input id="debtAffects" type="checkbox" checked>
+      الفلوس اتحركت دلوقتي وتأثر على الرصيد</label>
+    <p class="small">لو شلت العلامة، الدين يتسجل بس والرصيد ما يتغيرش.</p>
+    <p><button class="primary" id="saveDebt">سجّل الدين</button></p>
+    <label class="check" for="payAffects"><input id="payAffects" type="checkbox" checked>
+      السداد يأثر على الرصيد</label>
+    </div><div id="debts"></div>
+  </section>
+
+  <section class="card hidden" id="tab-report"><h2 class="section-title">التقارير</h2>
+    <div id="report"></div>
+    <p><button class="primary" id="importLegacyBtn" type="button">استيراد من البرنامج القديم</button></p>
+    <input id="importLegacyFile" type="file" accept=".json,application/json" class="hidden">
+    <div id="importPreview"></div>
+    <p class="small">اختار ملف النسخة الاحتياطية من البرنامج القديم. هنوريك المعاينة الأول، ومفيش حاجة هتتغير غير لما تأكد.</p>
+    <p><button class="primary" id="backup">اعمل نسخة احتياطية في Drive</button></p>
+    <p><button id="restore" type="button">استرجع أحدث نسخة احتياطية</button></p>
+    <p class="small">الاسترجاع يعمل نسخة من الحالة الحالية الأول، وبعدين يرجّع أحدث نسخة.</p>
+    <p class="small" id="links"></p>
+  </section>
+
+  </section>
+
+  <div id="msg" role="status"></div>
+</main>
+<script>
+
+// اتصال آمن بباك إند Apps Script داخل إطار مخفي؛ النشر مقصور على صاحب الحساب.
+var BACKEND_URL='https://script.google.com/macros/s/AKfycbz7wWA6U3A9Asz00sz3lxgNaTYbX6c0FBsYHbrHuidyxK5h5zDiLFx89_9ibjsp6d1A7g/exec?bridge=1';
+var bridgeReady=false, bridgeQueue=[], bridgePending={}, bridgeSeq=0;
+var bridgeFrame=document.createElement('iframe');
+bridgeFrame.src=BACKEND_URL; bridgeFrame.title='الاتصال الآمن'; bridgeFrame.style.display='none';
+document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(bridgeFrame);});
+window.addEventListener('message',function(ev){
+  if(ev.origin!=='https://script.google.com'&&!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin))return;
+  var d=ev.data||{};
+  if(d.type==='baramji-ready'){bridgeReady=true;bridgeQueue.splice(0).forEach(function(x){x();});return;}
+  if(d.type!=='baramji-result'||!bridgePending[d.id])return;
+  var p=bridgePending[d.id];delete bridgePending[d.id];
+  if(d.ok){if(p.ok)p.ok(d.result);}else if(p.fail)p.fail(new Error(d.error||'حصلت مشكلة، جرّب تاني.'));
+});
+function bridgeCall(method,args,ok,fail){
+  var send=function(){
+    var id='b'+(++bridgeSeq);bridgePending[id]={ok:ok,fail:fail};
+    bridgeFrame.contentWindow.postMessage({type:'baramji-call',id:id,method:method,args:args},'https://script.google.com');
+    setTimeout(function(){if(bridgePending[id]){delete bridgePending[id];if(fail)fail(new Error('الاتصال اتأخر. اتأكد إنك مسجل بحساب الشغل وجرّب تاني.'));}},60000);
+  };
+  if(bridgeReady)send();else bridgeQueue.push(send);
+}
+function makeRunner(ok,fail){
+  return new Proxy({withSuccessHandler:function(f){return makeRunner(f,fail);},
+    withFailureHandler:function(f){return makeRunner(ok,f);}},{
+    get:function(t,k){if(k in t)return t[k];
+      return function(){bridgeCall(k,[].slice.call(arguments),ok,fail);};}
+  });
+}
+window.google={script:{run:makeRunner(null,null)}};
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
+
+// قائمة البرامج مضمنة من doGet، فالشاشة الرئيسية ما تعتمدش على أول نداء للسيرفر.
+var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'}];
+var state={entries:[],debts:[],totals:{}}, entryType='expense', debtDir='by_me', selectedCategory='أكل وشرب';
+var fmt=function(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';};
+var $=function(id){return document.getElementById(id);};
+function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none';},3500);}
+function fail(e){msg(e&&e.message?e.message:'حصلت مشكلة، جرّب تاني.');}
+function busy(id,on){$(id).disabled=on;}
+function reqId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+
+var entryQuery='';
+function entryRow(e){return '<div class="row"><div><strong>'+esc(e.category)+'</strong> '+(e.note?'· '+esc(e.note):'')+'<div class="small">'+esc(e.date)+' · '+(e.source==='debt'?'حركة دين':(e.type==='income'?'دخل':'مصروف'))+'</div></div><div><span class="num '+(e.type==='income'?'in':'out')+'">'+fmt(e.amount)+'</span> <button class="del" data-del-entry="'+e.id+'" aria-label="احذف">حذف</button></div></div>';}
+function render(){
+  var t=state.totals||{};
+  $('balance').textContent=fmt(t.balance); $('income').textContent=fmt(t.income);
+  $('expense').textContent=fmt(t.expense); $('owedToMe').textContent=fmt(t.owedToMe);
+  $('owedByMe').textContent=fmt(t.owedByMe);
+
+  var visibleEntries=state.entries.filter(function(e){return !entryQuery||(e.category+' '+(e.note||'')+' '+e.date).indexOf(entryQuery)>-1;});
+  $('latestEntries').innerHTML=state.entries.length?'<div class="day-group">'+state.entries.slice(0,5).map(entryRow).join('')+'</div>':'<p class="small">لسه مفيش حركات.</p>';
+  if(visibleEntries.length){
+    var groups={},order=[];
+    visibleEntries.forEach(function(e){if(!groups[e.date]){groups[e.date]=[];order.push(e.date);}groups[e.date].push(e);});
+    $('entries').innerHTML=order.map(function(day){
+      return '<div class="day-group"><div class="day-head">'+esc(day)+'</div>'+groups[day].map(function(e){
+        return '<div class="row"><div><strong>'+esc(e.category)+'</strong> '+(e.note?'· '+esc(e.note):'')+
+          '<div class="small">'+(e.source==='debt'?'حركة دين':(e.type==='income'?'دخل':'مصروف'))+'</div></div>'+
+          '<div><span class="num '+(e.type==='income'?'in':'out')+'">'+fmt(e.amount)+'</span> '+
+          '<button class="del" data-del-entry="'+e.id+'" aria-label="احذف">حذف</button></div></div>';
+      }).join('')+'</div>';
+    }).join('');
+  }else{$('entries').innerHTML='<p class="small">'+(entryQuery?'مفيش حركات مطابقة للبحث.':'لسه مفيش حركات. سجّل أول مصروف أو دخل.')+'</p>';}
+
+  var openDebts=state.debts.filter(function(d){return d.amount-d.paid>0;}).sort(function(a,b){return (a.dueDate||'9999').localeCompare(b.dueDate||'9999');});
+  $('nearestDebt').innerHTML=openDebts.length?'<div class="mini-card"><strong>'+esc(openDebts[0].person)+'</strong> '+(openDebts[0].direction==='to_me'?'ليّا عنده':'عليّا له')+'<div class="num">'+fmt(openDebts[0].amount-openDebts[0].paid)+'</div><div class="small">'+(openDebts[0].dueDate?'ميعاد السداد '+esc(openDebts[0].dueDate):'من غير ميعاد سداد')+'</div></div>':'<p class="small">مفيش ديون مفتوحة.</p>';
+  var visibleDebts=state.debts.filter(function(d){return d.direction===debtDir;});
+  $('debts').innerHTML=visibleDebts.length?visibleDebts.map(function(d){
+    var rest=Math.max(0,d.amount-d.paid);
+    return '<div class="row"><div><strong>'+esc(d.person)+'</strong> '+(d.direction==='to_me'?'ليّا عنده':'عليّا له')+
+      '<div class="small">المتبقي '+fmt(rest)+' من '+fmt(d.amount)+(d.dueDate?' · '+esc(d.dueDate):'')+
+      (d.affectsBalance===false?' · من غير تأثير على الرصيد':'')+'</div></div>'+
+      '<div>'+(rest>0?'<button data-pay="'+d.id+'">سدّد</button> ':'')+
+      '<button class="del" data-del-debt="'+d.id+'">حذف</button></div></div>';
+  }).join(''):'<p class="small">مفيش ديون '+(debtDir==='to_me'?'ليّا':'عليّا')+' مسجلة.</p>';
+
+  var month=new Date().toISOString().slice(0,7), cats={}, mIn=0, mOut=0;
+  state.entries.forEach(function(e){
+    if(e.source==='debt')return; // حركات الدين للرصيد بس، مش دخل ولا مصروف
+    if(e.date.slice(0,7)!==month)return;
+    if(e.type==='income')mIn+=e.amount;else{mOut+=e.amount;cats[e.category]=(cats[e.category]||0)+e.amount;}
+  });
+  var max=Math.max.apply(null,Object.keys(cats).map(function(k){return cats[k];}).concat([1]));
+  $('report').innerHTML='<div class="grid"><div><div class="label">دخل الشهر</div><div class="num in">'+fmt(mIn)+
+    '</div></div><div><div class="label">مصروف الشهر</div><div class="num out">'+fmt(mOut)+'</div></div></div>'+
+    Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];}).map(function(k){
+      return '<p>'+esc(k)+' · '+fmt(cats[k])+'</p><div class="bar"><i style="width:'+Math.round(cats[k]/max*100)+'%"></i></div>';
+    }).join('');
+  var topCat=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];})[0];
+  $('topSpending').innerHTML=topCat?'<div class="mini-card"><strong>'+esc(topCat)+'</strong><div class="num out">'+fmt(cats[topCat])+'</div><div class="bar"><i style="width:100%"></i></div></div>':'<p class="small">لسه مفيش صرف الشهر ده.</p>';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function apply(data){state=data;render();}
+
+document.querySelectorAll('[data-tab]').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('active',x===b);});
+    ['home','list','debts','report'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab);});
+  };
+});
+function setType(t){entryType=t;$('typeExpense').classList.toggle('active',t==='expense');
+  $('typeIncome').classList.toggle('active',t==='income');}
+document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){
+  selectedCategory=b.dataset.cat;
+  document.querySelectorAll('[data-cat]').forEach(function(x){x.classList.toggle('active',x===b);});
+};});
+$('typeExpense').onclick=function(){setType('expense');};
+$('typeIncome').onclick=function(){setType('income');};
+function openAddSheet(t){if(t)setType(t);$('addSheet').classList.remove('hidden');setTimeout(function(){$('amount').focus();},50);}
+function closeAddSheet(){$('addSheet').classList.add('hidden');}
+$('openAdd').onclick=function(){openAddSheet();};
+$('closeAdd').onclick=closeAddSheet;
+$('addSheet').addEventListener('click',function(ev){if(ev.target===this)closeAddSheet();});
+$('dashExpense').onclick=function(){openAddSheet('expense');};
+$('dashIncome').onclick=function(){openAddSheet('income');};
+$('entrySearch').oninput=function(){entryQuery=this.value.trim();render();};
+function setDir(d){debtDir=d;if(state.debts)render();$('dirByMe').classList.toggle('active',d==='by_me');
+  $('dirToMe').classList.toggle('active',d==='to_me');}
+$('dirByMe').onclick=function(){setDir('by_me');};
+$('dirToMe').onclick=function(){setDir('to_me');};
+
+$('date').value=new Date().toISOString().slice(0,10);
+$('saveEntry').onclick=function(){
+  busy('saveEntry',true);
+  google.script.run.withSuccessHandler(function(d){busy('saveEntry',false);apply(d);
+    $('amount').value='';$('note').value='';closeAddSheet();msg('اتسجل.');})
+    .withFailureHandler(function(e){busy('saveEntry',false);fail(e);})
+    .addEntry({type:entryType,amount:$('amount').value,category:selectedCategory,
+      date:$('date').value,note:$('note').value,requestId:reqId()});
+};
+$('saveDebt').onclick=function(){
+  busy('saveDebt',true);
+  google.script.run.withSuccessHandler(function(d){busy('saveDebt',false);apply(d);
+    $('person').value='';$('debtAmount').value='';msg('اتسجل الدين.');})
+    .withFailureHandler(function(e){busy('saveDebt',false);fail(e);})
+    .addDebt({direction:debtDir,person:$('person').value,amount:$('debtAmount').value,
+      dueDate:$('dueDate').value,affectsBalance:$('debtAffects').checked,requestId:reqId()});
+};
+document.addEventListener('click',function(ev){
+  var de=ev.target.dataset.delEntry, dd=ev.target.dataset.delDebt, pay=ev.target.dataset.pay;
+  if(de&&confirm('تحذف الحركة دي؟'))
+    google.script.run.withSuccessHandler(apply).withFailureHandler(fail).deleteEntry(de);
+  if(dd&&confirm('تحذف الدين ده؟'))
+    google.script.run.withSuccessHandler(apply).withFailureHandler(fail).deleteDebt(dd);
+  if(pay){var v=prompt('سددت كام؟');if(v){ev.target.disabled=true;
+    google.script.run.withSuccessHandler(apply).withFailureHandler(fail)
+      .payDebt(pay,v,$('payAffects').checked,reqId());}}
+});
+var legacyImportText='';
+$('importLegacyBtn').onclick=function(){$('importLegacyFile').click();};
+$('importLegacyFile').onchange=function(){
+  var file=this.files&&this.files[0]; if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    legacyImportText=String(reader.result||'');
+    $('importPreview').innerHTML='<p class="small">بنجهز المعاينة…</p>';
+    google.script.run.withSuccessHandler(function(p){
+      $('importPreview').innerHTML='<div class="day-group"><div class="day-head">معاينة الاستيراد</div>'+
+        '<div class="row"><span>حركات جديدة</span><strong>'+p.newEntries+'</strong></div>'+
+        '<div class="row"><span>ديون جديدة</span><strong>'+p.newDebts+'</strong></div>'+
+        '<div class="row"><span>مكرر هيتخطى</span><strong>'+p.duplicates+'</strong></div>'+
+        '<div class="row"><span>الرصيد بعد الاستيراد</span><strong>'+fmt(p.expectedBalance)+'</strong></div></div>'+
+        '<p><button class="primary" id="confirmLegacyImport" type="button">أكد الاستيراد</button></p>';
+      $('confirmLegacyImport').onclick=function(){
+        if(!confirm('تأكد الاستيراد؟ هتتعمل نسخة أمان قبل الترحيل.'))return;
+        busy('confirmLegacyImport',true);
+        google.script.run.withSuccessHandler(function(d){
+          apply(d);$('importPreview').innerHTML='';
+          msg('تم الاستيراد: '+d.importedEntries+' حركة و'+d.importedDebts+' دين.');
+        }).withFailureHandler(function(e){busy('confirmLegacyImport',false);fail(e);})
+          .importLegacy(legacyImportText);
+      };
+    }).withFailureHandler(fail).previewLegacyImport(legacyImportText);
+  };
+  reader.readAsText(file);
+};
+$('backup').onclick=function(){
+  busy('backup',true);
+  google.script.run.withSuccessHandler(function(r){busy('backup',false);
+    msg('اتعملت نسخة: '+r.fileName);
+    $('links').innerHTML='الشيت: <a href="'+r.sheetUrl+'" target="_blank" rel="noopener">افتح البيانات</a>'+
+      ' · النسخة: <a href="'+r.fileUrl+'" target="_blank" rel="noopener">افتحها في Drive</a>';})
+    .withFailureHandler(function(e){busy('backup',false);fail(e);}).backupNow();
+};
+
+var daftarLoaded=false;
+function loadDaftar(){
+  if(daftarLoaded)return;
+  if(!(window.google&&google.script&&google.script.run)){
+    msg('الاتصال بالسيرفر مش جاهز. اقفل الصفحة وافتحها تاني.');
+    return;
+  }
+  daftarLoaded=true;
+  google.script.run.withSuccessHandler(apply).withFailureHandler(function(e){
+    daftarLoaded=false;fail(e);
+  }).getData();
+  google.script.run.withSuccessHandler(function(r){
+    $('links').innerHTML='الشيت: <a href="'+r.sheetUrl+'" target="_blank" rel="noopener">افتح البيانات</a>';
+  }).withFailureHandler(function(){}).getLinks();
+}
+function openProgram(id){
+  if(id!=='daftar'){msg('البرنامج ده لسه مش جاهز.');return;}
+  $('home').classList.add('hidden');
+  $('daftarApp').classList.remove('hidden');
+  if(location.hash!=='#daftar')history.replaceState(null,'','#daftar');
+  loadDaftar();
+}
+function showHome(){
+  $('daftarApp').classList.add('hidden');
+  $('home').classList.remove('hidden');
+  history.replaceState(null,'','#');
+}
+$('backHome').onclick=showHome;
+$('restore').onclick=function(){
+  if(!confirm('تسترجع أحدث نسخة احتياطية؟ الحالة الحالية هتتاخد منها نسخة الأول.'))return;
+  busy('restore',true);
+  google.script.run.withSuccessHandler(function(d){busy('restore',false);apply(d);
+    msg('اتسترجعت النسخة: '+(d.restoredFrom||''));})
+    .withFailureHandler(function(e){busy('restore',false);fail(e);}).restoreLatestBackup();
+};
+// الشاشة الرئيسية تعرض قائمة البرامج المضمنة بس، من غير بيانات أي برنامج.
+function renderPrograms(programs){
+  $('programs').innerHTML=(programs||[]).map(function(pr){
+    return '<button class="program" data-program="'+esc(pr.id)+'" type="button">'+'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span><strong>'+
+      esc(pr.name)+'</strong><span>'+esc(pr.description)+'</span></span></button>';
+  }).join('')||'<p class="small">لسه مفيش برامج.</p>';
+  if(location.hash==='#daftar')openProgram('daftar');
+}
+if(Array.isArray(PROGRAMS_BOOT)&&PROGRAMS_BOOT.length){
+  renderPrograms(PROGRAMS_BOOT);
+}else if(window.google&&google.script&&google.script.run){
+  // احتياطي بس لو التضمين ما وصلش لأي سبب.
+  google.script.run.withSuccessHandler(renderPrograms).withFailureHandler(function(e){
+    $('programs').innerHTML='<p class="small">ما قدرناش نحمّل البرامج. اقفل الصفحة وافتحها تاني.</p>';
+    fail(e);
+  }).getPrograms();
+}else{
+  $('programs').innerHTML='<p class="small">ما قدرناش نحمّل البرامج. اقفل الصفحة وافتحها تاني.</p>';
+}
+document.addEventListener('click',function(ev){
+  var id=ev.target.closest&&ev.target.closest('[data-program]');
+  if(id)openProgram(id.dataset.program);
+});
+</script>
+</body>
+</html>
