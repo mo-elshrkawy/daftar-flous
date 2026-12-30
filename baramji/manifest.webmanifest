@@ -6,8 +6,8 @@
   "start_url": "./#daftar",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0B0F0E",
-  "theme_color": "#0B0F0E",
+  "background_color": "#0A1626",
+  "theme_color": "#0A1626",
   "icons": [
     {
       "src": "icon.svg",
