@@ -10,7 +10,7 @@
 <title>الدهب والعملة</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +29,7 @@ main{max-width:520px;height:100dvh;margin:0 auto;padding:0 12px 86px;overflow-y:
 main::-webkit-scrollbar{display:none}
 .app-head{position:sticky;top:0;z-index:15;background:rgba(10,22,38,.94);backdrop-filter:blur(10px);margin:0 -12px;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .app-head h1{font-size:19px;margin:0;line-height:1.3;letter-spacing:.01em}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{border-radius:13px;border:1px solid var(--line);display:block;flex:0 0 auto}
 .sub{color:var(--muted);margin:0;font-size:13px}
 .card{background:linear-gradient(165deg,#16283D,#16283D);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
 .hero{position:relative;overflow:hidden;background:radial-gradient(90% 130% at 85% -20%,rgba(15,160,140,.22),transparent 55%),linear-gradient(160deg,#1D334D,#16283D 58%,#0A1626);border:1px solid rgba(15,160,140,.34);border-radius:20px;margin:10px 0;padding:14px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09)}
@@ -83,7 +84,7 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
 <body>
 <main>
   <div class="app-head">
-    <div><h1>الدهب والعملة</h1><p class="sub" id="updated">بنحمّل الأسعار…</p></div>
+    <div class="brand"><img class="logo" src="icon.svg" alt="" width="46" height="46"><div><h1>الدهب والعملة</h1><p class="sub" id="updated">بنحمّل الأسعار…</p></div></div>
     <button id="refresh" type="button">تحديث</button>
   </div>
 
