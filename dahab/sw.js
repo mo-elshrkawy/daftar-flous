@@ -1,4 +1,4 @@
-const C='dahab-v20',A=['./','./index.html','./manifest.webmanifest','./icon.svg',
+const C='dahab-v21',A=['./','./index.html','./manifest.webmanifest','./icon.svg',
 './widget.html','./widget-icon.svg','./widget-template.json','./widget-data.json','./widget-screenshot.svg'];
 /* الويدجت: صفر استهلاك في الخلفية. مفيش timers ولا polling ولا fetch دوري؛
    البيانات بتيجي من الصفحة لما المستخدم يفتح التطبيق أو يحدّث بنفسه،
