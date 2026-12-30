@@ -1,8 +1,8 @@
 {
- "version": 32,
+ "version": 33,
  "minShell": 9,
  "entry": "index.html",
- "notes": "v32 — شاشات الدفتر على النظام + المزامنة والطابور + شاشة فتح داخل الصفحة",
+ "notes": "v33 — الرئيسية على التصميم المعتمد + الشاشات الستة بنفس اللغة + تصليح مزامنة السحابة",
  "files": [
   {
    "path": "app.css",
@@ -21,8 +21,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "92e5f021248d751df2a96ed4c2a5b8c37db4b26abfa7042f7140ad1e16485b59",
-   "size": 3434
+   "sha256": "018ce89caf1fabbb0df341ae5e4e2ecc2f5a9afedec2e7dae695d3258f84f3a1",
+   "size": 3358
   },
   {
    "path": "pages-apps.js",
@@ -31,8 +31,8 @@
   },
   {
    "path": "pages-daftar.js",
-   "sha256": "79f13b30e271ef9382338a6b38ac8c8c8bb99750d552b85127d01fba67dbc6e1",
-   "size": 239444
+   "sha256": "95f66a0b22e901b91104a5de702d0627a91f454af01e51715f8efe153c9b0504",
+   "size": 258294
   },
   {
    "path": "pages-khatma-1.js",
