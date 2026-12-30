@@ -205,6 +205,54 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
       <input id="premium" readonly type="number" inputmode="decimal" step="0.1" min="-20" max="50">
       <p class="small" id="premiumInfo">بيتحسب تلقائيًا من مصدر صاغة واحد مكتوب اسمه مقارنة بسعر الأونصة والدولار من مصدر واحد لكل واحد.</p>
     </div>
+    <h2>كل العيارات وأوزان الدهب</h2>
+    <div class="card">
+      <div id="allKarats"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+      <label for="weightKarat">أوزان من ربع جرام لحد الكيلو — العيار</label>
+      <select id="weightKarat"><option value="24">عيار 24</option><option value="22">عيار 22</option><option value="21" selected>عيار 21</option><option value="18">عيار 18</option><option value="14">عيار 14</option><option value="12">عيار 12</option></select>
+      <div id="weightTable"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+      <p class="small">قيمة الدهب بس من غير مصنعية ولا ضريبة. البيع هو سعر الصاغة، والشراء هو اللي المحل يشتري بيه منك، من مصدر الصاغة الأساسي المكتوب اسمه فوق، ومفيش متوسط.</p>
+    </div>
+    <h2>حاسبة زكاة الدهب</h2>
+    <div class="card">
+      <div class="hold-grid">
+        <div><label for="zakat24">جرامات عيار 24</label><input id="zakat24" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+        <div><label for="zakat21">جرامات عيار 21</label><input id="zakat21" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+        <div><label for="zakat18">جرامات عيار 18</label><input id="zakat18" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+        <div><label for="zakatCash">فلوس مدخرة (ج.م) — اختياري</label><input id="zakatCash" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      </div>
+      <div class="result" id="zakatResult">…</div>
+      <p class="small" id="zakatDetail" style="text-align:center"></p>
+      <p class="small">النصاب 85 جرام عيار 21 بسعر شراء الصاغة النهاردة، والزكاة ربع العشر 2.5% لو بلغ النصاب وعدّى عليه حول هجري. دي مساعدة في الحساب بس، وحالتك الخاصة اسأل فيها دار الإفتاء.</p>
+    </div>
+    <h2>لو كنت اشتريت دهب</h2>
+    <div class="card">
+      <label for="returnAmount">المبلغ اللي كنت هتشتري بيه (ج.م)</label>
+      <input id="returnAmount" class="amount-input" type="number" inputmode="decimal" min="0" value="100000">
+      <label for="returnPrice">سعر جرام عيار 21 وقتها (ج.م)</label>
+      <input id="returnPrice" type="number" inputmode="decimal" min="0" placeholder="اكتب سعر الجرام يوم ما كنت هتشتري">
+      <div class="result" id="returnResult">…</div>
+      <p class="small" id="returnDetail" style="text-align:center"></p>
+    </div>
+    <h2>حاسبة الشبكة والهدية</h2>
+    <div class="card">
+      <label for="shabkaBudget">الميزانية (ج.م) — اختياري</label>
+      <input id="shabkaBudget" class="amount-input" type="number" inputmode="decimal" min="0" placeholder="معاك كام للشبكة؟">
+      <div class="hold-grid">
+        <div><label for="shabkaKarat">العيار</label><select id="shabkaKarat"><option value="21">عيار 21</option><option value="18">عيار 18</option><option value="24">عيار 24</option></select></div>
+        <div><label for="shabkaMaking">المصنعية (ج.م/جرام)</label><input id="shabkaMaking" type="number" inputmode="decimal" min="0" value="150"></div>
+        <div><label for="shabkaGrams">أو عاوز كام جرام؟ — اختياري</label><input id="shabkaGrams" type="number" inputmode="decimal" min="0" placeholder="عدد الجرامات"></div>
+      </div>
+      <div class="result" id="shabkaResult">…</div>
+      <p class="small" id="shabkaDetail" style="text-align:center"></p>
+      <p class="small">الحساب بسعر بيع الصاغة + المصنعية اللي كتبتها + ضريبة 14% على المصنعية بس.</p>
+    </div>
+    <h2>سجل الأسعار على جهازك</h2>
+    <div class="card">
+      <div id="priceHistory"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+      <p class="small">آخر سعر عيار 21 والدولار والأونصة بيتسجل على جهازك كل يوم تفتح فيه التطبيق، لحد 30 يوم. ده سجل جهازك، مش أرشيف سوق رسمي.</p>
+    </div>
+
   </section>
 
   <section id="tab-currency" class="hidden">
@@ -414,7 +462,7 @@ function render(){
     return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">المصدر: '+src+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+at+' ('+ageStr(prices.curAt)+')</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
-  convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();
+  convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();renderEgyTools();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
 }
 function timeStr(at){return at?new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';}
@@ -1276,6 +1324,62 @@ if('serviceWorker' in navigator){
       .then(function(sub){if(sub)saveSub(sub);}).catch(function(){});
   }
 })();
+
+// طلب 30: مميزات زي إيجي جولد — كل العيارات، أوزان، زكاة، عائد، شبكة، سجل يومي.
+function sellGram(k){return gram24()*k/24;}
+function buyGram(k){var sagha=primarySagha();var b=(sagha&&sagha.buy>0)?sagha.buy/(21/24):gram24()*0.99;return b*k/24;}
+function renderEgyTools(){
+  if(!prices||!(gram24()>0))return;
+  var karats=[24,22,21,18,14,12];
+  $('allKarats').innerHTML=karats.map(function(k){
+    return '<div class="row"><span>جرام عيار '+k+'</span><span class="num">بيع '+fmt(sellGram(k))+' ج.م<br><span class="small">شراء '+fmt(buyGram(k))+' ج.م · الفرق '+fmt(sellGram(k)-buyGram(k))+' ج.م</span></span></div>';
+  }).join('');
+  var wk=parseFloat($('weightKarat').value)||21;
+  var weights=[[0.25,'ربع جرام'],[0.5,'نص جرام'],[1,'1 جرام'],[2.5,'2.5 جرام'],[5,'5 جرام'],[8,'8 جرام (وزن الجنيه)'],[10,'10 جرام'],[20,'20 جرام'],[31.1035,'أونصة 31.1 جرام'],[50,'50 جرام'],[100,'100 جرام'],[250,'250 جرام'],[500,'نص كيلو'],[1000,'كيلو']];
+  $('weightTable').innerHTML=weights.map(function(w){
+    return '<div class="row"><span>'+w[1]+' عيار '+wk+'</span><span class="num">بيع '+fmt(sellGram(wk)*w[0])+' ج.م<br><span class="small">لو بعته '+fmt(buyGram(wk)*w[0])+' ج.م</span></span></div>';
+  }).join('');
+  var z24=parseFloat($('zakat24').value)||0,z21=parseFloat($('zakat21').value)||0,z18=parseFloat($('zakat18').value)||0,zCash=parseFloat($('zakatCash').value)||0;
+  var nisab=85*buyGram(21),total=z24*buyGram(24)+z21*buyGram(21)+z18*buyGram(18)+zCash;
+  $('zakatResult').textContent=total>=nisab?('الزكاة '+fmt(total*0.025)+' ج.م'):'لسه ما بلغش النصاب';
+  $('zakatResult').style.color=total>=nisab?'var(--gold)':'var(--danger)';
+  $('zakatDetail').textContent='النصاب النهاردة '+fmt(nisab)+' ج.م (85 جرام عيار 21 بسعر شراء '+fmt(buyGram(21))+' ج.م) · اللي معاك قيمته '+fmt(total)+' ج.م';
+  var rAmt=parseFloat($('returnAmount').value)||0,rPrice=parseFloat($('returnPrice').value)||0;
+  if(rAmt>0&&rPrice>0){
+    var grams=rAmt/rPrice,now=grams*buyGram(21),diff=now-rAmt;
+    $('returnResult').textContent=(diff>=0?'كسبان ':'خسران ')+fmt(Math.abs(diff))+' ج.م';
+    $('returnResult').style.color=diff>=0?'var(--green)':'var(--danger)';
+    $('returnDetail').textContent='كنت هتجيب '+fmt(grams,2)+' جرام عيار 21، قيمتهم النهاردة بسعر شراء الصاغة '+fmt(now)+' ج.م، يعني '+(diff>=0?'+':'')+fmt(diff/rAmt*100,1)+'% عن الكاش من غير مصنعية';
+  }else{$('returnResult').textContent='…';$('returnDetail').textContent='اكتب سعر جرام عيار 21 يوم ما كنت هتشتري وهنحسبها بسعر النهاردة';}
+  var sBudget=parseFloat($('shabkaBudget').value)||0,sK=parseFloat($('shabkaKarat').value)||21,sMaking=parseFloat($('shabkaMaking').value)||0,sGrams=parseFloat($('shabkaGrams').value)||0;
+  var perGram=sellGram(sK)+sMaking*1.14;
+  if(sGrams>0){$('shabkaResult').textContent=fmt(sGrams*perGram)+' ج.م';$('shabkaDetail').textContent=fmt(sGrams,2)+' جرام عيار '+sK+' بسعر الجرام الشامل '+fmt(perGram)+' ج.م (دهب '+fmt(sellGram(sK))+' + مصنعية وضريبتها '+fmt(sMaking*1.14)+')';}
+  else if(sBudget>0){$('shabkaResult').textContent=fmt(sBudget/perGram,2)+' جرام';$('shabkaDetail').textContent='ميزانيتك تجيب '+fmt(sBudget/perGram,2)+' جرام عيار '+sK+' بسعر الجرام الشامل '+fmt(perGram)+' ج.م';}
+  else{$('shabkaResult').textContent='…';$('shabkaDetail').textContent='اكتب الميزانية أو عدد الجرامات';}
+  recordHistory();renderHistory();
+}
+function recordHistory(){
+  try{
+    var h=JSON.parse(localStorage.getItem('dahab-history')||'{}');
+    var d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var ounce=primaryOunce();
+    h[key]={g21:Math.round(sellGram(21)),usd:prices.rates?prices.rates.EGP:0,ounce:ounce?ounce.ounce:prices.ounceUsd};
+    var keys=Object.keys(h).sort();while(keys.length>30){delete h[keys.shift()];}
+    localStorage.setItem('dahab-history',JSON.stringify(h));
+  }catch(e){}
+}
+function renderHistory(){
+  var h={};try{h=JSON.parse(localStorage.getItem('dahab-history')||'{}');}catch(e){}
+  var keys=Object.keys(h).sort().reverse();
+  if(!keys.length){$('priceHistory').innerHTML='<p class="small">لسه مفيش سجل، هيتبني من النهاردة.</p>';return;}
+  $('priceHistory').innerHTML=keys.map(function(k,i){
+    var prev=keys[i+1]?h[keys[i+1]].g21:null,chg=prev?h[k].g21-prev:null;
+    return '<div class="row"><span>'+k+(chg!=null?'<br><span class="small" style="color:'+(chg>=0?'var(--green)':'var(--danger)')+'">'+(chg>=0?'▲ +':'▼ ')+fmt(chg)+' ج.م عن اليوم اللي قبله في سجلك</span>':'')+'</span><span class="num">عيار 21: '+fmt(h[k].g21)+' ج.م<br><span class="small">دولار '+fmt(h[k].usd,2)+' ج.م · أونصة '+fmt(h[k].ounce)+' $</span></span></div>';
+  }).join('');
+}
+['weightKarat','zakat24','zakat21','zakat18','zakatCash','returnAmount','returnPrice','shabkaBudget','shabkaKarat','shabkaMaking','shabkaGrams'].forEach(function(id){
+  var el=document.getElementById(id);if(el)el.addEventListener('input',renderEgyTools);
+});
 </script>
 </body>
 </html>
