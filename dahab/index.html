@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0F0E">
+<meta name="theme-color" content="#0C0B09">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,49 +17,52 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
---bg:#0B0F0E;--surface:#111816;--surface-2:#18211D;--ink:#E9EFEA;--muted:#A8B5AC;
---gold:#C6AE79;--gold-ink:#14110A;--line:#26312C;--green:#5FC98B;--danger:#E07A63}
+--bg:#0C0B09;--surface:#161410;--surface-2:#1E1A13;--ink:#F2EBDD;--muted:#B4A98F;
+--gold:#D9B45B;--gold-2:#A9823A;--gold-ink:#1A1405;--line:rgba(217,180,91,.18);--green:#6FD598;--danger:#E58A72;
+--shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,240,200,.05)}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;overflow:hidden}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;overflow:hidden;
+background:radial-gradient(120% 55% at 50% -8%,rgba(217,180,91,.14),transparent 60%),linear-gradient(180deg,#100E0A,#0C0B09 42%)}
 button,input,select{font-family:var(--font)}
 main{max-width:520px;height:100dvh;margin:0 auto;padding:0 12px 86px;overflow-y:auto;scrollbar-width:none}
 main::-webkit-scrollbar{display:none}
-.app-head{position:sticky;top:0;z-index:15;background:rgba(11,15,14,.97);margin:0 -12px;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.app-head h1{font-size:19px;margin:0;line-height:1.3}
+.app-head{position:sticky;top:0;z-index:15;background:rgba(12,11,9,.94);backdrop-filter:blur(10px);margin:0 -12px;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app-head h1{font-size:19px;margin:0;line-height:1.3;letter-spacing:.01em}
 .sub{color:var(--muted);margin:0;font-size:13px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
-.hero{background:linear-gradient(160deg,#18211D,#111816);border:1px solid var(--line);border-radius:18px;margin:10px 0;padding:14px}
-.label{color:var(--muted);font-size:16px}
-.balance{font-size:42px;font-weight:700;line-height:1.15;margin:4px 0;color:var(--gold);font-variant-numeric:tabular-nums}
-.ledger-lines{border-top:3px solid var(--gold);margin-top:8px;padding-top:3px}
-.ledger-lines i{display:block;border-top:1px solid var(--gold)}
+.card{background:linear-gradient(165deg,#191611,#14120E);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(90% 130% at 85% -20%,rgba(217,180,91,.22),transparent 55%),linear-gradient(160deg,#211B10,#141109 58%,#100E09);border:1px solid rgba(217,180,91,.34);border-radius:20px;margin:10px 0;padding:14px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,200,.09)}
+.label{color:var(--muted);font-size:14px;letter-spacing:.02em}
+.balance{font-size:42px;font-weight:600;line-height:1.15;margin:4px 0;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.01em;text-shadow:0 2px 18px rgba(217,180,91,.22)}
+.ledger-lines{border-top:2px solid var(--gold);margin-top:8px;padding-top:3px;opacity:.9}
+.ledger-lines i{display:block;border-top:1px solid rgba(217,180,91,.55)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mini{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.mini .num{font-size:20px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.mini{background:linear-gradient(165deg,#1B1811,#14120E);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
+.mini .num{font-size:20px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 2px;border-bottom:1px solid rgba(217,180,91,.1)}
 .row:last-child{border-bottom:0}
-.row .num{font-size:17px;text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
+.row .num{font-size:17px;text-align:left;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .small{color:var(--muted);font-size:12.5px;line-height:1.45}
-h2{font-size:16px;margin:16px 2px 2px;color:var(--gold)}
-button{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;padding:8px 12px}
-button.primary{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);width:100%;font-weight:700;min-height:48px;font-size:16px;border-radius:14px;margin-top:10px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-label{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
-input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;font:inherit;background:var(--surface);color:var(--ink);color-scheme:dark;font-variant-numeric:tabular-nums}
-.amount-input{font-size:26px;font-weight:700;min-height:52px;text-align:center}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(11,15,14,.96);border-top:1px solid var(--line);z-index:20}
-.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;padding:4px 2px;background:transparent;border:0;color:var(--muted);font-size:14px}
-.tabs button.active{background:var(--surface-2);color:var(--gold)}
-.icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:16px;margin:16px 2px 2px;color:var(--gold);letter-spacing:.02em}
+button{min-height:44px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(165deg,#1C1912,#14120E);color:var(--ink);font:inherit;cursor:pointer;padding:8px 12px;box-shadow:0 6px 16px rgba(0,0,0,.32)}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(160deg,#EBCB7E,#D9B45B 48%,#B08A3E);color:var(--gold-ink);border-color:rgba(255,240,200,.5);width:100%;font-weight:700;min-height:48px;font-size:16px;border-radius:15px;margin-top:10px;box-shadow:0 10px 24px rgba(169,130,58,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
+input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;font:inherit;background:#100E0A;color:var(--ink);color-scheme:dark;font-variant-numeric:tabular-nums;box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
+.amount-input{font-size:26px;font-weight:600;min-height:52px;text-align:center;color:var(--gold)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(12,11,9,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20;box-shadow:0 -12px 30px rgba(0,0,0,.45)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;padding:4px 2px;background:transparent;border:0;color:var(--muted);font-size:14px;box-shadow:none;border-radius:14px}
+.tabs button.active{background:linear-gradient(165deg,rgba(217,180,91,.2),rgba(217,180,91,.07));color:var(--gold);box-shadow:inset 0 0 0 1px rgba(217,180,91,.28)}
+.icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #currencies,#currencies2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-#currencies .row,#currencies2 .row{border-bottom:1px solid var(--line)}
-details.card summary{cursor:pointer;font-weight:700;padding:2px 0}
+#currencies .row,#currencies2 .row{border-bottom:1px solid rgba(217,180,91,.1)}
+details.card summary{cursor:pointer;font-weight:600;padding:2px 0}
 .hero p.small{margin:6px 0 0}
 .hidden{display:none}
-#msg{position:sticky;bottom:96px;background:var(--surface-2);border:1px solid var(--gold);border-radius:16px;padding:12px 16px;display:none}
-.swap{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--gold-ink);border:0;font-size:22px;font-weight:700;margin:12px auto 0;display:block}
-.result{font-size:30px;font-weight:700;color:var(--gold);text-align:center;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+#msg{position:sticky;bottom:96px;background:#211B10;border:1px solid rgba(217,180,91,.45);border-radius:16px;padding:12px 16px;display:none;box-shadow:var(--shadow)}
+.swap{width:52px;height:52px;border-radius:50%;background:linear-gradient(160deg,#EBCB7E,#B08A3E);color:var(--gold-ink);border:0;font-size:22px;font-weight:700;margin:12px auto 0;display:block;box-shadow:0 10px 24px rgba(169,130,58,.35)}
+.result{font-size:30px;font-weight:600;color:var(--gold);text-align:center;margin:16px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .hold-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .hold-grid label{margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -524,12 +527,23 @@ function loadGoldFast(){
 }
 
 var GOOGLE_CLIENT_ID='466721253557-c6ugesddpl81u9rr3p4ijkepn7j6rhuq.apps.googleusercontent.com'; // يُملأ مرة واحدة من Google Cloud (Web client)
-var gToken=null,gFileId=null,gEmail='';
+var gToken=null,gFileId=null,gEmail='',gExpires=0,gRenewTimer=null,gRenewing=null;
+var GKEY='dahab-google-session';
+function saveSession(){try{localStorage.setItem(GKEY,JSON.stringify({token:gToken,email:gEmail,expires:gExpires,fileId:gFileId}));}catch(e){}}
+function loadSession(){try{var d=JSON.parse(localStorage.getItem(GKEY)||'null');if(!d)return null;
+ gEmail=d.email||'';gFileId=d.fileId||null;
+ if(d.token&&d.expires>Date.now()+60000){gToken=d.token;gExpires=d.expires;}
+ return d;}catch(e){return null;}}
+function clearSession(){try{localStorage.removeItem(GKEY);}catch(e){}gToken=null;gFileId=null;gEmail='';gExpires=0;clearTimeout(gRenewTimer);}
+function showSignedIn(){if(!gEmail&&!gToken)return;$('googleSignIn').classList.add('hidden');$('googleSignOut').classList.remove('hidden');
+ syncStatus('مسجل دخولك ثابت'+(gEmail?' — '+gEmail:'')+'، وحيازاتك بتتزامن مع حسابك.');}
 function syncStatus(t){$('syncStatus').textContent=t;}
-function driveFetch(url,opt){opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+gToken},opt.headers||{});
- return fetch(url,opt).then(function(r){if(!r.ok)throw new Error('drive '+r.status);return r;});}
+function driveFetch(url,opt,retried){opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+gToken},opt.headers||{});
+ return fetch(url,opt).then(function(r){
+  if(r.status===401&&!retried&&window.__renewGoogle)return window.__renewGoogle().then(function(){return driveFetch(url,opt,true);});
+  if(!r.ok)throw new Error('drive '+r.status);return r;});}
 function findSyncFile(){return driveFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='dahab-holdings.json'")+'&fields=files(id,modifiedTime)')
- .then(function(r){return r.json();}).then(function(d){gFileId=d.files&&d.files[0]?d.files[0].id:null;return gFileId;});}
+ .then(function(r){return r.json();}).then(function(d){gFileId=d.files&&d.files[0]?d.files[0].id:null;saveSession();return gFileId;});}
 function pullSync(){return findSyncFile().then(function(id){
  if(!id)return pushSync();
  return driveFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media').then(function(r){return r.json();}).then(function(d){
@@ -548,45 +562,86 @@ function pushSync(){if(!gToken)return Promise.resolve();
   +'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+boundary+'--';
  return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
   {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:payload})
-  .then(function(r){return r.json();}).then(function(d){gFileId=d.id;done();});}
+  .then(function(r){return r.json();}).then(function(d){gFileId=d.id;saveSession();done();});}
 function initGoogle(){
- var client=null,loading=false;
+ var client=null,loading=false,waiters=[];
+ function scheduleRenew(){clearTimeout(gRenewTimer);if(!gExpires)return;
+  var ms=Math.max(5000,gExpires-Date.now()-5*60000);
+  gRenewTimer=setTimeout(function(){renew(true);},ms);}
+ function onToken(resp,silent){
+  if(resp.error){if(!silent)msg('تسجيل جوجل وقف: '+resp.error+(resp.error_description?' — '+resp.error_description:''));
+   else syncStatus('جلستك محفوظة'+(gEmail?' — '+gEmail:'')+'، دوس تسجيل الدخول مرة واحدة لو المزامنة وقفت.');
+   return Promise.reject(new Error(resp.error));}
+  gToken=resp.access_token;
+  gExpires=Date.now()+((resp.expires_in||3600)*1000);
+  saveSession();scheduleRenew();showSignedIn();
+  return fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{'Authorization':'Bearer '+gToken}})
+   .then(function(r){return r.json();}).then(function(u){if(u.email)gEmail=u.email;saveSession();showSignedIn();}).catch(function(){})
+   .then(function(){return pullSync();})
+   .then(function(){showSignedIn();if(!silent)msg('اتسجل دخولك وحيازاتك اتزامنت.');});
+ }
  function ensureClient(cb){
   if(client){cb();return;}
+  waiters.push(cb);
   if(window.google&&google.accounts&&google.accounts.oauth2){
    client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,
     scope:'openid email https://www.googleapis.com/auth/drive.appdata',
-    callback:function(resp){
-     if(resp.error){msg('تسجيل جوجل وقف: '+resp.error+(resp.error_description?' — '+resp.error_description:''));return;}
-     gToken=resp.access_token;
-     fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{'Authorization':'Bearer '+gToken}})
-      .then(function(r){return r.json();}).then(function(u){gEmail=u.email||'';}).catch(function(){})
-      .then(function(){return pullSync();})
-      .then(function(){$('googleSignIn').classList.add('hidden');$('googleSignOut').classList.remove('hidden');msg('اتسجل دخولك وحيازاتك اتزامنت.');})
-      .catch(function(e){msg('دخلت، بس المزامنة وقفت ('+(e&&e.message||e)+'). جرّب تاني.');});
-    },
+    callback:function(resp){var silent=!!client._silent;client._silent=false;
+     var done=client._done;client._done=null;
+     onToken(resp,silent).then(function(){if(done)done.resolve();})
+      .catch(function(e){if(!silent)msg('دخلت، بس المزامنة وقفت ('+(e&&e.message||e)+'). جرّب تاني.');
+       if(done)done.reject(e);});},
     error_callback:function(err){
+     var silent=!!client._silent;client._silent=false;
+     var done=client._done;client._done=null;
+     if(done)done.reject(new Error(err&&err.type||'oauth'));
+     if(silent)return;
      var t=err&&err.type||'';
      if(t==='popup_closed')msg('قفلت نافذة تسجيل جوجل قبل ما تكمل.');
      else if(t==='popup_failed_to_open')msg('المتصفح منع نافذة تسجيل جوجل. افتح التطبيق من كروم واسمح بالنوافذ المنبثقة.');
      else msg('تسجيل جوجل وقف: '+(t||'خطأ غير معروف'));
     }});
-   cb();return;
+   var w=waiters;waiters=[];w.forEach(function(f){f();});return;
   }
   if(loading)return;loading=true;
   var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';
-  sc.onload=function(){loading=false;ensureClient(cb);};
-  sc.onerror=function(){loading=false;msg('ما قدرناش نحمّل تسجيل جوجل، اتأكد من النت وجرّب تاني.');};
+  sc.onload=function(){loading=false;ensureClient(function(){});};
+  sc.onerror=function(){loading=false;waiters=[];msg('ما قدرناش نحمّل تسجيل جوجل، اتأكد من النت وجرّب تاني.');};
   document.head.appendChild(sc);
  }
- $('googleSignIn').addEventListener('click',function(){
-  ensureClient(function(){client.requestAccessToken({prompt:''});});
- });
+ function request(silent){
+  return new Promise(function(resolve,reject){
+   ensureClient(function(){
+    client._silent=silent;client._done={resolve:resolve,reject:reject};
+    var opts={prompt:''};if(gEmail)opts.hint=gEmail;
+    try{client.requestAccessToken(opts);}catch(e){reject(e);}
+   });
+  });
+ }
+ function renew(silent){
+  if(gRenewing)return gRenewing;
+  gRenewing=request(silent!==false).catch(function(e){gRenewing=null;throw e;})
+   .then(function(){gRenewing=null;});
+  return gRenewing;
+ }
+ window.__renewGoogle=function(){return renew(true);};
+ $('googleSignIn').addEventListener('click',function(){request(false).catch(function(){});});
  $('googleSignOut').addEventListener('click',function(){
   if(gToken&&window.google)google.accounts.oauth2.revoke(gToken,function(){});
-  gToken=null;gFileId=null;gEmail='';
+  clearSession();
   $('googleSignIn').classList.remove('hidden');$('googleSignOut').classList.add('hidden');
   syncStatus('خرجت. حيازاتك لسه محفوظة في حساب جوجل بتاعك، وعلى الجهاز ده كمان.');
+ });
+ // Restore saved session: updates/reloads never clear localStorage, so login stays.
+ var saved=loadSession();
+ if(saved&&(gToken||gEmail)){
+  showSignedIn();
+  if(gToken){scheduleRenew();pullSync().then(showSignedIn).catch(function(){});}
+  else renew(true).catch(function(){$('googleSignIn').classList.remove('hidden');syncStatus('جلستك محفوظة'+(gEmail?' — '+gEmail:'')+'، دوس تسجيل الدخول مرة واحدة عشان المزامنة تكمل.');});
+ }
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden||!gEmail)return;
+  if(!gToken||gExpires-Date.now()<5*60000)renew(true).catch(function(){});
  });
 }
 
