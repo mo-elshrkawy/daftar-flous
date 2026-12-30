@@ -123,6 +123,38 @@ a{color:var(--gold)}
 .r-tips li{margin-bottom:var(--space-2)}
 #routerApp input[type=range]{accent-color:var(--gold);padding:0}
 #backHomeRouter{min-width:44px;min-height:44px}
+.search{font-size:16px}
+.month-summary{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-4);margin-bottom:var(--space-4)}
+.month-summary h3{margin:0 0 var(--space-3);font-size:17px}
+.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+.month-grid .label{font-size:16px}
+.month-grid .num{font-size:18px;overflow-wrap:anywhere}
+.month-note{color:var(--muted);font-size:16px;margin:var(--space-2) 0 0}
+.entry-filters{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-2);margin-bottom:var(--space-3)}
+.entry-filters button{min-height:52px;padding:var(--space-2) 4px;font-size:16px;font-weight:700}
+.entry-filters button.active{background:var(--gold);color:var(--brand-ink);border-color:var(--gold)}
+.day-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px var(--space-3)}
+.day-totals{color:var(--muted);font-size:16px;font-weight:400;font-variant-numeric:tabular-nums}
+.day-totals b{font-weight:700}
+.entry-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-3);align-items:start;padding:var(--space-3);border-bottom:1px solid var(--line)}
+.entry-row:last-child{border-bottom:0}
+.entry-main{min-width:0}
+.entry-title{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;font-size:17px}
+.entry-badge{font-size:16px;font-weight:700;line-height:1.4;padding:0 var(--space-2);border:1px solid currentColor;border-radius:99px;white-space:nowrap}
+.badge-income{color:var(--green);background:rgba(95,201,139,.12)}
+.badge-expense{color:var(--danger);background:rgba(224,122,99,.12)}
+.badge-debt{color:var(--gold);background:rgba(198,174,121,.12)}
+.entry-note{color:var(--muted);font-size:16px;overflow-wrap:anywhere;margin-top:2px}
+.entry-meta{color:var(--muted);font-size:16px;margin-top:2px}
+.entry-side{text-align:end;min-width:108px}
+.entry-amount{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.entry-amount.debt{color:var(--gold)}
+.entry-actions{display:flex;gap:2px;justify-content:flex-end}
+.entry-actions button{min-width:44px;min-height:44px;padding:4px var(--space-2);font-size:16px}
+.empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:var(--space-6) var(--space-4);text-align:center}
+.empty-state strong{display:block;font-size:18px;margin-bottom:var(--space-1)}
+.empty-state p{color:var(--muted);font-size:16px;margin:0}
+.empty-state button{margin-top:var(--space-4);min-height:48px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -209,7 +241,17 @@ a{color:var(--gold)}
     <p><button class="primary" id="saveDebtEdit">احفظ التعديل</button></p>
   </section></div>
 
-  <section class="hidden" id="tab-list"><h2 class="section-title">الحركات</h2><input class="search" id="entrySearch" type="search" placeholder="دوّر في الحركات…"><div id="entries"></div></section>
+  <section class="hidden" id="tab-list"><h2 class="section-title">الحركات</h2>
+    <div id="monthSummary" aria-label="ملخص الشهر"></div>
+    <div class="entry-filters" role="group" aria-label="تصفية الحركات">
+      <button type="button" data-entry-filter="all" class="active" aria-pressed="true">الكل</button>
+      <button type="button" data-entry-filter="income" aria-pressed="false">دخل</button>
+      <button type="button" data-entry-filter="expense" aria-pressed="false">مصروف</button>
+      <button type="button" data-entry-filter="debt" aria-pressed="false">ديون وأقساط</button>
+    </div>
+    <input class="search" id="entrySearch" type="search" placeholder="دوّر في الحركات…" aria-label="دوّر في الحركات">
+    <div id="entries" aria-live="polite"><p class="small">بنحمّل الحركات…</p></div>
+  </section>
 
   <section class="hidden" id="tab-debts"><h2 class="section-title">الديون</h2><div class="card">
     <div class="grid">
@@ -447,8 +489,46 @@ function fail(e){msg(e&&e.message?e.message:'حصلت مشكلة، جرّب تا
 function busy(id,on){$(id).disabled=on;}
 function reqId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
 
-var entryQuery='';
-function entryRow(e){return '<div class="row"><div><strong>'+esc(e.category)+'</strong> '+(e.note?'· '+esc(e.note):'')+'<div class="small">'+esc(e.date)+' · '+(e.source==='debt'?'حركة دين':(e.type==='income'?'دخل':'مصروف'))+'</div></div><div><span class="num '+(e.type==='income'?'in':'out')+'">'+fmt(e.amount)+'</span> '+(e.source==='debt'?'':'<button class="edit-btn" data-edit-entry="'+e.id+'">تعديل</button>')+'<button class="del" data-del-entry="'+e.id+'" aria-label="احذف">حذف</button></div></div>';}
+var entryQuery='', entryFilter='all';
+// تنظيم عرض السجل بس: النوع والشارة والإشارة، من غير أي تغيير في الحفظ أو الرصيد.
+function entryKind(e){return e.source==='debt'?'debt':(e.type==='income'?'income':'expense');}
+function entryKindLabel(e){
+  if(e.source==='debt')return /رجعلي|سدّ?دت/.test(e.category||'')?'سداد دين':'دين';
+  return e.type==='income'?'دخل':'مصروف';
+}
+function signedNum(n){n=Number(n)||0;return (n>0?'+':n<0?'\u2212':'')+(Math.abs(n)).toLocaleString('ar-EG',{maximumFractionDigits:2});}
+function signedFmt(n){return signedNum(n)+' ج.م';}
+function dayLabel(day){
+  var parts=String(day||'').split('-');
+  if(parts.length!==3)return String(day||'');
+  var d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+  if(isNaN(d.getTime()))return String(day||'');
+  var text=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var today=new Date();today.setHours(0,0,0,0);
+  var diff=Math.round((today-d)/86400000);
+  if(diff===0)return 'النهاردة · '+text;
+  if(diff===1)return 'إمبارح · '+text;
+  return text;
+}
+function syncEntryFilterButtons(){
+  document.querySelectorAll('[data-entry-filter]').forEach(function(b){
+    var on=b.dataset.entryFilter===entryFilter;
+    b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
+function entryRow(e,hideDate){
+  var kind=entryKind(e), signed=(e.type==='income'?1:-1)*(Number(e.amount)||0);
+  return '<div class="entry-row"><div class="entry-main">'+
+    '<div class="entry-title"><strong>'+esc(e.category)+'</strong>'+
+    '<span class="entry-badge badge-'+kind+'">'+entryKindLabel(e)+'</span></div>'+
+    (e.note?'<div class="entry-note">'+esc(e.note)+'</div>':'')+
+    (hideDate?'':'<div class="entry-meta">'+esc(dayLabel(e.date))+'</div>')+
+    '</div><div class="entry-side">'+
+    '<div class="entry-amount '+(kind==='debt'?'debt':(e.type==='income'?'in':'out'))+'">'+signedFmt(signed)+'</div>'+
+    '<div class="entry-actions">'+(e.source==='debt'?'':'<button type="button" class="edit-btn" data-edit-entry="'+e.id+'">تعديل</button>')+
+    '<button type="button" class="del" data-del-entry="'+e.id+'" aria-label="احذف حركة '+esc(e.category)+'">حذف</button></div>'+
+    '</div></div>';
+}
 function render(){
   renderCategories();
   var t=state.totals||{};
@@ -456,15 +536,32 @@ function render(){
   $('expense').textContent=fmt(t.expense); $('owedToMe').textContent=fmt(t.owedToMe);
   $('owedByMe').textContent=fmt(t.owedByMe);
 
-  var visibleEntries=state.entries.filter(function(e){return !entryQuery||(e.category+' '+(e.note||'')+' '+e.date).indexOf(entryQuery)>-1;});
-  $('latestEntries').innerHTML=state.entries.length?'<div class="day-group">'+state.entries.slice(0,5).map(entryRow).join('')+'</div>':'<p class="small">لسه مفيش حركات.</p>';
+  var sortedEntries=state.entries.slice().sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:0);});
+  var visibleEntries=sortedEntries.filter(function(e){
+    if(entryFilter!=='all'&&entryKind(e)!==entryFilter)return false;
+    if(!entryQuery)return true;
+    return (e.category+' '+(e.note||'')+' '+e.date+' '+entryKindLabel(e)).indexOf(entryQuery)>-1;
+  });
+  $('latestEntries').innerHTML=sortedEntries.length?'<div class="day-group">'+sortedEntries.slice(0,5).map(function(e){return entryRow(e,false);}).join('')+'</div>':'<p class="small">لسه مفيش حركات.</p>';
   if(visibleEntries.length){
     var groups={},order=[];
     visibleEntries.forEach(function(e){if(!groups[e.date]){groups[e.date]=[];order.push(e.date);}groups[e.date].push(e);});
     $('entries').innerHTML=order.map(function(day){
-      return '<div class="day-group"><div class="day-head">'+esc(day)+'</div>'+groups[day].map(entryRow).join('')+'</div>';
+      var dayIn=0,dayOut=0;
+      groups[day].forEach(function(e){if(e.type==='income')dayIn+=Number(e.amount)||0;else dayOut+=Number(e.amount)||0;});
+      var dayNet=dayIn-dayOut;
+      return '<div class="day-group"><div class="day-head"><span>'+esc(dayLabel(day))+'</span>'+
+        '<span class="day-totals">داخل <b class="in">'+signedNum(dayIn)+'</b> · خارج <b class="out">'+signedNum(-dayOut)+'</b> · صافي <b class="'+(dayNet<0?'out':'in')+'">'+signedNum(dayNet)+'</b> ج.م</span></div>'+
+        groups[day].map(function(e){return entryRow(e,true);}).join('')+'</div>';
     }).join('');
-  }else{$('entries').innerHTML='<p class="small">'+(entryQuery?'مفيش حركات مطابقة للبحث.':'لسه مفيش حركات. سجّل أول مصروف أو دخل.')+'</p>';}
+  }else if(state.entries.length){
+    $('entries').innerHTML='<div class="empty-state"><strong>مفيش حركات مطابقة</strong>'+
+      '<p>جرّب كلمة تانية أو غيّر الفلتر.</p>'+
+      '<button type="button" data-clear-entries="1">اعرض كل الحركات</button></div>';
+  }else{
+    $('entries').innerHTML='<div class="empty-state"><strong>لسه مفيش حركات</strong>'+
+      '<p>سجّل أول دخل أو مصروف من زرار «ضيف».</p></div>';
+  }
 
   var openDebts=state.debts.filter(function(d){return d.amount-d.paid>0;}).sort(function(a,b){return (a.dueDate||'9999').localeCompare(b.dueDate||'9999');});
   $('nearestDebt').innerHTML=openDebts.length?'<div class="mini-card"><strong>'+esc(openDebts[0].person)+'</strong> '+(openDebts[0].direction==='to_me'?'ليّا عنده':'عليّا له')+'<div class="num">'+fmt(openDebts[0].amount-openDebts[0].paid)+'</div><div class="small">'+(openDebts[0].dueDate?'ميعاد السداد '+esc(openDebts[0].dueDate):'من غير ميعاد سداد')+'</div></div>':'<p class="small">مفيش ديون مفتوحة.</p>';
@@ -482,12 +579,21 @@ function render(){
       '<button class="del" data-del-debt="'+d.id+'">حذف</button></div></div>';
   }).join(''):'<p class="small">مفيش ديون '+(debtDir==='to_me'?'ليّا':'عليّا')+' مسجلة.</p>';
 
-  var month=new Date().toISOString().slice(0,7), cats={}, mIn=0, mOut=0;
+  var nowDate=new Date();
+  var month=nowDate.getFullYear()+'-'+(nowDate.getMonth()<9?'0':'')+(nowDate.getMonth()+1), cats={}, mIn=0, mOut=0;
   state.entries.forEach(function(e){
     if(e.source==='debt')return; // حركات الدين للرصيد بس، مش دخل ولا مصروف
-    if(e.date.slice(0,7)!==month)return;
+    if(String(e.date||'').slice(0,7)!==month)return;
     if(e.type==='income')mIn+=e.amount;else{mOut+=e.amount;cats[e.category]=(cats[e.category]||0)+e.amount;}
   });
+  var monthNet=mIn-mOut;
+  $('monthSummary').innerHTML=state.entries.length?
+    '<div class="month-summary"><h3>ملخص '+esc(nowDate.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}))+'</h3>'+
+    '<div class="month-grid">'+
+    '<div><div class="label">دخل الشهر</div><div class="num in">'+signedFmt(mIn)+'</div></div>'+
+    '<div><div class="label">مصروف الشهر</div><div class="num out">'+signedFmt(-mOut)+'</div></div>'+
+    '<div><div class="label">الصافي</div><div class="num '+(monthNet<0?'out':'in')+'">'+signedFmt(monthNet)+'</div></div>'+
+    '</div><p class="month-note">من غير حركات الديون والأقساط، دي في فلترها لوحدها.</p></div>':'';
   var max=Math.max.apply(null,Object.keys(cats).map(function(k){return cats[k];}).concat([1]));
   $('report').innerHTML='<div class="grid"><div><div class="label">دخل الشهر</div><div class="num in">'+fmt(mIn)+
     '</div></div><div><div class="label">مصروف الشهر</div><div class="num out">'+fmt(mOut)+'</div></div></div>'+
@@ -542,6 +648,9 @@ $('addSheet').addEventListener('click',function(ev){if(ev.target===this)closeAdd
 $('dashExpense').onclick=function(){openNewEntry('expense');};
 $('dashIncome').onclick=function(){openNewEntry('income');};
 $('entrySearch').oninput=function(){entryQuery=this.value.trim();render();};
+document.querySelectorAll('[data-entry-filter]').forEach(function(b){
+  b.onclick=function(){entryFilter=b.dataset.entryFilter;syncEntryFilterButtons();render();};
+});
 function setDir(d){debtDir=d;if(state.debts)render();$('dirByMe').classList.toggle('active',d==='by_me');
   $('dirToMe').classList.toggle('active',d==='to_me');}
 $('dirByMe').onclick=function(){setDir('by_me');};
@@ -635,6 +744,8 @@ $('saveDebtEdit').onclick=function(){
 };
 document.addEventListener('click',function(ev){
   var ds=ev.target.dataset||{};
+  if(ds.clearEntries){entryFilter='all';entryQuery='';$('entrySearch').value='';syncEntryFilterButtons();render();}
+  if(ds.retryDaftar){$('entries').innerHTML='<p class="small">بنحمّل الحركات…</p>';loadDaftar();}
   if(ds.editEntry)openEditEntry(ds.editEntry);
   if(ds.editDebt)openEditDebt(ds.editDebt);
   if(ds.delEntry&&confirm('تحذف الحركة دي؟')){
@@ -712,6 +823,12 @@ function loadDaftar(){
   daftarLoaded=true;
   google.script.run.withSuccessHandler(apply).withFailureHandler(function(e){
     daftarLoaded=false;fail(e);
+    if(!state.entries.length){
+      $('entries').innerHTML='<div class="empty-state"><strong>ما قدرناش نحمّل الحركات</strong>'+
+        '<p>اتأكد إنك مسجل بحساب الشغل في المتصفح، وبعدين جرّب تاني.</p>'+
+        '<button type="button" data-retry-daftar="1">جرّب تاني</button></div>';
+      $('latestEntries').innerHTML='<p class="small">الحركات مش متحمّلة دلوقتي.</p>';
+    }
   }).getData();
   google.script.run.withSuccessHandler(function(r){
     $('links').innerHTML='الشيت: <a href="'+r.sheetUrl+'" target="_blank" rel="noopener">افتح البيانات</a>';
