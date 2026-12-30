@@ -214,35 +214,50 @@ function holdTotal(){
   $('holdTotal').textContent=fmt(total)+' ج.م';
 }
 function avg(a){return a.reduce(function(x,y){return x+y;},0)/a.length;}
+function fetchJson(url){
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},7000):null;
+  return fetch(url,ctl?{signal:ctl.signal,cache:'no-store'}:{cache:'no-store'}).then(function(r){
+    if(timer)clearTimeout(timer);
+    if(!r.ok)throw new Error('http '+r.status);
+    return r.json();
+  },function(e){if(timer)clearTimeout(timer);throw e;});
+}
 function loadPrices(){
   $('refresh').disabled=true;
+  var ok=[],pending=5,shown=false;
+  function tryShow(final){
+    var golds=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;});
+    var curs=ok.filter(function(x){return x.kind==='cur'&&x.rates&&x.rates.EGP;});
+    if(golds.length&&curs.length){
+      var rates={};
+      curs.forEach(function(c){Object.keys(c.rates).forEach(function(k){
+        if(typeof c.rates[k]==='number'){(rates[k]=rates[k]||[]).push(c.rates[k]);}});});
+      Object.keys(rates).forEach(function(k){rates[k]=avg(rates[k]);});
+      prices={ounceUsd:avg(golds.map(function(g){return g.ounce;})),rates:rates,
+        at:new Date().toISOString(),sources:ok.slice()};
+      try{localStorage.setItem('dahab-prices',JSON.stringify(prices));}catch(e){}
+      render();shown=true;
+    }else if(final&&!shown){
+      var saved=null;try{saved=JSON.parse(localStorage.getItem('dahab-prices')||'null');}catch(e){}
+      if(saved&&saved.rates){prices=saved;prices.stale=true;render();msg('ما قدرناش نحدّث، دي آخر أسعار محفوظة على جهازك.');}
+      else{$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت وجرّب تحديث.';}
+    }
+    if(final)$('refresh').disabled=false;
+  }
   var jobs=[
-    fetch('https://api.gold-api.com/price/XAU').then(function(r){return r.json();}).then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
-    fetch('https://xaus.com/api/v1/spot').then(function(r){return r.json();}).then(function(d){return{kind:'gold',name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||d.updated_at||new Date().toISOString()};}),
-    fetch('https://api.goldprice.dev/v1/spot/XAU').then(function(r){return r.json();}).then(function(d){return{kind:'gold',name:'GoldPrice.dev (متأخر ١٥ دقيقة)',ounce:parseFloat(d.price),at:d.computed_at};}),
-    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(d){return{kind:'cur',name:'ExchangeRate-API',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
-    fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json').then(function(r){return r.json();}).then(function(d){
+    fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
+    fetchJson('https://xaus.com/api/v1/spot').then(function(d){return{kind:'gold',name:'XAUS',ounce:d.spot_usd_oz,at:d.updated_at||new Date().toISOString()};}),
+    fetchJson('https://api.goldprice.dev/v1/spot/XAU').then(function(d){return{kind:'gold',name:'GoldPrice.dev (متأخر ١٥ دقيقة)',ounce:parseFloat(d.price),at:d.computed_at};}),
+    fetchJson('https://open.er-api.com/v6/latest/USD').then(function(d){return{kind:'cur',name:'ExchangeRate-API',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
+    fetchJson('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json').then(function(d){
       var rates={};Object.keys(d.usd).forEach(function(k){rates[k.toUpperCase()]=d.usd[k];});
       return{kind:'cur',name:'Currency-API',rates:rates,at:d.date+'T00:00:00Z'};})
   ];
-  Promise.allSettled(jobs).then(function(res){
-    var ok=res.filter(function(r){return r.status==='fulfilled'&&r.value;}).map(function(r){return r.value;});
-    var golds=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;});
-    var curs=ok.filter(function(x){return x.kind==='cur'&&x.rates&&x.rates.EGP;});
-    if(!golds.length||!curs.length)throw new Error('bad');
-    var rates={};
-    curs.forEach(function(c){Object.keys(c.rates).forEach(function(k){
-      if(typeof c.rates[k]==='number'){(rates[k]=rates[k]||[]).push(c.rates[k]);}});});
-    Object.keys(rates).forEach(function(k){rates[k]=avg(rates[k]);});
-    prices={ounceUsd:avg(golds.map(function(g){return g.ounce;})),rates:rates,
-      at:golds.map(function(g){return g.at;}).sort().pop(),sources:ok};
-    localStorage.setItem('dahab-prices',JSON.stringify(prices));
-    render();
-  }).catch(function(){
-    var saved=null;try{saved=JSON.parse(localStorage.getItem('dahab-prices')||'null');}catch(e){}
-    if(saved){prices=saved;prices.stale=true;render();msg('ما قدرناش نحدّث، دي آخر أسعار محفوظة على جهازك.');}
-    else{$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت وجرّب تحديث.';}
-  }).then(function(){$('refresh').disabled=false;});
+  jobs.forEach(function(j){
+    j.then(function(v){if(v)ok.push(v);},function(){}).then(function(){pending--;tryShow(pending===0);});
+  });
+  setTimeout(function(){tryShow(true);},9000);
 }
 function renderSources(){
   if(!prices||!prices.sources)return;
@@ -287,8 +302,8 @@ $('clearHold').addEventListener('click',function(){
 function loadGoldFast(){
   if(document.hidden||!prices)return;
   Promise.allSettled([
-    fetch('https://api.gold-api.com/price/XAU').then(function(r){return r.json();}).then(function(d){return{name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
-    fetch('https://xaus.com/api/v1/spot').then(function(r){return r.json();}).then(function(d){return{name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||new Date().toISOString()};})
+    fetchJson('https://api.gold-api.com/price/XAU').then(function(r){return r.json();}).then(function(d){return{name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
+    fetchJson('https://xaus.com/api/v1/spot').then(function(r){return r.json();}).then(function(d){return{name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||new Date().toISOString()};})
   ]).then(function(res){
     var golds=res.filter(function(r){return r.status==='fulfilled'&&r.value.ounce>0;}).map(function(r){return r.value;});
     if(!golds.length)return;
