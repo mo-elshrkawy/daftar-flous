@@ -30,41 +30,38 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid va
 .head p{margin:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--brand);margin-inline-end:5px;vertical-align:middle}
 .icon-btn{min-width:48px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;padding:6px 12px}
-/* شريط الأعضاء */
-.chips{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 14px 5px 8px;font-size:15px;font-weight:600}
-.chip .avatar{width:34px;height:34px;font-size:16px}
-.chip.active{border-color:var(--brand);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--brand)}
-.chip.out{opacity:.5}
-.chip .tag{font-size:11px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:0 8px}
-.chip .tag.out-tag{background:var(--danger)}
+/* بطاقة العضو */
+.hero{flex:0 0 auto;padding:16px 14px 12px;border-bottom:1px solid var(--line)}
+.hero .who{display:flex;align-items:center;gap:12px}
+.hero .avatar{width:56px;height:56px;font-size:24px}
+.hero h2{font-size:22px;margin:0;line-height:1.3}
+.hero .role{margin:0;color:var(--muted);font-size:14px}
+.hero .acts{display:flex;gap:8px;margin-top:14px}
+.btn-main{flex:1;min-height:52px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;padding:8px 14px}
+.btn-main:active{background:var(--brand-dark)}
+.btn-quiet{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;padding:8px 14px}
+.btn-quiet.warn{border-color:var(--danger);color:var(--pink)}
 .avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--brand)}
 /* المحادثة */
 .thread{flex:1 1 auto;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;
-background:radial-gradient(600px 300px at 50% -80px,rgba(15,160,140,.14),transparent 70%)}
+}
 .day{align-self:center;color:var(--muted);font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 12px}
 .row-msg{display:flex;gap:8px;align-items:flex-end;max-width:88%}
 .row-msg.me{align-self:flex-start;flex-direction:row-reverse}
 .row-msg.them{align-self:flex-end}
 .row-msg .avatar{width:32px;height:32px;font-size:14px;border-width:1px}
 .bubble{border-radius:18px;padding:10px 14px 6px;white-space:pre-wrap;word-break:break-word;font-size:16px}
-.me .bubble{background:linear-gradient(160deg,var(--brand-dark),var(--brand));color:#fff;border-end-start-radius:6px}
+.me .bubble{background:var(--brand-dark);color:#fff;border-end-start-radius:6px}
 .them .bubble{background:var(--surface);border:1px solid var(--line);border-end-end-radius:6px}
 .bubble .who{display:block;font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px}
 .bubble .time{display:block;text-align:end;font-size:11px;opacity:.75;margin-top:3px}
 .empty{margin:auto;text-align:center;color:var(--muted);max-width:340px;padding:24px 8px}
 .empty strong{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
 .empty img{border-radius:18px;border:1px solid var(--line);margin-bottom:12px}
-/* أزرار سريعة */
-.quick{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}
-.quick::-webkit-scrollbar{display:none}
-.quick button{flex:0 0 auto;min-height:44px;border-radius:999px;border:1px solid var(--brand);background:transparent;color:var(--brand);font-size:14px;font-weight:700;padding:6px 16px}
-.quick button.warn{border-color:var(--danger);color:var(--pink)}
 /* الكومبوزر */
 .composer{flex:0 0 auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(10,22,38,.97)}
 .seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:8px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:700}
+.seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:700}
 .seg button.on{background:var(--brand);color:#fff}
 .composer .box{display:flex;gap:8px;align-items:flex-end}
 textarea{flex:1;min-height:52px;max-height:130px;border-radius:18px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:16px;padding:13px 16px;resize:none;line-height:1.5}
@@ -110,15 +107,24 @@ textarea::placeholder{color:var(--muted)}
 </header>
 <div data-baramji-account></div>
 
-<nav class="chips" id="chips" aria-label="محادثات الأعضاء"></nav>
+<section class="hero" aria-label="العضو الحالي">
+<div class="who">
+<div class="avatar" id="heroAvatar" aria-hidden="true">—</div>
+<div>
+<h2 id="heroName">—</h2>
+<p class="role" id="heroRole">—</p>
+</div>
+</div>
+<div class="acts">
+<button class="btn-main" id="openBtn" type="button">انسخ وافتح شاته</button>
+<button class="btn-quiet" id="waBtn" type="button">واتساب</button>
+<button class="btn-quiet warn" id="handoverBtn" type="button">سلّم اللي بعده</button>
+</div>
+</section>
 
 <main class="thread" id="thread" aria-live="polite"></main>
 
-<div class="quick">
-<button id="openBtn" type="button">انسخ وافتح شاته</button>
-<button id="waBtn" type="button">واتساب</button>
-<button id="handoverBtn" class="warn" type="button">حدّه خلص — سلّم اللي بعده</button>
-</div>
+
 
 <footer class="composer">
 <div class="seg" role="tablist" aria-label="مين بيكتب">
@@ -144,7 +150,7 @@ textarea::placeholder{color:var(--muted)}
 <ul class="log" id="log"></ul>
 <p class="small" id="logEmpty">لسه مفيش تسليمات.</p>
 <h2>بصراحة</h2>
-<p class="small">الأعضاء مش جوه التطبيق، كل عضو في شاته. هنا المحادثة بتتسجل وتتجهز مع رسالة التسليم وتتنسخ، وانت تلصقها عنده، وردّه تلصقه هنا بوضع «ألصق ردّه» فيفضل الكلام كله في مكان واحد. المحادثات محفوظة على جهازك بس، وحالة «حده خلص» انت اللي بتحددها. Instinct مالوش موقع معروف فمالوش زر فتح.</p>
+<p class="small">كل عضو في شاته بره التطبيق. هنا الكلام بيتسجل ويتنسخ، وانت تلصقه عنده، وردّه تلصقه هنا. المحادثات على جهازك بس.</p>
 <button class="danger-btn" id="clearBtn" type="button">امسح محادثة العضو ده</button>
 <button class="close" id="closeSheet" type="button">اقفل</button>
 </section>
@@ -192,20 +198,14 @@ function dayText(ts){var d=new Date(ts),t=new Date();
 function render(){
  var d=member(state.duty),a=member(state.active);
  $('dutyLine').innerHTML='<span class="dot"></span>عليه الدور: '+esc(d.name)+' — '+esc(d.role);
- $('chips').innerHTML=MEMBERS.map(function(m){
-  var on=m.id===state.duty,out=!!state.out[m.id],act=m.id===state.active;
-  return '<button type="button" class="chip'+(act?' active':'')+(out?' out':'')+'" data-chat="'+m.id+'">'
-   +'<span class="avatar" aria-hidden="true">'+esc(m.name.charAt(0))+'</span>'+esc(m.name)
-   +(on?'<span class="tag">عليه الدور</span>':'')+(out?'<span class="tag out-tag">حده خلص</span>':'')
-   +'</button>';
- }).join('');
+ $('heroAvatar').textContent=a.name.charAt(0);
+ $('heroName').innerHTML=esc(a.name)+(a.id===state.duty?' <span class="badge on">عليه الدور</span>':'')+(state.out[a.id]?' <span class="badge out">حده خلص</span>':'');
+ $('heroRole').textContent=a.role+(a.id===state.duty?'':' — الدور على '+d.name);
  var msgs=thread(state.active),html='',lastDay='';
  if(!msgs.length){
-  html='<div class="empty"><img src="icon-team.svg" alt="" width="72" height="72">'
+  html='<div class="empty">'
    +'<strong>محادثتك مع '+esc(a.name)+'</strong>'
-   +'اكتب تحت ودوس إرسال: الرسالة تتسجل هنا وتتنسخ مع رسالة التسليم'
-   +(a.url?' ويتفتح شاته تلصقها عنده.':'، وهو مالوش شات يفتح من هنا'+(a.note?' ('+esc(a.note)+')':'')+'.')
-   +' ردّه الصقه هنا بوضع «ألصق ردّه».'
+   +'اكتب تحت ودوس إرسال، والرسالة هتتنسخ جاهزة للصق عنده.'
    +'</div>';
  }else{
   msgs.forEach(function(m,i){
