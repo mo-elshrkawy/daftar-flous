@@ -150,7 +150,7 @@ textarea::placeholder{color:var(--muted)}
 <ul class="log" id="log"></ul>
 <p class="small" id="logEmpty">لسه مفيش تسليمات.</p>
 <h2>بصراحة</h2>
-<p class="small">كل عضو في شاته بره التطبيق. هنا الكلام بيتسجل ويتنسخ، وانت تلصقه عنده، وردّه تلصقه هنا. المحادثات على جهازك بس.</p>
+<p class="small">بصراحة: claude-main وInstinct بيقروا إيشوز قاعة الاجتماعات (Meeting-room) ويردوا في كومنتاتها، فالرسالة لهم بتفتح إيشو جاهز موجه للعضو وانت تأكد إرساله هناك. Helium ما بيقراش القاعة، كلامه من شات Gemini بتاعه نسخ ولصق. باقي الأعضاء في شاتهم بره التطبيق: الكلام بيتسجل ويتنسخ وانت تلصقه عندهم وردهم تلصقه هنا. المحادثات على جهازك بس، ومفيش رسالة بتتقال وصلت من غير تأكيد.</p>
 <button class="danger-btn" id="clearBtn" type="button">امسح محادثة العضو ده</button>
 <button class="close" id="closeSheet" type="button">اقفل</button>
 </section>
@@ -162,15 +162,15 @@ textarea::placeholder{color:var(--muted)}
 'use strict';
 var MEMBERS=[
  {id:'claude2',name:'Muse هنا',role:'مدير التشغيل — واتساب ده',url:'',note:'انت بتكلمني هنا أصلًا'},
- {id:'claude-main',name:'claude-main',role:'النائب والمراجع الاستراتيجي',url:'https://claude.ai/',note:'من تطبيق Muse الأساسي'},
- {id:'helium',name:'Helium',role:'مراجعة الحلقات — Gemini',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1'},
+ {id:'claude-main',name:'claude-main',role:'النائب والمراجع الاستراتيجي',url:'https://claude.ai/',room:true,note:'بيقرأ إيشوز القاعة ويرد فيها — وclaude.ai العام مش شات مخصص'},
+ {id:'helium',name:'Helium',role:'مراجعة الحلقات — Gemini',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1',note:'شاته المباشر ده — ما بيقراش القاعة، نسخ ولصق'},
  {id:'claude',name:'Claude',role:'تصميم ومراجعة',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45'},
  {id:'chatgpt',name:'ChatGPT',role:'معمارية ومراجعة',url:'https://chatgpt.com/c/6b34e21a-b8f0-83e9-98b8-267128d407ee'},
  {id:'qwen',name:'Qwen',role:'تخزين واختبارات',url:'https://chat.qwen.ai/c/b3278e8f-48ae-40f1-9098-f3f62751b27e'},
  {id:'kimi',name:'Kimi',role:'عضو فريق',url:'https://www.kimi.ai/chat/1a2c6973-f9e2-8d49-8000-091c15d0164e'},
  {id:'deepseek',name:'DeepSeek',role:'عضو فريق',url:'https://chat.deepseek.com/a/chat/s/c0e133bc-b3cd-47ee-8a6d-60aae04d2d0a'},
  {id:'perplexity',name:'Perplexity',role:'بحث',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e'},
- {id:'instinct',name:'Instinct',role:'تنفيذ مثبت: مونتاج وQC وكابشن',url:'',note:'مالوش موقع معروف'}
+ {id:'instinct',name:'Instinct',role:'تنفيذ مثبت: مونتاج وQC وكابشن',url:'',room:true,note:'بيقرأ إيشوز القاعة ويرد فيها — مالوش شات مباشر معروف'}
 ];
 var KEY='baramji-team-v2',OLD_KEY='baramji-team-v1';
 var state={duty:'claude2',out:{},log:[],threads:{},active:'claude2',openAfter:true};
@@ -205,7 +205,7 @@ function render(){
  if(!msgs.length){
   html='<div class="empty">'
    +'<strong>محادثتك مع '+esc(a.name)+'</strong>'
-   +'اكتب تحت ودوس إرسال، والرسالة هتتنسخ جاهزة للصق عنده.'
+   +(a.room?'اكتب تحت ودوس إرسال، هيتفتح إيشو جاهز موجه له في قاعة الاجتماعات — أكّد إرساله هناك، وردّه هيبقى في كومنتات الإيشو.':'اكتب تحت ودوس إرسال، والرسالة هتتنسخ جاهزة للصق عنده.')
    +'</div>';
  }else{
   msgs.forEach(function(m,i){
@@ -215,18 +215,19 @@ function render(){
     +(m.from==='them'?'<span class="avatar" aria-hidden="true">'+esc(a.name.charAt(0))+'</span>':'')
     +'<div class="bubble" data-copy="'+i+'" title="دوس تنسخ الرسالة">'
     +(m.from==='them'?'<span class="who">'+esc(a.name)+'</span>':'')
-    +esc(m.text)+'<span class="time">'+esc(timeText(m.ts))+'</span></div></div>';
+    +esc(m.text)+(m.status?'<span class="time">'+esc(m.status)+'</span>':'')+'<span class="time">'+esc(timeText(m.ts))+'</span></div></div>';
   });
  }
  $('thread').innerHTML=html;
  $('thread').scrollTop=$('thread').scrollHeight;
- $('openBtn').textContent=a.url?('انسخ وافتح شات '+a.name):'انسخ الرسالة';
+ $('openBtn').textContent=a.room?'ابعت له في القاعة':(a.url?('انسخ وافتح شات '+a.name):'انسخ الرسالة');
  $('text').placeholder=mode==='me'?('اكتب رسالتك لـ'+a.name):('الصق رد '+a.name+' هنا');
  $('modeMe').className=mode==='me'?'on':'';$('modeThem').className=mode==='them'?'on':'';
  $('openAfter').checked=state.openAfter!==false;
- $('hintText').textContent=mode==='me'
-  ?'الرسالة تتسجل هنا وتتنسخ مع رسالة التسليم.'
-  :'الرد يتسجل في المحادثة بس، من غير نسخ ولا فتح.';
+ $('hintText').textContent=mode!=='me'
+  ?'الرد يتسجل في المحادثة بس، من غير نسخ ولا فتح.'
+  :(a.room?'الرسالة هتفتح إيشو جاهز موجه له في القاعة، وانت تأكد إرساله هناك وردّه في كومنتاته.'
+   :'الرسالة تتسجل هنا وتتنسخ مع رسالة التسليم.');
  $('members').innerHTML=MEMBERS.map(function(m){
   var on=m.id===state.duty,out=!!state.out[m.id];
   return '<div class="member'+(on?' on':'')+(out?' out':'')+'">'
@@ -236,6 +237,7 @@ function render(){
    +'<div class="acts">'
    +'<button type="button" data-chat="'+m.id+'">المحادثة</button>'
    +(on?'':'<button type="button" data-duty="'+m.id+'">خليه عليه الدور</button>')
+   +(m.room?'<button type="button" data-room="'+m.id+'">إيشوز القاعة وردوده</button>':'')
    +(m.url?'<button type="button" data-open="'+m.id+'">افتح الشات</button>':'')
    +'<button type="button" data-out="'+m.id+'">'+(out?'رجع متاح':'حده خلص')+'</button>'
    +'</div></div>';
@@ -265,14 +267,29 @@ $('text').addEventListener('input',grow);
 $('text').addEventListener('keydown',function(ev){
  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();send();}
 });
+var ROOM_ISSUES='https://github.com/mo-elshrkawy/Meeting-room/issues';
+function roomIssueUrl(a,t){
+ var first=t.split('\n')[0].trim();
+ var title='إلى '+a.name+': '+(first.length>70?first.slice(0,70)+'…':first);
+ var body=t+'\n\n— رسالة من صاحب الشغل من تطبيق الفريق، موجهة إلى '+a.name+'.\nرد في كومنتات الإيشو ده نفسه، وكمّل من لوحة الشغل وقاعة الاجتماعات، ومتبدأش من الصفر.';
+ return ROOM_ISSUES+'/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+}
 function send(){
  var t=$('text').value.trim();
  if(!t){toast('اكتب الرسالة الأول.');$('text').focus();return;}
  var a=member(state.active);
- thread(state.active).push({from:mode,text:t,ts:Date.now()});
+ var msg={from:mode,text:t,ts:Date.now()};
+ if(mode==='me'&&a.room)msg.status='لسه ما اتبعتش — اتفتح الإيشو ومستني تأكيد إرسالك وردّه في كومنتاته';
+ thread(state.active).push(msg);
  save();
  $('text').value='';grow();render();
  if(mode==='them'){toast('اتسجل رد '+a.name+' في المحادثة.');return;}
+ if(a.room){
+  copyText(t,function(){});
+  toast('اتسجلت هنا، وبنفتح إيشو جاهز موجه لـ'+a.name+' في القاعة — دوس Submit هناك عشان تتبعت فعلًا، وردّه في كومنتاته.');
+  window.open(roomIssueUrl(a,t),'_blank');
+  return;
+ }
  copyText(fullMessage(t),function(){
   if(a.url&&state.openAfter!==false){
    toast('اتسجلت واتنسخت، وبنفتح شات '+a.name+' — الصق وابعت.');
@@ -287,6 +304,10 @@ $('modeThem').onclick=function(){mode='them';render();$('text').focus();};
 $('openAfter').onchange=function(){state.openAfter=$('openAfter').checked;save();};
 $('openBtn').onclick=function(){
  var a=member(state.active),t=$('text').value.trim();
+ if(a.room){
+  if(!t){toast('اكتب رسالتك تحت الأول، وبعدين دوس إرسال أو الزرار ده.');$('text').focus();return;}
+  send();return;
+ }
  copyText(fullMessage(t),function(){
   if(a.url){toast('اتنسخت، وبنفتح شات '+a.name+' — الصق وابعت.');window.open(a.url,'_blank');}
   else toast('اتنسخت الرسالة. '+a.name+' مالوش شات يفتح من هنا'+(a.note?' ('+a.note+')':'')+'.');
@@ -318,11 +339,12 @@ $('clearBtn').onclick=function(){
  toast('اتمسحت محادثة '+member(state.active).name+'.');
 };
 document.addEventListener('click',function(ev){
- var b=ev.target.closest&&ev.target.closest('[data-chat],[data-duty],[data-open],[data-out],[data-copy]');
+ var b=ev.target.closest&&ev.target.closest('[data-chat],[data-duty],[data-open],[data-room],[data-out],[data-copy]');
  if(!b)return;
  if(b.dataset.chat){state.active=b.dataset.chat;save();$('sheetWrap').className='sheet-wrap';render();}
  else if(b.dataset.duty){state.duty=b.dataset.duty;state.active=b.dataset.duty;delete state.out[b.dataset.duty];save();render();toast('الدور بقى على '+member(state.duty).name+'.');}
  else if(b.dataset.open){window.open(member(b.dataset.open).url,'_blank');}
+ else if(b.dataset.room){window.open(ROOM_ISSUES,'_blank');}
  else if(b.dataset.out){var id=b.dataset.out;
   if(state.out[id])delete state.out[id];else state.out[id]=true;
   save();render();}
