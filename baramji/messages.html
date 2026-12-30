@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1626">
+<title>الرسايل — برامجي</title>
+<link rel="icon" href="icon-messages.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+--bg:#0A1626;--surface:#16283D;--surface-2:#1D334D;--ink:#fff;--muted:#9FB3C8;
+--brand:#0FA08C;--brand-dark:#0B7A6B;--danger:#E63950;--pink:#FF7A90;--line:#243A52;
+--radius-s:14px;--radius-m:16px;--radius-l:20px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6}
+button,input{font-family:var(--font)}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;border-inline:1px solid var(--line);padding-bottom:32px}
+.head{position:sticky;top:0;z-index:15;background:rgba(10,22,38,.97);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.back{min-width:44px;min-height:44px;font-weight:700;color:var(--brand);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
+.logo{border-radius:12px;border:1px solid var(--line);display:block;flex:0 0 auto}
+.head h1{font-size:22px;margin:0;line-height:1.3}
+.head p{margin:0;color:var(--muted);font-size:14px}
+main{padding:16px}
+.lead{margin:8px 0 16px}
+.lead strong{display:block;font-size:24px;line-height:1.4}
+.lead span{color:var(--muted)}
+.search{width:100%;min-height:52px;border:1px solid var(--line);border-radius:var(--radius-m);padding:10px 14px;font-size:16px;background:var(--surface);color:var(--ink);margin-bottom:16px}
+.search::placeholder{color:var(--muted)}
+.last{display:none;width:100%;min-height:56px;border:0;border-radius:var(--radius-m);background:var(--brand);color:#fff;font-size:18px;font-weight:700;margin-bottom:16px;padding:10px 14px}
+.last.show{display:block}
+.service{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:16px;margin-bottom:12px}
+.service-top{display:flex;align-items:center;gap:12px}
+.s-icon{width:56px;height:56px;flex:0 0 56px;border-radius:16px;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
+.s-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.service h2{font-size:20px;margin:0;line-height:1.4}
+.service .desc{color:var(--muted);margin:0;font-size:15px}
+.badge{display:none;margin-inline-start:auto;flex:0 0 auto;background:rgba(15,160,140,.16);color:var(--brand);border:1px solid var(--brand);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.badge.show{display:inline-block}
+.open{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:var(--radius-m);background:var(--brand);color:#fff;font-size:17px;font-weight:700}
+.open:active{background:var(--brand-dark)}
+.quick{display:flex;gap:8px;margin-top:10px}
+.quick input{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:var(--radius-s);padding:8px 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.quick button{flex:0 0 auto;min-height:48px;border:1px solid var(--brand);border-radius:var(--radius-s);background:transparent;color:var(--brand);font-weight:700;padding:8px 14px}
+.hint{color:var(--muted);font-size:14px;margin:8px 0 0}
+.note{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-l);padding:16px;margin-top:20px}
+.note strong{color:var(--brand)}
+.note p{margin:0 0 8px}
+.note p:last-child{margin:0}
+.empty{display:none;text-align:center;color:var(--muted);padding:24px 8px}
+.empty.show{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <a class="back" href="./" aria-label="رجوع لبرامجي">‹</a>
+    <img class="logo" src="icon-messages.svg" alt="" width="44" height="44">
+    <div><h1>الرسايل</h1><p>واتساب وفيسبوك وتليجرام من مكان واحد</p></div>
+  </header>
+  <main>
+    <p class="lead"><strong>رسايلك كلها، دوسة واحدة</strong>
+    <span>اختار الخدمة، هتفتح رسميًا وترد منها على طول.</span></p>
+
+    <input class="search" id="search" type="search" placeholder="دوّر: واتساب، ماسنجر، تليجرام…" aria-label="بحث في الخدمات">
+    <button class="last" id="lastBtn" type="button"></button>
+
+    <section class="service" data-name="واتساب whatsapp wa" data-id="whatsapp">
+      <div class="service-top">
+        <span class="s-icon" style="color:#25D366" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5c.5 2 3 4.5 5 5l1.5-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.3C9.8 16.6 6.4 13.2 5.7 8.5 5.5 7 6.5 5.8 8 5.5l1 2.5-1.5 1.5Z" fill="currentColor" stroke="none" opacity=".9"/></svg></span>
+        <div><h2>واتساب</h2><p class="desc">محادثاتك على واتساب ويب الرسمي</p></div>
+        <span class="badge" data-badge>آخر مرة</span>
+      </div>
+      <button class="open" type="button" data-open="whatsapp">افتح واتساب ورد</button>
+      <div class="quick">
+        <input id="waNumber" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم موبايل لمحادثة واتساب">
+        <button type="button" id="waChat">كلّم الرقم ده</button>
+      </div>
+      <p class="hint">اختصار: اكتب رقم وافتح محادثته على طول، من غير ما تحفظه.</p>
+    </section>
+
+    <section class="service" data-name="فيسبوك ماسنجر messenger facebook" data-id="messenger">
+      <div class="service-top">
+        <span class="s-icon" style="color:#4DA3FF" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="m7 14 3-4 2.5 2.5L17 9l-3.5 5L11 11.5 7 14Z" fill="currentColor" stroke="none"/></svg></span>
+        <div><h2>فيسبوك — ماسنجر</h2><p class="desc">رسايل فيسبوك على ماسنجر الرسمي</p></div>
+        <span class="badge" data-badge>آخر مرة</span>
+      </div>
+      <button class="open" type="button" data-open="messenger">افتح ماسنجر ورد</button>
+      <p class="hint">سجّل بحساب فيسبوك بتاعك هناك أول مرة، وبعدها هيفتح على طول.</p>
+    </section>
+
+    <section class="service" data-name="تليجرام telegram tg" data-id="telegram">
+      <div class="service-top">
+        <span class="s-icon" style="color:#37AEE2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l5 2 2 6 3-4 5 4 3-15Z"/><path d="m8 13 9-6-7 8" /></svg></span>
+        <div><h2>تليجرام</h2><p class="desc">محادثاتك على تليجرام ويب الرسمي</p></div>
+        <span class="badge" data-badge>آخر مرة</span>
+      </div>
+      <button class="open" type="button" data-open="telegram">افتح تليجرام ورد</button>
+      <div class="quick">
+        <input id="tgUser" dir="ltr" placeholder="@username" aria-label="اسم مستخدم تليجرام">
+        <button type="button" id="tgChat">افتح حسابه</button>
+      </div>
+      <p class="hint">اختصار: اكتب اسم مستخدم وافتح صفحته على طول.</p>
+    </section>
+
+    <p class="empty" id="empty">مفيش خدمة بالاسم ده. جرّب: واتساب، ماسنجر، تليجرام.</p>
+
+    <section class="note" aria-label="حدود التطبيق">
+      <p><strong>بصراحة:</strong> المنصات التلاتة مانعة رسايلها تظهر جوه أي تطبيق تاني، فالرد بيتم في صفحتها الرسمية اللي بتفتح من هنا.</p>
+      <p>أول مرة بس: سجّل بنفسك في كل خدمة (واتساب بمسح الكود من موبايلك، وماسنجر وتليجرام بحسابك). ما حدش هيطلب منك باسورد هنا، ومفيش أي بيانات بتتحفظ غير آخر خدمة فتحتها على جهازك.</p>
+    </section>
+  </main>
+</div>
+<script>
+(function(){
+  var SERVICES={
+    whatsapp:{name:'واتساب',url:'https://web.whatsapp.com/'},
+    messenger:{name:'ماسنجر',url:'https://www.messenger.com/'},
+    telegram:{name:'تليجرام',url:'https://web.telegram.org/'}
+  };
+  var KEY='baramji.messages.last.v1';
+  function readLast(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+  function saveLast(id){try{localStorage.setItem(KEY,JSON.stringify({id:id,at:Date.now()}));}catch(e){}renderLast();}
+  function openService(id,url){
+    saveLast(id);
+    window.open(url||SERVICES[id].url,'_blank','noopener');
+  }
+  function renderLast(){
+    var last=readLast(),btn=document.getElementById('lastBtn');
+    document.querySelectorAll('[data-badge]').forEach(function(b){b.classList.remove('show');});
+    if(last&&SERVICES[last.id]){
+      btn.textContent='كمّل من آخر مرة: '+SERVICES[last.id].name;
+      btn.classList.add('show');
+      var card=document.querySelector('[data-id="'+last.id+'"] [data-badge]');
+      if(card)card.classList.add('show');
+    }else{btn.classList.remove('show');}
+  }
+  document.querySelectorAll('[data-open]').forEach(function(b){
+    b.addEventListener('click',function(){openService(b.getAttribute('data-open'));});
+  });
+  document.getElementById('lastBtn').addEventListener('click',function(){
+    var last=readLast();if(last)openService(last.id);
+  });
+  document.getElementById('waChat').addEventListener('click',function(){
+    var raw=document.getElementById('waNumber').value.replace(/[^0-9]/g,'');
+    if(!raw){document.getElementById('waNumber').focus();return;}
+    if(raw.indexOf('0')===0)raw='2'+raw; /* رقم مصري محلي -> دولي */
+    openService('whatsapp','https://wa.me/'+raw);
+  });
+  document.getElementById('tgChat').addEventListener('click',function(){
+    var user=document.getElementById('tgUser').value.trim().replace(/^@/,'').replace(/[^A-Za-z0-9_]/g,'');
+    if(!user){document.getElementById('tgUser').focus();return;}
+    openService('telegram','https://t.me/'+user);
+  });
+  document.getElementById('search').addEventListener('input',function(e){
+    var q=e.target.value.trim().toLowerCase(),shown=0;
+    document.querySelectorAll('.service').forEach(function(card){
+      var hit=!q||card.getAttribute('data-name').indexOf(q)>-1;
+      card.style.display=hit?'':'none';if(hit)shown++;
+    });
+    document.getElementById('empty').classList.toggle('show',shown===0);
+  });
+  renderLast();
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
+})();
+</script>
+</body>
+</html>
