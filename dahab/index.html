@@ -117,18 +117,6 @@ details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6
     <div class="card" id="sources"><p class="small">بنحمّل…</p></div>
     <p class="small">الأسعار المعروضة متوسط المصادر المتاحة، واسترشادية مش عرض بيع أو شراء.</p>
     </details>
-    <div class="card">
-      <h2 style="margin-top:0">ويدجت الدهب من غير استهلاك</h2>
-      <p class="small">آخر سعر محفوظ على جهازك يفتح فورًا من غير نت، ومفيش أي شغل في الخلفية فمبيستهلكش بطارية ولا معالج ولا نت. السعر بيتحدث بس لما تفتح التطبيق أو تدوس تحديث بنفسك.</p>
-      <p class="small" style="margin-bottom:2px"><b>على موبايلك (أندرويد):</b></p>
-      <ol class="small" style="margin:2px 0;padding-inline-start:22px">
-        <li>دوس مطولًا على أيقونة «الدهب والعملة» لحد ما تظهر الاختصارات.</li>
-        <li>دوس مطولًا على «سعر الدهب دلوقتي» واسحبها لمكان فاضي على الشاشة الرئيسية.</li>
-        <li>لو اللانشر مسمحش: افتح الويدجت في كروم، ⋮ ثم «تثبيت وإنشاء اختصار» ثم «إنشاء اختصار» ثم «إضافة».</li>
-      </ol>
-      <p class="small">آيفون: افتح الويدجت في سفاري، مشاركة ثم «إضافة إلى الشاشة الرئيسية». ويندوز 11: ضيف «سعر الدهب دلوقتي» من لوحة الويدجت. أندرويد وآيفون مبيسمحوش لتطبيق ويب بويدجت حي على الشاشة، فالأيقونة المستقلة دي أقرب حل من غير تطبيق ومن غير استهلاك.</p>
-      <a href="widget.html" style="display:block;text-align:center;min-height:48px;padding:12px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(165deg,#1D334D,#16283D);color:var(--gold);font-weight:700;text-decoration:none">افتح الويدجت</a>
-    </div>
   </section>
 
   <section id="tab-gold" class="hidden">
@@ -307,28 +295,6 @@ function render(){
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
   convert();holdTotal();renderSources();renderSpreads();buyCalc();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
-  sendWidgetData(g21v);
-}
-/* لقطة الويدجت: بتتبعت للـservice worker بس والتطبيق مفتوح والأسعار اتغيرت،
-   عشان ويدجت ويندوز يعرض آخر سعر محفوظ من غير أي شغل أو شبكة في الخلفية. */
-function sendWidgetData(g21v){
-  try{
-    if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller)return;
-    var sagha=(prices.sources||[]).filter(function(x){return x.kind==='sagha'&&x.sell;})[0];
-    var h=readHoldings(),total=0,any=false;
-    Object.keys(h).forEach(function(k){any=true;var bp=btcProduct(k);
-      total+=h[k]*(bp?btcSell(bp):egpPerUnit(k));});
-    var data={g21:fmt(g21v)+' ج.م',
-      g21Meta:sagha?('بيع '+fmt(sagha.sell)+' · شراء '+(sagha.buy?fmt(sagha.buy):'—')+' ج.م · '+sagha.name)
-        :'سعر استرشادي محسوب من الأونصة والدولار',
-      usd:fmt(egpPerUnit('USD'),2)+' ج.م',
-      hold:any?fmt(total)+' ج.م':'—',holdMeta:any?'بسعر البيع المحفوظ':'',
-      updated:'آخر تحديث: '+timeStr(prices.at)+' · سعر محفوظ على جهازك'};
-    var key=JSON.stringify(data);
-    if(sendWidgetData._last===key)return;
-    sendWidgetData._last=key;
-    navigator.serviceWorker.controller.postMessage({type:'dahab-widget-data',data:data});
-  }catch(e){}
 }
 function timeStr(at){return at?new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';}
 function renderMeta(g21v){
