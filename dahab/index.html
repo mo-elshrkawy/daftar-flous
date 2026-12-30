@@ -142,9 +142,13 @@ var $=function(id){return document.getElementById(id);};
 var fmt=function(n,d){return (Number(n)||0).toLocaleString('ar-EG',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?0:d});};
 function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},5000);}
 function premium(){var v=parseFloat(localStorage.getItem('dahab-premium'));return isFinite(v)?v:4.5;}
-function gram24(){if(!prices)return 0;return prices.ounceUsd/31.1034768*prices.rates.EGP*(1+premium()/100);}
+function gram24(){if(!prices)return 0;var calc=prices.ounceUsd/31.1034768*prices.rates.EGP*(1+premium()/100);
+ var locals=(prices.sources||[]).filter(function(x){return x.kind==='sagha'&&x.g21>0;})
+  .map(function(x){return x.g21/(21/24);}).filter(function(v){return Math.abs(v-calc)/calc<0.08;});
+ return locals.length?avg([calc].concat(locals)):calc;}
 function egpPerUnit(code){
   if(code==='EGP')return 1;
+  if(code==='BTC')return prices&&prices.btcUsd?prices.btcUsd*prices.rates.EGP:0;
   var g=GOLD.filter(function(x){return x[0]===code;})[0];
   if(g)return gram24()*g[2];
   if(!prices||!prices.rates[code])return 0;
@@ -152,6 +156,7 @@ function egpPerUnit(code){
 }
 function unitName(code){
   if(code==='EGP')return 'جنيه مصري';
+  if(code==='BTC')return 'بيتكوين BTC';
   var g=GOLD.filter(function(x){return x[0]===code;})[0];if(g)return g[1];
   var c=CUR.filter(function(x){return x[0]===code;})[0];return c?c[1]:code;
 }
@@ -172,14 +177,14 @@ function render(){
   $('gcoin').textContent=fmt(g*8*21/24)+' ج.م';
   $('ounce').textContent=fmt(prices.ounceUsd)+' $';
   $('updated').textContent='آخر تحديث: '+new Date(prices.at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' (آخر أسعار محفوظة)':'');
-  $('currencies').innerHTML=CUR.map(function(c){
+  $('currencies').innerHTML=(prices.btcUsd?'<div class="row"><span>بيتكوين BTC</span><span class="num">'+fmt(prices.btcUsd)+' $ · '+fmt(egpPerUnit('BTC'))+' ج.م</span></div>':'')+CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
     return '<div class="row"><span>'+c[1]+(per>1?' (١٠٠)':'')+'</span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
   convert();holdTotal();renderSources();
 }
 function fillSelects(){
-  var opts='<option value="EGP">جنيه مصري</option>'+CUR.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join('')
+  var opts='<option value="EGP">جنيه مصري</option><option value="BTC">بيتكوين BTC</option>'+CUR.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join('')
     +GOLD.map(function(g){return '<option value="'+g[0]+'">'+g[1]+'</option>';}).join('');
   $('convFrom').innerHTML=opts;$('convTo').innerHTML=opts;
   $('convFrom').value='USD';$('convTo').value='EGP';
@@ -199,13 +204,13 @@ function buildHoldings(){
   $('holdGold').innerHTML=GOLD.map(function(g){
     return '<div><label for="h-'+g[0]+'">'+g[1]+(g[0]==='coin'?' (عدد)':'')+'</label><input id="h-'+g[0]+'" type="number" inputmode="decimal" min="0" value="'+(h[g[0]]||'')+'"></div>';
   }).join('');
-  $('holdCurr').innerHTML=CUR.map(function(c){
+  $('holdCurr').innerHTML='<div><label for="h-BTC">بيتكوين BTC</label><input id="h-BTC" type="number" inputmode="decimal" min="0" step="any" value="'+(h.BTC||'')+'"></div>'+CUR.map(function(c){
     return '<div><label for="h-'+c[0]+'">'+c[1]+'</label><input id="h-'+c[0]+'" type="number" inputmode="decimal" min="0" value="'+(h[c[0]]||'')+'"></div>';
   }).join('')+'<div><label for="h-EGP">جنيه مصري</label><input id="h-EGP" type="number" inputmode="decimal" min="0" value="'+(h.EGP||'')+'"></div>';
 }
 function readHoldings(){
   var h={};
-  GOLD.concat(CUR).concat([['EGP']]).forEach(function(x){
+  GOLD.concat(CUR).concat([['EGP'],['BTC']]).forEach(function(x){
     var el=$('h-'+x[0]);var v=el?parseFloat(el.value):0;
     if(isFinite(v)&&v>0)h[x[0]]=v;
   });
@@ -226,9 +231,22 @@ function fetchJson(url){
     return r.json();
   },function(e){if(timer)clearTimeout(timer);throw e;});
 }
+function fetchText(url){
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},7000):null;
+  return fetch(url,ctl?{signal:ctl.signal,cache:'no-store'}:{cache:'no-store'}).then(function(r){
+    if(timer)clearTimeout(timer);if(!r.ok)throw new Error('http '+r.status);return r.text();
+  },function(e){if(timer)clearTimeout(timer);throw e;});
+}
+function saghaSource(name,url,parse){
+  return fetchText(url).catch(function(){return fetchText('https://r.jina.ai/'+url);}).then(function(t){
+    var v=parse(t);if(!v||!(v.g21>1000&&v.g21<50000))throw new Error('parse');
+    return{kind:'sagha',name:name,g21:v.g21,at:v.at||new Date().toISOString()};
+  });
+}
 function loadPrices(){
   $('refresh').disabled=true;
-  var ok=[],pending=5,shown=false;
+  var ok=[],pending=10,shown=false;
   function tryShow(final){
     var golds=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;});
     var curs=ok.filter(function(x){return x.kind==='cur'&&x.rates&&x.rates.EGP;});
@@ -237,7 +255,8 @@ function loadPrices(){
       curs.forEach(function(c){Object.keys(c.rates).forEach(function(k){
         if(typeof c.rates[k]==='number'){(rates[k]=rates[k]||[]).push(c.rates[k]);}});});
       Object.keys(rates).forEach(function(k){rates[k]=avg(rates[k]);});
-      prices={ounceUsd:avg(golds.map(function(g){return g.ounce;})),rates:rates,
+      var btcs=ok.filter(function(x){return x.kind==='btc'&&x.usd>0;}).map(function(x){return x.usd;});
+      prices={ounceUsd:avg(golds.map(function(g){return g.ounce;})),btcUsd:btcs.length?avg(btcs):(prices&&prices.btcUsd)||0,rates:rates,
         at:new Date().toISOString(),sources:ok.slice()};
       try{localStorage.setItem('dahab-prices',JSON.stringify(prices));}catch(e){}
       render();shown=true;
@@ -255,7 +274,16 @@ function loadPrices(){
     fetchJson('https://open.er-api.com/v6/latest/USD').then(function(d){return{kind:'cur',name:'ExchangeRate-API',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
     fetchJson('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json').then(function(d){
       var rates={};Object.keys(d.usd).forEach(function(k){rates[k.toUpperCase()]=d.usd[k];});
-      return{kind:'cur',name:'Currency-API',rates:rates,at:d.date+'T00:00:00Z'};})
+      return{kind:'cur',name:'Currency-API',rates:rates,at:d.date+'T00:00:00Z'};}),
+    saghaSource('EgyGold (صاغة مصر)','https://egy.gold/gold/21',function(t){
+      var m=t.match(/جرام عيار 21[^0-9]{0,40}([0-9][0-9,]{3,})\s*جنيه/);
+      return m?{g21:parseFloat(m[1].replace(/,/g,''))}:null;}),
+    saghaSource('آي صاغة iSagha','https://market.isagha.com/',function(t){
+      var m=t.match(/عيار 21[^0-9]{0,80}([0-9][0-9,]{3,})/);
+      return m?{g21:parseFloat(m[1].replace(/,/g,''))}:null;}),
+    fetchJson('https://api.coinbase.com/v2/prices/BTC-USD/spot').then(function(d){return{kind:'btc',name:'Coinbase BTC',usd:parseFloat(d.data.amount),at:new Date().toISOString()};}),
+    fetchJson('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT').then(function(d){return{kind:'btc',name:'Binance BTC',usd:parseFloat(d.price),at:new Date().toISOString()};}),
+    fetchJson('https://api.kraken.com/0/public/Ticker?pair=XBTUSD').then(function(d){var k=Object.keys(d.result||{})[0];return{kind:'btc',name:'Kraken BTC',usd:k?parseFloat(d.result[k].c[0]):0,at:new Date().toISOString()};})
   ];
   jobs.forEach(function(j){
     j.then(function(v){if(v)ok.push(v);},function(){}).then(function(){pending--;tryShow(pending===0);});
@@ -266,7 +294,7 @@ function renderSources(){
   if(!prices||!prices.sources)return;
   var when=function(at){return new Date(at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'medium'});};
   $('sources').innerHTML=prices.sources.map(function(s){
-    var val=s.kind==='gold'?('الأونصة '+fmt(s.ounce,2)+' $'):('الدولار '+fmt(s.rates.EGP,2)+' ج.م');
+    var val=s.kind==='gold'?('الأونصة '+fmt(s.ounce,2)+' $'):s.kind==='sagha'?('عيار 21 '+fmt(s.g21)+' ج.م'):s.kind==='btc'?('BTC '+fmt(s.usd)+' $'):('الدولار '+fmt(s.rates.EGP,2)+' ج.م');
     return '<div class="row"><span>'+s.name+'<br><span class="small">'+when(s.at)+'</span></span><span class="num">'+val+'</span></div>';
   }).join('');
   var golds=prices.sources.filter(function(s){return s.kind==='gold';}).map(function(s){return s.ounce;});
@@ -305,9 +333,15 @@ $('clearHold').addEventListener('click',function(){
 function loadGoldFast(){
   if(document.hidden||!prices)return;
   Promise.allSettled([
-    fetchJson('https://api.gold-api.com/price/XAU').then(function(r){return r.json();}).then(function(d){return{name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
-    fetchJson('https://xaus.com/api/v1/spot').then(function(r){return r.json();}).then(function(d){return{name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||new Date().toISOString()};})
+    fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
+    fetchJson('https://xaus.com/api/v1/spot').then(function(d){return{name:'XAUS',ounce:d.spot_usd_oz,at:d.timestamp||new Date().toISOString()};}),
+    fetchJson('https://api.coinbase.com/v2/prices/BTC-USD/spot').then(function(d){return{name:'Coinbase BTC',btc:parseFloat(d.data.amount),at:new Date().toISOString()};}),
+    fetchJson('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT').then(function(d){return{name:'Binance BTC',btc:parseFloat(d.price),at:new Date().toISOString()};})
   ]).then(function(res){
+    var btcs=res.filter(function(r){return r.status==='fulfilled'&&r.value.btc>0;}).map(function(r){return r.value;});
+    if(btcs.length&&prices){prices.btcUsd=avg(btcs.map(function(b){return b.btc;}));
+      prices.sources=(prices.sources||[]).filter(function(x){return x.kind!=='btc';})
+        .concat(btcs.map(function(b){return{kind:'btc',name:b.name,usd:b.btc,at:b.at};}));}
     var golds=res.filter(function(r){return r.status==='fulfilled'&&r.value.ounce>0;}).map(function(r){return r.value;});
     if(!golds.length)return;
     prices.sources=(prices.sources||[]).filter(function(x){return x.kind!=='gold'||x.name.indexOf('GoldPrice')===0;})
