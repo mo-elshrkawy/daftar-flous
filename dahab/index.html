@@ -507,7 +507,7 @@ a{color:var(--gold)}
 
   <section id="tab-sources" class="hidden">
     <h2>مصادر تانية للأسعار</h2>
-    <p class="small">دي مصادر مقارنة وبديل بس. الأساسي في التطبيق هو المصادر الرسمية: شعبة الذهب للدهب، والبنك المركزي للعملات لو قراءته متاحة ومتوافقة مع السوق، وLBMA مرجع الأونصة العالمي، والهيئة العامة للرقابة المالية لبيانات صناديق الذهب. لو مصدر رسمي مش متاح، البديل المستخدم بيبقى مكتوب اسمه جنب السعر.</p>
+    <p class="small">دي مصادر مقارنة وبديل بس. الأساسي للدهب المحلي آي صاغة iSagha الأول، وبعده EgyGold (صاغة مصر) لو آي صاغة مش متاح أو سعره مش متوافق مع السوق، وشعبة الذهب والمجوهرات (رسمي) آخر بديل للمراجعة ومش بتتاخد إلا لو اللي قبلها مش متاح أو مش متوافق وسعرها متوافق مع السوق. العملات أساسها البنك المركزي المصري لو قراءته متوافقة مع السوق (فرق أقل من 2%)، ولو مش متاح أو مش متوافق البديل المستخدم بيبقى مكتوب اسمه جنب السعر، وأي عملة مش عند البنك المركزي بتفضل من البديل. أونصة الدهب من أول مصدر عالمي متاح بترتيب التطبيق، وLBMA مرجع الأونصة العالمي بترخيص ومش مصدر لحظي هنا، والهيئة العامة للرقابة المالية مرجع لبيانات صناديق الذهب برابطها ومش سعر مباشر للتطبيق.</p>
     <p class="small" id="curSrcLive"></p>
     <div class="card" id="sources"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
   </section>
@@ -539,8 +539,8 @@ var BTC_PRODUCTS=[
 function btcProduct(code){return BTC_PRODUCTS.filter(function(x){return x[0]===code;})[0];}
 function btcMaking(x){return new Date()>=new Date('2027-01-01T00:00:00+02:00')?x[5]:x[4];}
 function btcBuy(x){return x[2]*(gram24()*x[3]/24+btcMaking(x));}
-function btcSell(x){var sagha=primarySagha();if(sagha&&!sagha.buy)sagha=null;
- var buyGram=sagha?sagha.buy*x[3]/21:gram24()*x[3]/24*0.99;return x[2]*(buyGram+x[6]);}
+function btcSell(x){var sagha=primarySagha();if(!sagha||!(sagha.buy>0))return null;
+ return x[2]*(sagha.buy*x[3]/21+x[6]);}
 var OFFICIAL_MAKING_21=64.41,OFFICIAL_TAX_21=OFFICIAL_MAKING_21*0.14;
 function coinMakingPerGram(){var v=parseFloat(localStorage.getItem('dahab-coin-making'));return isFinite(v)&&v>=0?v:OFFICIAL_MAKING_21;}
 var prices=null;
@@ -716,7 +716,7 @@ function render(){
     $('premiumInfo').textContent='فرق الصاغة مش متاح دلوقتي لأن مفيش مصدر صاغة متوافق مع السوق — السعر الأساسي محسوب من الأونصة والدولار.';}
   $('updated').textContent='وقت مصدر الدولار ('+(prices.curSource||'مصدر عملة')+(prices.curFallback?' — بديل':'')+'): '+(prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'})+' ('+ageStr(prices.curAt)+')':'—')+' · آخر جلب من جهازك: '+new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' · آخر سعر محفوظ وبنحدّث…':'');
   $('btcProducts').innerHTML=BTC_PRODUCTS.map(function(x){
-    return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م</span></span></div>';
+    return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+(btcSell(x)?fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>';
   }).join('');
   var _ch=CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
@@ -950,6 +950,8 @@ function renderSilver(){
 function spreadRow(name,buy,sell,unit,note){
   if(buy&&sell&&sell>=buy)
     return '<div class="row"><span>'+name+'<br><span class="small">'+note+'</span></span><span class="num">شراء '+fmt(buy,2)+' · بيع '+fmt(sell,2)+' '+unit+'<br><span class="small">الفرق '+fmt(sell-buy,2)+' '+unit+'</span></span></div>';
+  if(!buy&&sell)
+    return '<div class="row"><span>'+name+'<br><span class="small">'+note+'</span></span><span class="num">شراء — · بيع '+fmt(sell,2)+' '+unit+'<br><span class="small">الشراء مش متاح من المصدر دلوقتي</span></span></div>';
   var one=sell||buy;
   return '<div class="row"><span>'+name+'<br><span class="small">'+note+'</span></span><span class="num">'+(one?fmt(one,2)+' '+unit:'…')+'<br><span class="small">المصدر بيدي سعر واحد بس</span></span></div>';
 }
@@ -960,13 +962,13 @@ function renderCoinTax(){
   var rawSell=sagha?sagha.sell*8:g21*8, rawBuy=sagha?sagha.buy*8:null;
   var buyTotal=rawSell+8*(mk+tax);
   var src=sagha?(sagha.name+' · '+timeStr(sagha.at)):'سعر محسوب من الأونصة والدولار، والمصدر بيدي سعر واحد بس';
-  var rows=['<div class="row"><span>الجنيه الدهب (صاغة) 8 جرام عيار 21<br><span class="small">'+src+'</span><br><span class="small">مصنعية '+fmt(mk,2)+' ج.م/جرام ('+fmt(mk*8,2)+' ج.م) + ضريبة رسمية 14% '+fmt(tax,2)+' ج.م/جرام ('+fmt(tax*8,2)+' ج.م)</span></span><span class="num">شراء '+fmt(buyTotal)+' ج.م<br><span class="small">بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'—')+' · قيمة الدهب '+fmt(rawSell)+' ج.م</span></span></div>'];
+  var rows=['<div class="row"><span>الجنيه الدهب (صاغة) 8 جرام عيار 21<br><span class="small">'+src+'</span><br><span class="small">مصنعية '+fmt(mk,2)+' ج.م/جرام ('+fmt(mk*8,2)+' ج.م) + ضريبة رسمية 14% '+fmt(tax,2)+' ج.م/جرام ('+fmt(tax*8,2)+' ج.م)</span></span><span class="num">شراء '+fmt(buyTotal)+' ج.م<br><span class="small">بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+' · قيمة الدهب '+fmt(rawSell)+' ج.م</span></span></div>'];
   ['btc_coin_q','btc_coin_h','btc_coin_1','btc_coin_20','btc_coin_40','btc_coin_80'].forEach(function(code){
     var x=btcProduct(code),m=btcMaking(x);
-    rows.push('<div class="row"><span>'+x[1]+' '+fmt(x[2],1)+' جرام عيار '+x[3]+'<br><span class="small">مصنعية BTC الرسمية '+fmt(m)+' ج.م/جرام ('+fmt(m*x[2])+' ج.م) · ضريبة رسمية مرجعية '+fmt(OFFICIAL_TAX_21,2)+' ج.م/جرام ('+fmt(OFFICIAL_TAX_21*x[2],2)+' ج.م) · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م</span></span></div>');
+    rows.push('<div class="row"><span>'+x[1]+' '+fmt(x[2],1)+' جرام عيار '+x[3]+'<br><span class="small">مصنعية BTC الرسمية '+fmt(m)+' ج.م/جرام ('+fmt(m*x[2])+' ج.م) · ضريبة رسمية مرجعية '+fmt(OFFICIAL_TAX_21,2)+' ج.م/جرام ('+fmt(OFFICIAL_TAX_21*x[2],2)+' ج.م) · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+(btcSell(x)?fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>');
   });
   $('coinTax').innerHTML=rows.join('');
-  if($('gcoinMeta'))$('gcoinMeta').textContent='شراء بالمصنعية والضريبة '+fmt(buyTotal)+' ج.م · بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'—');
+  if($('gcoinMeta'))$('gcoinMeta').textContent='شراء بالمصنعية والضريبة '+fmt(buyTotal)+' ج.م · بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي');
 }
 function renderSpreads(){
   if(!prices)return;
@@ -999,7 +1001,7 @@ function buyCalc(){
     $('buyResult').textContent=picks.length?picks.join(' + '):'المبلغ أقل من أصغر منتج من سبائك BTC للدهب';
     $('buyResult').style.fontSize='24px';
     $('buyDetail').textContent='الإجمالي '+fmt(amt-left)+' ج.م بالمصنعية، ويتبقى '+fmt(left)+' ج.م.';
-    $('buyCompare').textContent='لو بعت التشكيلة على طول للشركة هتاخد حوالي '+fmt(picks.length?amt-left-(function(){var t=0,l=amt;BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(b)-btcBuy(a);}).forEach(function(x){var n=Math.floor(l/btcBuy(x));t+=n*(btcBuy(x)-btcSell(x));l-=n*btcBuy(x);});return t;})():0)+' ج.م.';
+    $('buyCompare').textContent=(picks.length&&!btcSell(BTC_PRODUCTS[0]))?'بيع التشكيلة للشركة — · الشراء مش متاح من المصدر دلوقتي.':'لو بعت التشكيلة على طول للشركة هتاخد حوالي '+fmt(picks.length?amt-left-(function(){var t=0,l=amt;BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(b)-btcBuy(a);}).forEach(function(x){var n=Math.floor(l/btcBuy(x));t+=n*(btcBuy(x)-btcSell(x));l-=n*btcBuy(x);});return t;})():0)+' ج.م.';
     window._buySummary='عاوز أشتري سبائك BTC للدهب بمبلغ '+fmt(amt)+' ج.م: '+picks.join('، ')+'. الإجمالي '+fmt(amt-left)+' ج.م بالمصنعية. ممكن تأكد لي الأسعار والتوفر؟';
     return;
   }
@@ -1174,37 +1176,39 @@ function readHoldings(){
   return h;
 }
 function holdTotal(){
-  var h=readHoldings();var total=0;
-  Object.keys(h).forEach(function(k){var bp=btcProduct(k);total+=h[k]*(bp?btcSell(bp):egpPerUnit(k));});
-  $('holdTotal').textContent=fmt(total)+' ج.م';
-  if($('holdHome')){$('holdHome').textContent=fmt(total)+' ج.م';
-    $('holdHomeMeta').textContent=total?'بسعر البيع الحالي':'ضيف حيازاتك من تبويب حيازاتي';}
+  var h=readHoldings();var total=0,missingBuy=false;
+  Object.keys(h).forEach(function(k){var bp=btcProduct(k);var v=bp?btcSell(bp):egpPerUnit(k);
+    if(v==null)missingBuy=true;else total+=h[k]*v;});
+  $('holdTotal').textContent=missingBuy?'—':fmt(total)+' ج.م';
+  if($('holdHome')){$('holdHome').textContent=missingBuy?'—':fmt(total)+' ج.م';
+    $('holdHomeMeta').textContent=missingBuy?'الشراء مش متاح من المصدر دلوقتي':(total?'بسعر البيع الحالي':'ضيف حيازاتك من تبويب حيازاتي');}
   renderLedger();
 }
 function ledger(){try{return JSON.parse(localStorage.getItem('dahab-ledger')||'[]');}catch(e){return[];}}
 function saveLedger(a){localStorage.setItem('dahab-ledger',JSON.stringify(a));}
 function renderLedger(){
   if(!$('ledList'))return;
-  var a=ledger(),cost=0,grams=0,pl=0;
+  var a=ledger(),cost=0,grams=0,pl=0,plMissing=false;
   $('ledList').innerHTML=a.slice().reverse().map(function(e){
     var cur=btcProduct(e.item)?btcSell(btcProduct(e.item)):egpPerUnit(e.item);
-    var diff=(cur-e.price)*e.qty*(e.type==='buy'?1:-1);
+    var diff=cur==null?null:(cur-e.price)*e.qty*(e.type==='buy'?1:-1);
     return '<div class="row"><span>'+(e.type==='buy'?'شراء':'بيع')+' '+fmt(e.qty,3)+' '+unitName(e.item)
-      +'<br><span class="small">'+e.date+' · الوحدة '+fmt(e.price,2)+' ج.م · الإجمالي '+fmt(e.qty*e.price)+' ج.م</span></span>'
-      +'<span class="num '+(diff>=0?'pl-pos':'pl-neg')+'">'+(diff>=0?'+':'')+fmt(diff)+' ج.م</span></div>';
+      +'<br><span class="small">'+e.date+' · الوحدة '+fmt(e.price,2)+' ج.م · الإجمالي '+fmt(e.qty*e.price)+' ج.م'+(diff==null?'<br>الشراء مش متاح من المصدر دلوقتي':'')+'</span></span>'
+      +'<span class="num '+(diff!=null&&diff>=0?'pl-pos':'pl-neg')+'">'+(diff==null?'—':(diff>=0?'+':'')+fmt(diff)+' ج.م')+'</span></div>';
   }).join('')||'<p class="small">لسه مفيش عمليات في السجل.</p>';
   a.forEach(function(e){
     var g=GOLD.filter(function(x){return x[0]===e.item;})[0];
     var bp=btcProduct(e.item);
     var pure=g?e.qty*g[2]:bp?e.qty*bp[2]*bp[3]/24:0;
     var cur=bp?btcSell(bp):egpPerUnit(e.item);
-    if(e.type==='buy'){cost+=e.qty*e.price;grams+=pure;pl+=(cur-e.price)*e.qty;}
-    else{cost-=e.qty*e.price;grams-=pure;pl+=(e.price-cur)*e.qty;}
+    if(cur==null)plMissing=true;
+    if(e.type==='buy'){cost+=e.qty*e.price;grams+=pure;if(cur!=null)pl+=(cur-e.price)*e.qty;}
+    else{cost-=e.qty*e.price;grams-=pure;if(cur!=null)pl+=(e.price-cur)*e.qty;}
   });
   $('ledSummary').innerHTML=a.length
     ?'تكلفة الشراء الصافية <b>'+fmt(cost)+' ج.م</b>'
      +(grams>0?' · متوسط سعر جرام الدهب الصافي <b>'+fmt(cost/grams)+' ج.م</b>':'')
-     +' · الربح/الخسارة الحالية <b class="'+(pl>=0?'pl-pos':'pl-neg')+'">'+(pl>=0?'+':'')+fmt(pl)+' ج.م</b>'
+     +(plMissing?' · الربح/الخسارة الحالية <b>—</b> · الشراء مش متاح من المصدر دلوقتي':' · الربح/الخسارة الحالية <b class="'+(pl>=0?'pl-pos':'pl-neg')+'">'+(pl>=0?'+':'')+fmt(pl)+' ج.م</b>')
     :'سجّل عمليات الشراء والبيع عشان تعرف تكلفتك ومتوسط سعر الجرام وربحك أو خسارتك.';
 }
 function fetchJson(url){
@@ -1809,25 +1813,35 @@ if('serviceWorker' in navigator){
 
 // طلب 30: مميزات زي إيجي جولد — كل العيارات، أوزان، زكاة، عائد، شبكة، سجل يومي.
 function sellGram(k){return gram24()*k/24;}
-function buyGram(k){var sagha=primarySagha();var b=(sagha&&sagha.buy>0)?sagha.buy/(21/24):gram24()*0.99;return b*k/24;}
+function buyGram(k){var sagha=primarySagha();if(!sagha||!(sagha.buy>0))return null;return sagha.buy/(21/24)*k/24;}
 function renderEgyTools(){
   if(!prices||!(gram24()>0))return;
   var karats=[24,22,21,18,14,12];
   $('allKarats').innerHTML=karats.map(function(k){
-    return '<div class="row"><span>جرام عيار '+k+'</span><span class="num">بيع '+fmt(sellGram(k))+' ج.م<br><span class="small">شراء '+fmt(buyGram(k))+' ج.م · الفرق '+fmt(sellGram(k)-buyGram(k))+' ج.م</span></span></div>';
+    return '<div class="row"><span>جرام عيار '+k+'</span><span class="num">بيع '+fmt(sellGram(k))+' ج.م<br><span class="small">شراء '+(buyGram(k)?fmt(buyGram(k))+' ج.م · الفرق '+fmt(sellGram(k)-buyGram(k))+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>';
   }).join('');
   var wk=parseFloat($('weightKarat').value)||21;
   var weights=[[0.25,'ربع جرام'],[0.5,'نص جرام'],[1,'1 جرام'],[2.5,'2.5 جرام'],[5,'5 جرام'],[8,'8 جرام (وزن الجنيه)'],[10,'10 جرام'],[20,'20 جرام'],[31.1035,'أونصة 31.1 جرام'],[50,'50 جرام'],[100,'100 جرام'],[250,'250 جرام'],[500,'نص كيلو'],[1000,'كيلو']];
   $('weightTable').innerHTML=weights.map(function(w){
-    return '<div class="row"><span>'+w[1]+' عيار '+wk+'</span><span class="num">بيع '+fmt(sellGram(wk)*w[0])+' ج.م<br><span class="small">لو بعته '+fmt(buyGram(wk)*w[0])+' ج.م</span></span></div>';
+    return '<div class="row"><span>'+w[1]+' عيار '+wk+'</span><span class="num">بيع '+fmt(sellGram(wk)*w[0])+' ج.م<br><span class="small">لو بعته '+(buyGram(wk)?fmt(buyGram(wk)*w[0])+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>';
   }).join('');
   var z24=parseFloat($('zakat24').value)||0,z21=parseFloat($('zakat21').value)||0,z18=parseFloat($('zakat18').value)||0,zCash=parseFloat($('zakatCash').value)||0;
+  if(buyGram(21)==null){
+    $('zakatResult').textContent='—';
+    $('zakatResult').style.color='var(--danger)';
+    $('zakatDetail').textContent='الشراء مش متاح من المصدر دلوقتي، فالنصاب والزكاة مش هيتحسبوا من غير سعر شراء الصاغة.';
+  }else{
   var nisab=85*buyGram(21),total=z24*buyGram(24)+z21*buyGram(21)+z18*buyGram(18)+zCash;
   $('zakatResult').textContent=total>=nisab?('الزكاة '+fmt(total*0.025)+' ج.م'):'لسه ما بلغش النصاب';
   $('zakatResult').style.color=total>=nisab?'var(--gold)':'var(--danger)';
   $('zakatDetail').textContent='النصاب النهاردة '+fmt(nisab)+' ج.م (85 جرام عيار 21 بسعر شراء '+fmt(buyGram(21))+' ج.م) · اللي معاك قيمته '+fmt(total)+' ج.م';
+  }
   var rAmt=parseFloat($('returnAmount').value)||0,rPrice=parseFloat($('returnPrice').value)||0;
-  if(rAmt>0&&rPrice>0){
+  if(rAmt>0&&rPrice>0&&buyGram(21)==null){
+    $('returnResult').textContent='—';
+    $('returnResult').style.color='var(--danger)';
+    $('returnDetail').textContent='الشراء مش متاح من المصدر دلوقتي، فالقيمة النهاردة مش هتتحسب من غير سعر شراء الصاغة.';
+  }else if(rAmt>0&&rPrice>0){
     var grams=rAmt/rPrice,now=grams*buyGram(21),diff=now-rAmt;
     $('returnResult').textContent=(diff>=0?'كسبان ':'خسران ')+fmt(Math.abs(diff))+' ج.م';
     $('returnResult').style.color=diff>=0?'var(--green)':'var(--danger)';
