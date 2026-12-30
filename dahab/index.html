@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -112,7 +113,9 @@ input,select{width:100%;min-height:52px;border:1px solid var(--line);border-radi
       <div class="label">قيمة اللي معاك دلوقتي</div>
       <div class="balance" id="holdTotal">٠ ج.م</div>
       <div class="ledger-lines"><i></i></div>
-      <p class="small">حيازاتك بتتحفظ على جهازك بس، ومحدش غيرك يقدر يشوفها.</p>
+      <p class="small" id="syncStatus">سجّل دخول بجوجل عشان حيازاتك تتحفظ في حسابك وتتزامن بين أجهزتك، ومحدش غيرك يقدر يشوفها.</p>
+      <button class="primary" id="googleSignIn" type="button">تسجيل الدخول بجوجل</button>
+      <p><button id="googleSignOut" type="button" class="hidden" style="width:100%">تسجيل الخروج</button></p>
     </div>
     <h2>الدهب اللي معاك (جرامات)</h2>
     <div class="card"><div class="hold-grid" id="holdGold"></div></div>
@@ -294,10 +297,10 @@ $('swap').addEventListener('click',function(){var f=$('convFrom').value;$('convF
 document.addEventListener('input',function(ev){if(ev.target.id&&ev.target.id.indexOf('h-')===0)holdTotal();});
 $('saveHold').addEventListener('click',function(){
   localStorage.setItem('dahab-holdings',JSON.stringify(readHoldings()));
-  msg('اتحفظت حيازاتك على جهازك بس.');
+  msg(gToken?'اتحفظت وبتتزامن مع حسابك.':'اتحفظت على جهازك، سجّل دخول عشان تتزامن.');pushSync().catch(function(){msg('اتحفظت على الجهاز، والمزامنة هتكمل لما النت يرجع.');});
 });
 $('clearHold').addEventListener('click',function(){
-  localStorage.removeItem('dahab-holdings');buildHoldings();holdTotal();msg('اتمسحت حيازاتك من الجهاز.');
+  localStorage.removeItem('dahab-holdings');buildHoldings();holdTotal();msg('اتمسحت حيازاتك.');pushSync().catch(function(){});
 });
 function loadGoldFast(){
   if(document.hidden||!prices)return;
@@ -315,7 +318,59 @@ function loadGoldFast(){
     render();
   });
 }
-fillSelects();buildHoldings();loadPrices();
+
+var GOOGLE_CLIENT_ID=''; // يُملأ مرة واحدة من Google Cloud (Web client)
+var gToken=null,gFileId=null,gEmail='';
+function syncStatus(t){$('syncStatus').textContent=t;}
+function driveFetch(url,opt){opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+gToken},opt.headers||{});
+ return fetch(url,opt).then(function(r){if(!r.ok)throw new Error('drive '+r.status);return r;});}
+function findSyncFile(){return driveFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='dahab-holdings.json'")+'&fields=files(id,modifiedTime)')
+ .then(function(r){return r.json();}).then(function(d){gFileId=d.files&&d.files[0]?d.files[0].id:null;return gFileId;});}
+function pullSync(){return findSyncFile().then(function(id){
+ if(!id)return pushSync();
+ return driveFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media').then(function(r){return r.json();}).then(function(d){
+  if(d.holdings)localStorage.setItem('dahab-holdings',JSON.stringify(d.holdings));
+  if(isFinite(d.premium)){localStorage.setItem('dahab-premium',String(d.premium));$('premium').value=d.premium;}
+  buildHoldings();holdTotal();render();
+ });});}
+function pushSync(){if(!gToken)return Promise.resolve();
+ var body=JSON.stringify({holdings:holdings(),premium:premium(),updatedAt:new Date().toISOString()});
+ var done=function(){syncStatus('متزامن مع حسابك '+(gEmail||'')+' — حيازاتك في Drive بتاعك بس.');};
+ if(gFileId)return driveFetch('https://www.googleapis.com/upload/drive/v3/files/'+gFileId+'?uploadType=media',
+  {method:'PATCH',headers:{'Content-Type':'application/json'},body:body}).then(done);
+ var boundary='dahab'+Date.now();
+ var payload='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
+  +JSON.stringify({name:'dahab-holdings.json',parents:['appDataFolder']})
+  +'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+boundary+'--';
+ return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+  {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:payload})
+  .then(function(r){return r.json();}).then(function(d){gFileId=d.id;done();});}
+function initGoogle(){
+ if(!GOOGLE_CLIENT_ID){syncStatus('تسجيل جوجل جاهز ومستني خطوة إعداد واحدة من صاحب التطبيق. لحد ما تتم، حيازاتك على جهازك بس.');return;}
+ var tries=0;(function wait(){
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){if(++tries<50)setTimeout(wait,200);return;}
+  var client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,
+   scope:'openid email https://www.googleapis.com/auth/drive.appdata',
+   callback:function(resp){
+    if(resp.error){msg('ما كملش تسجيل الدخول، جرّب تاني.');return;}
+    gToken=resp.access_token;
+    fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{'Authorization':'Bearer '+gToken}})
+     .then(function(r){return r.json();}).then(function(u){gEmail=u.email||'';}).catch(function(){})
+     .then(function(){return pullSync();})
+     .then(function(){$('googleSignIn').classList.add('hidden');$('googleSignOut').classList.remove('hidden');msg('اتسجل دخولك وحيازاتك اتزامنت.');})
+     .catch(function(){msg('دخلت، بس المزامنة وقفت. جرّب تسجيل الدخول تاني.');});
+   }});
+  $('googleSignIn').addEventListener('click',function(){client.requestAccessToken({prompt:gToken?'':'consent'});});
+ })();
+ $('googleSignOut').addEventListener('click',function(){
+  if(gToken&&window.google)google.accounts.oauth2.revoke(gToken,function(){});
+  gToken=null;gFileId=null;gEmail='';
+  $('googleSignIn').classList.remove('hidden');$('googleSignOut').classList.add('hidden');
+  syncStatus('خرجت. حيازاتك لسه محفوظة في حساب جوجل بتاعك، وعلى الجهاز ده كمان.');
+ });
+}
+
+fillSelects();buildHoldings();loadPrices();initGoogle();
 setInterval(loadGoldFast,15000);
 setInterval(function(){if(!document.hidden)loadPrices();},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)loadGoldFast();});
