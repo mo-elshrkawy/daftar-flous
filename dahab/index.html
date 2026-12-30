@@ -291,6 +291,29 @@ function msg(t,undoFn){var m=$('msg');m.textContent=t;m.style.display='block';cl
  msg._t=setTimeout(function(){m.style.display='none';},undoFn?9000:5000);}
 var SAGHA_ORDER=['EgyGold (صاغة مصر)','آي صاغة iSagha'];
 var GOLD_ORDER=['Gold-API','XAUS','GoldPrice.dev (متأخر 15 دقيقة)'];
+// ترتيب مصادر العملة ثابت وحتمي على كل الأجهزة (طلب 29): اللحظي أولًا، بعده الساعي،
+// بعده اليومي بترتيب ثابت. ما بنختارش بأحدث وقت ولا بسرعة الوصول، ومفيش متوسط.
+var CUR_ORDER=['CoinGecko — تيثر ≈ دولار (لحظي)','ExchangeRate.fun (كل ساعة)','FloatRates','ExchangeRate-API (يومي)','Currency-API (يومي)','Frankfurter (يومي)'];
+var CUR_MAX_AGE_MIN={'CoinGecko — تيثر ≈ دولار (لحظي)':90,'ExchangeRate.fun (كل ساعة)':240,'FloatRates':2880,'ExchangeRate-API (يومي)':2880,'Currency-API (يومي)':4320,'Frankfurter (يومي)':4320};
+function curRank(name){var i=CUR_ORDER.indexOf(name);return i<0?CUR_ORDER.length:i;}
+function ageStr(at){
+  if(!at)return'';
+  var mins=Math.max(0,Math.round((Date.now()-new Date(at).getTime())/60000));
+  if(mins<2)return'من لحظات';
+  if(mins<60)return'من '+mins+' دقيقة';
+  if(mins<1440)return'من '+Math.round(mins/60)+' ساعة';
+  return'من '+Math.round(mins/1440)+' يوم';
+}
+function pickCur(curs){
+  var valid=curs.filter(function(c){return c.rates.EGP>20&&c.rates.EGP<200&&new Date(c.at).getTime()<Date.now()+15*60000;})
+    .sort(function(a,b){return curRank(a.name)-curRank(b.name);});
+  if(!valid.length)return null;
+  for(var i=0;i<valid.length;i++){
+    var maxAge=CUR_MAX_AGE_MIN[valid[i].name];
+    if(maxAge==null||Date.now()-new Date(valid[i].at).getTime()<=maxAge*60000)return valid[i];
+  }
+  return valid[0]; // الكل قديم: أعلى مصدر في الترتيب الثابت، وبيتعرض عمره صراحة
+}
 function primaryOf(kind,order){
   if(!prices||!prices.sources)return null;
   for(var i=0;i<order.length;i++){
@@ -365,8 +388,8 @@ function render(){
   $('silverOunceMeta').textContent=_silver?(fmt(_silver.ounce*prices.rates.EGP)+' ج.م · '+_silver.name):'';
   if(isFinite(prices.premiumAuto)){$('premium').value=prices.premiumAuto.toFixed(2);
     $('premiumInfo').textContent='فرق الصاغة '+fmt(prices.premiumAuto,2)+'% محسوب من '+(prices.premiumSources||[]).join(' و')
-      +' لوحده مقارنة بسعر الأونصة من '+(prices.ounceSource||'مصدر عالمي واحد')+' والدولار من '+(prices.curSource||'أحدث مصدر عملة')+'، آخر قراءة '+(prices.premiumAt?new Date(prices.premiumAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'}):'');}
-  $('updated').textContent='آخر تحديث: '+new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' · آخر سعر محفوظ وبنحدّث…':'');
+      +' لوحده مقارنة بسعر الأونصة من '+(prices.ounceSource||'مصدر عالمي واحد')+' والدولار من '+(prices.curSource||'مصدر العملة المستخدم')+'، آخر قراءة '+(prices.premiumAt?new Date(prices.premiumAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'}):'');}
+  $('updated').textContent='وقت مصدر الدولار ('+(prices.curSource||'مصدر عملة')+(prices.curFallback?' — بديل':'')+'): '+(prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'})+' ('+ageStr(prices.curAt)+')':'—')+' · آخر جلب من جهازك: '+new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' · آخر سعر محفوظ وبنحدّث…':'');
   $('btcProducts').innerHTML=BTC_PRODUCTS.map(function(x){
     return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م</span></span></div>';
   }).join('');
@@ -374,7 +397,7 @@ function render(){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
     var src=prices.curSource||'مصادر العملات';
     var at=prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';
-    return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">'+src+' · '+at+'</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
+    return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">المصدر: '+src+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+at+' ('+ageStr(prices.curAt)+')</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
   }).join('');
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
   convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();
@@ -386,20 +409,20 @@ function renderMeta(g21v){
   var type=sagha?('بيع '+fmt(sagha.sell||sagha.g21)+' · شراء '+(sagha.buy?fmt(sagha.buy):'—')+' ج.م'):'سعر استرشادي محسوب من مصدر أونصة واحد ومصدر عملة واحد';
   $('heroMeta').innerHTML='<span class="chip"><b>'+type+'</b></span>'
     +'<span class="chip">'+(sagha?(sagha.name+' · '+timeStr(sagha.at)):((prices.ounceSource||'مصدر عالمي')+' + '+(prices.curSource||'مصدر عملة')))+'</span>'
-    +'<span class="chip">آخر تحديث '+timeStr(prices.at)+(prices.stale?' · آخر سعر محفوظ':'')+'</span><span class="chip">تحديث لحظي تلقائي</span>';
+    +'<span class="chip">وقت مصدر الدولار '+timeStr(prices.curAt)+' ('+ageStr(prices.curAt)+')'+(prices.stale?' · آخر سعر محفوظ':'')+'</span><span class="chip">تحديث لحظي تلقائي</span>';
   var usd=egpPerUnit('USD');
   $('usdHome').textContent=fmt(usd,2)+' ج.م';
-  $('usdMeta').textContent=(prices.curSource||'مصادر العملات')+' · '+timeStr(prices.curAt);
-  var setStatus=function(key,at,label,mins){
+  $('usdMeta').textContent='المصدر: '+(prices.curSource||'مصادر العملات')+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+timeStr(prices.curAt)+' ('+ageStr(prices.curAt)+')';
+  var setStatus=function(key,at,label,mins,word){
     document.querySelectorAll('[data-status="'+key+'"]').forEach(function(el){
       var fresh=at&&(Date.now()-new Date(at).getTime()<(mins||15)*60000)&&!prices.stale;
-      el.innerHTML='<span class="dot'+(fresh?'':' stale')+'"></span><span>'+label+': آخر تحديث '
-        +timeStr(at)+(prices.stale?' · آخر سعر محفوظ':'')+'</span>';});
+      el.innerHTML='<span class="dot'+(fresh?'':' stale')+'"></span><span>'+label+': '+(word||'آخر تحديث')+' '
+        +timeStr(at)+(word?' ('+ageStr(at)+')':'')+(prices.stale?' · آخر سعر محفوظ':'')+'</span>';});
   };
   var goldAt=(prices.sources||[]).filter(function(x){return x.kind==='sagha'||x.kind==='gold';})
     .map(function(x){return x.at;}).sort().pop()||prices.at;
   setStatus('gold',goldAt,'الدهب');
-  setStatus('cur',prices.curAt,'العملات',75);
+  setStatus('cur',prices.curAt,'العملات'+(prices.curFallback?' (مصدر بديل: '+(prices.curSource||'')+')':' ('+(prices.curSource||'')+')'),75,'وقت المصدر');
   setStatus('btc',goldAt,'سبائك BTC للدهب');
 }
 
@@ -417,7 +440,7 @@ function renderPriceGap(){
     var ounceName=ounceSrc?ounceSrc.name:(prices.ounceSource||'مصدر عالمي واحد');
     var ounceAt=ounceSrc?ounceSrc.at:prices.ounceAt;
     var srcRows='<div class="row"><span>الأونصة العالمية<br><span class="small">'+ounceName+' · '+timeStr(ounceAt)+'</span></span><span class="num">'+fmt(ounce,2)+' $</span></div>'
-      +'<div class="row"><span>الدولار<br><span class="small">'+(prices.curSource||'مصدر عملة واحد')+' · '+timeStr(prices.curAt)+'</span></span><span class="num">'+fmt(usd,2)+' ج.م</span></div>'
+      +'<div class="row"><span>الدولار<br><span class="small">المصدر: '+(prices.curSource||'مصدر عملة واحد')+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+timeStr(prices.curAt)+' ('+ageStr(prices.curAt)+')</span></span><span class="num">'+fmt(usd,2)+' ج.م</span></div>'
       +'<div class="row"><span>العالمي المحوّل (جرام عيار 21)<br><span class="small">الأونصة × الدولار ÷ 31.1035 × 21/24</span></span><span class="num">'+fmt(global21,2)+' ج.م</span></div>';
     if(!sagha){
       html='<p class="gap-meaning">الفجوة مش متاحة دلوقتي عشان مفيش مصدر صاغة محلي متاح، ومش هنخمّن سعر مصر.</p>'+srcRows
@@ -766,15 +789,17 @@ function loadPrices(){
   $('refresh').disabled=true;
   $('refreshLabel').textContent='بيحدّث…';
   $('updated').textContent='بنحدّث الأسعار…';
-  var ok=[],pending=0,shown=false;
+  var ok=[],pending=0,shown=false,curSettled={};
   function tryShow(final){
     var golds=ok.filter(function(x){return x.kind==='gold'&&x.ounce>0;});
     var curs=ok.filter(function(x){return x.kind==='cur'&&x.rates&&x.rates.EGP;});
     if(golds.length&&curs.length){
-      var sorted=curs.filter(function(c){return c.rates.EGP>20&&c.rates.EGP<200&&new Date(c.at).getTime()<Date.now()+15*60000;})
-        .sort(function(a,b){return new Date(b.at)-new Date(a.at);});
-      if(!sorted.length)sorted=curs;
-      var primary=sorted[0];
+      var primary=pickCur(curs);
+      if(!primary){if(final){tryShowFallback();pricesLoading=false;$('refresh').disabled=false;$('refreshLabel').textContent='ريفريش';}return;}
+      // ما نعرضش سعر عملة نهائي قبل ما المصادر الأعلى أولوية تحسم (نجحت/فشلت)،
+      // عشان السعر ما يقلبش بين مصدرين حسب سرعة وصول كل جهاز.
+      var decided=final||CUR_ORDER.slice(0,curRank(primary.name)).every(function(n){return curSettled[n];});
+      if(!decided)return;
       var rates={};
       Object.keys(primary.rates).forEach(function(k){
         if(typeof primary.rates[k]==='number'&&primary.rates[k]>0)rates[k]=primary.rates[k];});
@@ -789,16 +814,18 @@ function loadPrices(){
         saghaPrimary=ok.filter(function(x){return x.kind==='sagha'&&x.name===SAGHA_ORDER[si]&&x.g21>0&&Math.abs(x.g21-theo21)/theo21<0.15;})[0]||null;
       var premiumAuto=saghaPrimary?(saghaPrimary.g21/theo21-1)*100:null;
       var cbe=ok.filter(function(x){return x.kind==='cbe'&&x.egpRates&&x.egpRates.USD;})[0];
-      prices={cbeRates:cbe?cbe.egpRates:null,cbeBS:cbe?(cbe.egpRates._bs||null):null,curAt:primary.at,curSource:primary.name,ounceUsd:ounce,ounceSource:goldPrimary.name,ounceAt:goldPrimary.at,goldSource:saghaPrimary?saghaPrimary.name:null,goldAt:saghaPrimary?saghaPrimary.at:null,premiumAuto:premiumAuto,premiumSources:saghaPrimary?[saghaPrimary.name]:[],premiumAt:saghaPrimary?saghaPrimary.at:null,rates:rates,
+      prices={cbeRates:cbe?cbe.egpRates:null,cbeBS:cbe?(cbe.egpRates._bs||null):null,curAt:primary.at,curSource:primary.name,curFallback:curRank(primary.name)>0,ounceUsd:ounce,ounceSource:goldPrimary.name,ounceAt:goldPrimary.at,goldSource:saghaPrimary?saghaPrimary.name:null,goldAt:saghaPrimary?saghaPrimary.at:null,premiumAuto:premiumAuto,premiumSources:saghaPrimary?[saghaPrimary.name]:[],premiumAt:saghaPrimary?saghaPrimary.at:null,rates:rates,
         at:new Date().toISOString(),sources:ok.slice()};
       try{localStorage.setItem('dahab-prices',JSON.stringify(prices));}catch(e){}
       render();shown=true;
-    }else if(final&&!shown){
-      var saved=null;try{saved=JSON.parse(localStorage.getItem('dahab-prices')||'null');}catch(e){}
-      if(saved&&saved.rates){prices=saved;prices.stale=true;render();msg('ما قدرناش نحدّث، دي آخر أسعار محفوظة على جهازك.');}
-      else{$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت وهنحاول تاني تلقائيًا.';}
-    }
+    }else if(final&&!shown){tryShowFallback();}
     if(final){pricesLoading=false;$('refresh').disabled=false;$('refreshLabel').textContent='ريفريش';}
+  }
+  function tryShowFallback(){
+    if(shown)return;
+    var saved=null;try{saved=JSON.parse(localStorage.getItem('dahab-prices')||'null');}catch(e){}
+    if(saved&&saved.rates){prices=saved;prices.stale=true;render();msg('ما قدرناش نحدّث، دي آخر أسعار محفوظة على جهازك.');}
+    else{$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت وهنحاول تاني تلقائيًا.';}
   }
   var jobs=[
     fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
@@ -841,22 +868,29 @@ function loadPrices(){
       return m?{g21:parseFloat(m[1].replace(/,/g,''))}:null;}),
     cbeSource()
   ];
+  var CUR_JOB_NAMES=['ExchangeRate-API (يومي)','Currency-API (يومي)','CoinGecko — تيثر ≈ دولار (لحظي)','ExchangeRate.fun (كل ساعة)','FloatRates','Frankfurter (يومي)'];
   pending=jobs.length;
-  jobs.forEach(function(j){
-    j.then(function(v){if(v)ok.push(v);},function(){}).then(function(){pending--;tryShow(pending===0);});
+  jobs.forEach(function(j,idx){
+    j.then(function(v){if(v)ok.push(v);},function(){}).then(function(){
+      if(idx>=5&&idx<5+CUR_JOB_NAMES.length)curSettled[CUR_JOB_NAMES[idx-5]]=true;
+      pending--;tryShow(pending===0);});
   });
   setTimeout(function(){tryShow(true);},9000);
 }
 function renderSources(){
   if(!prices||!prices.sources)return;
   var when=function(at){return new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'medium'});};
-  $('sources').innerHTML=prices.sources.map(function(s){
+  var orderedSources=prices.sources.slice().sort(function(a,b){
+    return (a.kind==='cur'?curRank(a.name):99)-(b.kind==='cur'?curRank(b.name):99);});
+  $('sources').innerHTML=orderedSources.map(function(s){
     var val=s.kind==='gold'?('أونصة الدهب '+fmt(s.ounce,2)+' $')
       :s.kind==='silver'?('أونصة الفضة '+fmt(s.ounce,2)+' $ · جرام 999 '+fmt(s.ounce/31.1034768*prices.rates.EGP,2)+' ج.م')
       :s.kind==='sagha'?('عيار 21 بيع '+fmt(s.sell||s.g21)+' ج.م'+(s.buy?' · شراء '+fmt(s.buy)+' ج.م':''))
       :s.kind==='cbe'?((s.egpRates._bs&&s.egpRates._bs.USD)?('الدولار شراء '+fmt(s.egpRates._bs.USD[0],2)+' · بيع '+fmt(s.egpRates._bs.USD[1],2)+' ج.م'):('الدولار بيع '+fmt(s.egpRates.USD,2)+' ج.م'))
       :('الدولار '+fmt(s.rates.EGP,2)+' ج.م');
-    return '<div class="row"><span>'+s.name+'<br><span class="small">'+when(s.at)+'</span></span><span class="num">'+val+'</span></div>';
+    var tag=s.kind==='cur'?(s.name===prices.curSource?' · المستخدم دلوقتي':' · بديل للمقارنة'):'';
+    var timeLabel=(s.kind==='sagha'||s.kind==='cbe')?'وقت الجلب ':'وقت المصدر ';
+    return '<div class="row"><span>'+s.name+tag+'<br><span class="small">'+timeLabel+when(s.at)+' ('+ageStr(s.at)+')</span></span><span class="num">'+val+'</span></div>';
   }).join('');
   var golds=prices.sources.filter(function(s){return s.kind==='gold';}).map(function(s){return s.ounce;});
   var egps=prices.sources.filter(function(s){return s.kind==='cur';}).map(function(s){return s.rates.EGP;});
