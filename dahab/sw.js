@@ -1,10 +1,10 @@
-const C='dahab-v19',A=['./','./index.html','./manifest.webmanifest','./icon.svg',
-'./widget.html','./widget-template.json','./widget-data.json','./widget-screenshot.svg'];
+const C='dahab-v20',A=['./','./index.html','./manifest.webmanifest','./icon.svg',
+'./widget.html','./widget-icon.svg','./widget-template.json','./widget-data.json','./widget-screenshot.svg'];
 /* الويدجت: صفر استهلاك في الخلفية. مفيش timers ولا polling ولا fetch دوري؛
    البيانات بتيجي من الصفحة لما المستخدم يفتح التطبيق أو يحدّث بنفسه،
    وبتتخزن في الكاش عشان ويدجت ويندوز يعرضها من غير شبكة. */
 const WC='dahab-widget-v1',WKEY='./widget-live-data.json';
-const CACHE_FIRST=['/widget.html','/widget-template.json','/widget-data.json','/widget-screenshot.svg'];
+const CACHE_FIRST=['/widget.html','/widget-icon.svg','/widget-template.json','/widget-data.json','/widget-screenshot.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys()
   .then(k=>Promise.all(k.filter(x=>x!==C&&x!==WC).map(x=>caches.delete(x))))
