@@ -108,6 +108,7 @@ textarea::placeholder{color:var(--muted)}
 </div>
 <button class="icon-btn" id="membersBtn" type="button">الأعضاء</button>
 </header>
+<div data-baramji-account></div>
 
 <nav class="chips" id="chips" aria-label="محادثات الأعضاء"></nav>
 
@@ -331,5 +332,6 @@ document.addEventListener('click',function(ev){
 render();grow();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
 </script>
+<script src="auth.js"></script>
 </body>
 </html>
