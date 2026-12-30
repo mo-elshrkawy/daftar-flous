@@ -215,14 +215,22 @@ a{color:var(--gold)}
 
 // اتصال آمن بباك إند Apps Script داخل إطار مخفي؛ النشر مقصور على صاحب الحساب.
 var BACKEND_URL='https://script.google.com/macros/s/AKfycbz7wWA6U3A9Asz00sz3lxgNaTYbX6c0FBsYHbrHuidyxK5h5zDiLFx89_9ibjsp6d1A7g/exec?bridge=1';
+// Apps Script بيشتغل جوه إطار داخلي على googleusercontent.com، فالردود
+// بتيجي من الإطار الداخلي نفسه ولازم الطلبات تروح له هو (ev.source)،
+// مش لإطار script.google.com الخارجي اللي ما بيوصّلش الرسائل لجوه.
 var bridgeReady=false, bridgeQueue=[], bridgePending={}, bridgeSeq=0;
+var bridgeWindow=null, bridgeOrigin=null, bridgeTimer=null;
 var bridgeFrame=document.createElement('iframe');
 bridgeFrame.src=BACKEND_URL; bridgeFrame.title='الاتصال الآمن'; bridgeFrame.style.display='none';
 document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(bridgeFrame);});
 window.addEventListener('message',function(ev){
   if(ev.origin!=='https://script.google.com'&&!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin))return;
   var d=ev.data||{};
-  if(d.type==='baramji-ready'){bridgeReady=true;bridgeQueue.splice(0).forEach(function(x){x();});return;}
+  if(d.type==='baramji-ready'){
+    bridgeWindow=ev.source; bridgeOrigin=ev.origin; bridgeReady=true;
+    if(bridgeTimer){clearTimeout(bridgeTimer);bridgeTimer=null;}
+    bridgeQueue.splice(0).forEach(function(x){x();});return;
+  }
   if(d.type!=='baramji-result'||!bridgePending[d.id])return;
   var p=bridgePending[d.id];delete bridgePending[d.id];
   if(d.ok){if(p.ok)p.ok(d.result);}else if(p.fail)p.fail(new Error(d.error||'حصلت مشكلة، جرّب تاني.'));
@@ -230,10 +238,21 @@ window.addEventListener('message',function(ev){
 function bridgeCall(method,args,ok,fail){
   var send=function(){
     var id='b'+(++bridgeSeq);bridgePending[id]={ok:ok,fail:fail};
-    bridgeFrame.contentWindow.postMessage({type:'baramji-call',id:id,method:method,args:args},'https://script.google.com');
+    bridgeWindow.postMessage({type:'baramji-call',id:id,method:method,args:args},bridgeOrigin);
     setTimeout(function(){if(bridgePending[id]){delete bridgePending[id];if(fail)fail(new Error('الاتصال اتأخر. اتأكد إنك مسجل بحساب الشغل وجرّب تاني.'));}},60000);
   };
-  if(bridgeReady)send();else bridgeQueue.push(send);
+  if(bridgeReady&&bridgeWindow){send();return;}
+  bridgeQueue.push(send);
+  if(!bridgeTimer){
+    // لو الجسر ما ردش أصلًا، نفشل بصوت واضح بدل ما الرصيد يفضل … للأبد،
+    // ونعيد تحميل إطار الجسر عشان المحاولة الجاية تبدأ من جديد.
+    bridgeTimer=setTimeout(function(){
+      bridgeTimer=null; bridgeReady=false; bridgeWindow=null; bridgeOrigin=null;
+      bridgeQueue.splice(0);
+      bridgeFrame.src=BACKEND_URL+'&retry='+Date.now();
+      if(fail)fail(new Error('ما قدرناش نوصل لبياناتك على جوجل. اتأكد إنك مسجل بحساب الشغل في المتصفح، وبعدين اقفل التطبيق وافتحه تاني.'));
+    },20000);
+  }
 }
 function makeRunner(ok,fail){
   return new Proxy({withSuccessHandler:function(f){return makeRunner(f,fail);},
@@ -250,8 +269,8 @@ var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الد
 var state={entries:[],debts:[],totals:{}}, entryType='expense', debtDir='by_me', selectedCategory='أكل وشرب';
 var fmt=function(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';};
 var $=function(id){return document.getElementById(id);};
-function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none';},3500);}
-function fail(e){msg(e&&e.message?e.message:'حصلت مشكلة، جرّب تاني.');}
+function msg(t,long){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},long?9000:3500);}
+function fail(e){msg(e&&e.message?e.message:'حصلت مشكلة، جرّب تاني.',true);}
 function busy(id,on){$(id).disabled=on;}
 function reqId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
 
