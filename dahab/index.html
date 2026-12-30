@@ -82,9 +82,9 @@ input,select{width:100%;min-height:52px;border:1px solid var(--line);border-radi
       <div class="mini"><div class="label">الأونصة عالميًا</div><div class="num" id="ounce">…</div></div>
     </div>
     <div class="card">
-      <label for="premium">فرق الصاغة %</label>
-      <input id="premium" type="number" inputmode="decimal" step="0.1" min="-20" max="50">
-      <p class="small">عدّله لو سعر الصاغة عندك مختلف عن السعر المحسوب، وبيتحفظ على جهازك.</p>
+      <label for="premium">فرق الصاغة الرسمي % (تلقائي)</label>
+      <input id="premium" readonly type="number" inputmode="decimal" step="0.1" min="-20" max="50">
+      <p class="small" id="premiumInfo">بيتحسب تلقائيًا من أسعار الصاغة المصرية مقارنة بالسعر العالمي.</p>
     </div>
     <h2>العملات مقابل الجنيه</h2>
     <div class="card" id="currencies"><p class="small">بنحمّل…</p></div>
@@ -141,7 +141,7 @@ var prices=null;
 var $=function(id){return document.getElementById(id);};
 var fmt=function(n,d){return (Number(n)||0).toLocaleString('ar-EG',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?0:d});};
 function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},5000);}
-function premium(){var v=parseFloat(localStorage.getItem('dahab-premium'));return isFinite(v)?v:4.5;}
+function premium(){if(prices&&isFinite(prices.premiumAuto))return prices.premiumAuto;var v=parseFloat(localStorage.getItem('dahab-premium'));return isFinite(v)?v:4.5;}
 function gram24(){if(!prices)return 0;var calc=prices.ounceUsd/31.1034768*prices.rates.EGP*(1+premium()/100);
  var locals=(prices.sources||[]).filter(function(x){return x.kind==='sagha'&&x.g21>0;})
   .map(function(x){return x.g21/(21/24);}).filter(function(v){return Math.abs(v-calc)/calc<0.08;});
@@ -176,6 +176,9 @@ function render(){
   $('g18').textContent=fmt(g*18/24)+' ج.م';
   $('gcoin').textContent=fmt(g*8*21/24)+' ج.م';
   $('ounce').textContent=fmt(prices.ounceUsd)+' $';
+  if(isFinite(prices.premiumAuto)){$('premium').value=prices.premiumAuto.toFixed(2);
+    $('premiumInfo').textContent='فرق الصاغة '+fmt(prices.premiumAuto,2)+'٪ محسوب من '+(prices.premiumSources||[]).join(' و')
+      +' مقارنة بالسعر العالمي، آخر قراءة '+(prices.premiumAt?new Date(prices.premiumAt).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'medium'}):'');}
   $('updated').textContent='آخر تحديث: '+new Date(prices.at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'medium'})+(prices.stale?' (آخر أسعار محفوظة)':'');
   $('currencies').innerHTML=(prices.btcUsd?'<div class="row"><span>بيتكوين BTC</span><span class="num">'+fmt(prices.btcUsd)+' $ · '+fmt(egpPerUnit('BTC'))+' ج.م</span></div>':'')+CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
@@ -256,7 +259,11 @@ function loadPrices(){
         if(typeof c.rates[k]==='number'){(rates[k]=rates[k]||[]).push(c.rates[k]);}});});
       Object.keys(rates).forEach(function(k){rates[k]=avg(rates[k]);});
       var btcs=ok.filter(function(x){return x.kind==='btc'&&x.usd>0;}).map(function(x){return x.usd;});
-      prices={ounceUsd:avg(golds.map(function(g){return g.ounce;})),btcUsd:btcs.length?avg(btcs):(prices&&prices.btcUsd)||0,rates:rates,
+      var ounceAvg=avg(golds.map(function(g){return g.ounce;}));
+      var theo21=ounceAvg/31.1034768*rates.EGP*21/24;
+      var saghas=ok.filter(function(x){return x.kind==='sagha'&&x.g21>0&&Math.abs(x.g21-theo21)/theo21<0.15;});
+      var premiumAuto=saghas.length?(avg(saghas.map(function(x){return x.g21;}))/theo21-1)*100:null;
+      prices={ounceUsd:ounceAvg,premiumAuto:premiumAuto,premiumSources:saghas.map(function(x){return x.name;}),premiumAt:saghas.length?saghas[saghas.length-1].at:null,btcUsd:btcs.length?avg(btcs):(prices&&prices.btcUsd)||0,rates:rates,
         at:new Date().toISOString(),sources:ok.slice()};
       try{localStorage.setItem('dahab-prices',JSON.stringify(prices));}catch(e){}
       render();shown=true;
