@@ -18,20 +18,20 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0A1626;--card:#16283D;--card2:#1D334D;--teal:#0FA08C;--red:#E63950;--pink:#FF7A90;--txt:#fff;--mut:#9FB3C8;--line:#24405e;--r:16px}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;padding:16px 14px 40px;max-width:640px;margin-inline:auto}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;padding:12px 12px 28px;max-width:640px;margin-inline:auto}
 a{color:var(--teal);text-decoration:none}
-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 header h1{font-size:24px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .back{margin-inline-start:auto;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;min-height:44px}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;text-align:center}
 .stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:13px}
 .stat.wait b{color:var(--pink)}.stat.done b{color:var(--teal)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .card h2{margin:0 0 12px;font-size:18px}
 label{display:block;color:var(--mut);font-size:14px;margin:12px 0 6px}
 textarea,select,input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--txt);font:inherit;padding:12px;min-height:48px}
-textarea{min-height:110px;resize:vertical}
+textarea{min-height:76px;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .members{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;min-height:44px;cursor:pointer}
@@ -85,7 +85,7 @@ textarea{min-height:110px;resize:vertical}
 .gtasks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .task{font-size:13px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 12px}
 .task.doing{border-color:var(--pink);color:var(--pink)}.task.done{border-color:var(--teal);color:var(--teal)}.task.failed{border-color:var(--red);color:var(--pink)}
-.chat{display:flex;flex-direction:column;gap:10px;max-height:64vh;overflow:auto;padding:12px 2px;background:#0d1d30;border:1px solid var(--line);border-radius:14px}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:44vh;overflow:auto;padding:12px 2px;background:#0d1d30;border:1px solid var(--line);border-radius:14px}
 .bubble{max-width:88%;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;align-self:flex-start}
 .bubble.owner{align-self:flex-end;background:#0b2e29;border-color:var(--teal)}
 .bubble.system{align-self:center;background:transparent;border:0;color:var(--mut);font-size:13px;text-align:center;padding:2px 8px}
@@ -101,12 +101,18 @@ textarea{min-height:110px;resize:vertical}
 .decision button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;min-height:48px;cursor:pointer}
 .decision button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}
 .examples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);padding:8px 0 10px}
+.tabs button{flex:1 1 0;background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:10px 4px;font:inherit;font-size:14px;font-weight:700;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--teal);border-color:var(--teal);color:#04231d}
+[data-panel]{display:none}[data-panel].on{display:block}[data-panel][hidden]{display:none}
+.counts{color:var(--mut);font-size:13px;text-align:center;margin:0 0 10px}.counts b{color:var(--txt)}
+details.fold{margin-top:10px}details.fold summary{cursor:pointer;color:var(--mut);font-weight:700;padding:10px 2px;min-height:44px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Ai</h1><p>جروب شات الفريق: يقسموا الشغل، يراجعوا بعض، وإنت تقرر</p></div>
+  <div><h1>Ai</h1><p>يقسموا الشغل، يراجعوا بعض، وإنت تقرر</p></div>
 </header>
 
 <button id="installBtn" class="btn" style="display:none;margin:0 0 14px">ثبّت Ai على الشاشة الرئيسية</button>
@@ -117,7 +123,29 @@ document.getElementById('installBtn').onclick=async()=>{if(!deferredInstall)retu
 window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';});
 </script>
 
-<section class="card" id="groupCard">
+<nav class="tabs" aria-label="أقسام Ai">
+  <button type="button" data-tab="group" class="on">الجروب</button>
+  <button type="button" data-tab="send">رسالة</button>
+  <button type="button" data-tab="compare">مقارنة</button>
+  <button type="button" data-tab="follow">متابعة</button>
+  <button type="button" data-tab="keys">مفاتيح</button>
+</nav>
+<p class="counts">منتظر رد <b id="stWait">0</b> · ردّوا <b id="stDone">0</b> · الكل <b id="stAll">0</b></p>
+<script>
+function showTab(name){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('on',el.dataset.panel===name));
+  try{localStorage.setItem('ai-tab',name)}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  let t='group';try{t=localStorage.getItem('ai-tab')||'group'}catch(e){}
+  if(!document.querySelector('[data-panel="'+t+'"]'))t='group';
+  showTab(t);
+});
+</script>
+
+<section class="card on" id="groupCard" data-panel="group">
   <div class="ghead"><h2>جروب الفريق</h2><button class="btn2 small" id="newGroupBtn">جروب جديد</button></div>
   <label for="groupSel">الجروب</label>
   <select id="groupSel"></select>
@@ -125,6 +153,7 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
   <div class="gtasks" id="groupTasks"></div>
   <div class="chat" id="chat" aria-live="polite"></div>
   <div id="decisionBar"></div>
+  <details class="fold"><summary>إعدادات الجروب (الأعضاء وطريقة الشغل)</summary>
   <label>مين في الجروب؟</label>
   <div class="members" id="gMembers"></div>
   <div class="row">
@@ -136,7 +165,7 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
         <option value="mention">منشن بس (@الاسم)</option>
       </select></div>
     <div><label for="gLead">القائد</label><select id="gLead"></select></div>
-  </div>
+  </div></details>
   <label for="gText">الشغل المطلوب من الجروب</label>
   <textarea id="gText" placeholder="اكتب الشغل بوضوح. مثال: راجعوا خطة حلقة بكرة وقسموها بينكم. ولو عاوز واحد بس اكتب @Claude"></textarea>
   <p class="note" id="gCost"></p>
@@ -145,24 +174,18 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
     <button class="btn2" id="gExportBtn" style="margin:0;border-radius:12px">صدّر الجروب</button>
     <button class="btn2" id="gRecapBtn" style="margin:0;border-radius:12px">انسخ الملخص والقرارات</button>
   </div>
-  <p class="note">الشغل بيتم على مراحل باينة في الشات: توزيع، تنفيذ، مراجعة لبعض، وبعدها اقتراح قرار وإنت تعتمد أو تطلب جولة كمان (بحد أقصى 3 جولات، مفيش لفات). حد صريح: الأعضاء هنا بيشتغلوا بـAPI رسمي بمفاتيحك على جهازك، مش بحسابات شاتهم وذاكرتهم وأدواتهم. اللي مالوش مفتاح مش هيتبعتله وهيتقال كده في الجروب.</p>
+  <p class="note">توزيع ← تنفيذ ← مراجعة ← قرارك (بحد أقصى 3 جولات). اللي مالوش مفتاح مش هيشارك.</p>
 </section>
 
-<section class="stats" aria-label="حالة المتابعة">
-  <div class="stat wait"><b id="stWait">0</b><span>منتظر رد</span></div>
-  <div class="stat done"><b id="stDone">0</b><span>ردّوا</span></div>
-  <div class="stat"><b id="stAll">0</b><span>كل الرسايل</span></div>
-</section>
-
-<section class="card">
-  <h2>مفاتيح الإرسال المباشر</h2>
-  <p class="note" style="margin-top:0">الإرسال المباشر بيتم بـAPI رسمي لكل عضو، عشان الرسالة توصل والرد ييجي هنا من غير ما تفتح صفحة حد. حط مفتاح كل عضو مرة واحدة، بيتحفظ على جهازك ده بس ومش بيتبعت لأي مكان غير API العضو نفسه. اللي مالوش مفتاح مش هيتبعتله، والبرنامج هيقول كده بصراحة. تكلفة API من حسابك عند كل مزود.</p>
+<section class="card" data-panel="keys">
+  <h2>المفاتيح</h2>
+  <p class="note" style="margin-top:0">مفتاح كل عضو مرة واحدة، على جهازك بس. اللي مالوش مفتاح مش هيتبعتله.</p>
   <div class="lockbox" id="lockBox"></div>
   <div id="keyList"></div>
   <p class="note" id="keySummary"></p>
 </section>
 
-<section class="card">
+<section class="card" data-panel="send">
   <h2>رسالة جديدة</h2>
   <label>ابعت لمين؟</label>
   <div class="members" id="members"></div>
@@ -186,44 +209,42 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
   <label for="due">الرد مطلوب إمتى؟ (اختياري)</label>
   <input id="due" placeholder="مثال: النهاردة قبل 6 ونص">
   <button class="btn" id="sendBtn">إرسال</button>
-  <p class="note">دوسة إرسال واحدة تبعت لكل المختارين مباشرة من هنا، وكل رد يظهر في المتابعة تحت. مفيش صفحة هتتفتح. اللي مالوش مفتاح أو حصل غلط، هيظهر سببه ومش هنقول وصلت.</p>
+  <p class="note">دوسة واحدة للكل، والرد في «متابعة».</p>
 </section>
 
-<section class="card result" id="resultCard" hidden>
+<section class="card result" id="resultCard" data-panel="send" hidden>
   <h2>نتيجة الإرسال</h2>
   <div id="result"></div>
   <button class="btn2" id="retryBtn" style="border-radius:12px;display:none">ابعت تاني للي ما وصلش بس</button>
-  <p class="note">«وصل ورد» معناها الرسالة وصلت والرد اتسجل تحت. «ما وصلتش» معاها السبب بالظبط.</p>
 </section>
 
-<section class="card">
-  <h2>مقارنة الردود جنب بعض</h2>
+<section class="card" data-panel="compare">
+  <h2>مقارنة الردود</h2>
   <label for="cmpSel">اختار الرسالة</label>
   <select id="cmpSel"></select>
   <div class="compare" id="compare" style="margin-top:12px"></div>
   <button class="btn2" id="cmpExportBtn" style="border-radius:12px">صدّر المقارنة دي (Markdown)</button>
   <button class="btn" id="reviewBtn">ابعت الردود دي للمراجعة</button>
-  <p class="note">كل عمود رد عضو لنفس الرسالة، بعدد كلماته ووقت رده. اسحب يمين وشمال على الموبايل. «ابعت الردود للمراجعة» يبعتها للأعضاء المختارين فوق ويطلب من كل واحد: متفق مع مين وليه، مختلف في إيه، وأحسن رد وليه — والمراجعات تتسجل دفعة جديدة تتقارن هنا.</p>
+  <p class="note">اسحب يمين وشمال. المراجعة بتتبعت للمختارين في تبويب «رسالة».</p>
 </section>
 
-<section>
+<section data-panel="follow">
   <div class="card" style="padding-bottom:6px">
-    <h2>المتابعة والمحادثات المحفوظة</h2>
+    <h2>المتابعة</h2>
     <label for="search">ابحث في المحادثات والردود</label>
     <input id="search" placeholder="كلمة من الرسالة أو الرد أو اسم العضو">
     <p class="note" id="saveNote"></p>
-    <div class="row">
-      <select id="filter" aria-label="تصفية">
+    <select id="filter" aria-label="تصفية">
         <option value="all">كل الرسايل</option><option value="wait">منتظر رد بس</option><option value="done">اللي ردّوا بس</option>
       </select>
+    <details class="fold"><summary>أدوات السجل (تصدير واستيراد وملخص)</summary>
+    <div class="row" style="margin-top:10px">
       <button class="btn2" id="tgBtn" style="margin:0;border-radius:12px">شيّك رد تيليجرام</button>
       <button class="btn2" id="summaryBtn" style="margin:0;border-radius:12px">انسخ ملخص لموز</button>
-    </div>
-    <div class="row" style="margin-top:10px">
       <button class="btn2" id="exportBtn" style="margin:0;border-radius:12px">تصدير JSON</button>
       <button class="btn2" id="exportMdBtn" style="margin:0;border-radius:12px">تصدير Markdown</button>
       <button class="btn2" id="importBtn" style="margin:0;border-radius:12px">استيراد سجل</button>
-    </div>
+    </div></details>
     <input type="file" id="importFile" accept="application/json" hidden>
   </div>
   <div id="list"></div>
@@ -497,7 +518,7 @@ function renderResult(records){
     const st=rec.reply?'<span class="ok">وصل ورد</span>':(rec.error?'<span class="blocked">ما وصلتش</span>':(rec.sent?'<span class="ok">وصل — منتظر رد</span>':'<span class="st">بيبعت…</span>'));
     return '<div class="item"><span class="nm">'+esc(m.name)+'</span><span class="st">'+(rec.error?esc(rec.error):'إرسال مباشر')+'</span>'+st+'</div>';
   }).join('');
-  $('resultCard').scrollIntoView({behavior:'smooth'});
+  if($('resultCard').classList.contains('on'))$('resultCard').scrollIntoView({behavior:'smooth'});
 }
 async function sendRecords(records){
   records.forEach(r=>{r.sending=true;r.error='';});
@@ -553,7 +574,7 @@ $('reviewBtn').onclick=async()=>{
   if(!b)return toast('اختار رسالة الأول');
   const replies=b.items.filter(x=>x.reply);
   if(!replies.length)return toast('لسه مفيش ردود تتراجع');
-  if(!selected.size)return toast('اختار مين يراجع من فوق الأول');
+  if(!selected.size)return toast('اختار مين يراجع من تبويب رسالة الأول');
   const targets=MEMBERS.filter(m=>selected.has(m.id));
   const text='دي ردود الأعضاء على الرسالة دي:\n«'+b.text+'»\n\n'+
     replies.map(x=>'— '+((member(x.to)||{}).name||x.to)+':\n'+x.reply).join('\n\n')+
