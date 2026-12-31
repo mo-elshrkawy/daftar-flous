@@ -1,14 +1,19 @@
 // برامجي — الفتح ما يستناش الشبكة أبدًا: أي نسخة محفوظة تفتح فورًا،
 // والتحديث في الخلفية. الكاش القديم ما بيتمسحش عشان يفضل بديل جاهز.
-const C='baramji-v46',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html'];
+const C='baramji-v47',Q='noor-quran-v1',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html','./icon-mushaf.svg'];
 self.addEventListener('install',e=>e.waitUntil(
-  caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
+  Promise.all([caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))),caches.open(Q).then(c=>c.add('./mushaf.html').catch(()=>{}))]).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
   if(url.origin!==location.origin)return;
   e.respondWith((async()=>{
+    if(url.pathname.endsWith('/mushaf.html')){
+      const q=await caches.open(Q);
+      try{const r=await fetch(e.request);if(r&&r.ok)q.put(e.request,r.clone()).catch(()=>{});return r;}
+      catch(_){const c=await q.match(e.request,{ignoreSearch:true});if(c)return c;throw _;}
+    }
     const cache=await caches.open(C);
     let cached=await cache.match(e.request,{ignoreSearch:true});
     if(!cached)cached=await caches.match(e.request,{ignoreSearch:true});

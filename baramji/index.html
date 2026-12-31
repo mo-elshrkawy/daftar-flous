@@ -764,7 +764,7 @@ try{localStorage.removeItem('baramji-alarm-v1');}catch(e){}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
 
 // قائمة البرامج مضمنة من doGet، فالشاشة الرئيسية ما تعتمدش على أول نداء للسيرفر.
-var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'},{id:'router',name:'التحكم في الراوتر',description:'افتح إعدادات الراوتر بسرعة، مع أدوات محلية للواي فاي.'},{id:'scanner',name:'سكانر المستندات',description:'تصوير مستندات ونص عربي وإنجليزي وPDF وWord وتوقيع وطمس.'},{id:'calendar',name:'التقويم',description:'إجازات مصر الرسمية وأعياد الميلاد وأحداثك، شهري وأسبوعي ويومي.'},{id:'messages',name:'الرسايل',description:'واتساب وفيسبوك وتليجرام من مكان واحد، ورد من كل خدمة رسميًا.'}];
+var PROGRAMS_BOOT=[{id:'daftar',name:'دفتر الفلوس',description:'الدخل والمصروفات والديون والتقارير.'},{id:'router',name:'التحكم في الراوتر',description:'افتح إعدادات الراوتر بسرعة، مع أدوات محلية للواي فاي.'},{id:'scanner',name:'سكانر المستندات',description:'تصوير مستندات ونص عربي وإنجليزي وPDF وWord وتوقيع وطمس.'},{id:'calendar',name:'التقويم',description:'إجازات مصر الرسمية وأعياد الميلاد وأحداثك، شهري وأسبوعي ويومي.'},{id:'messages',name:'الرسايل',description:'واتساب وفيسبوك وتليجرام من مكان واحد، ورد من كل خدمة رسميًا.'},{id:'mushaf',name:'نُور — مصحف وختمة',description:'وردك اليومي وختمتك، وقراءة هادية من غير ضغط.'}];
 var state={entries:[],debts:[],categories:[],totals:{},wallets:[],bills:[],budgets:[],goals:[],goldItems:[],zakat:null,gam3eya:[],noqout:[],attachments:[],features:null}, entryType='expense', debtDir='by_me', selectedCategory='أكل وشرب', editingEntryId=null, editingDebtId=null, editDebtDir='by_me';
 var fmt=function(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';};
 var $=function(id){return document.getElementById(id);};
@@ -2103,6 +2103,7 @@ function openProgram(id){
   if(id==='scanner'){location.href='scanner.html';return;}
   if(id==='calendar'){location.href='calendar.html';return;}
   if(id==='messages'){location.href='messages.html';return;}
+  if(id==='mushaf'){location.href='mushaf.html';return;}
   if(id==='router'){
     $('home').classList.add('hidden');
     $('daftarApp').classList.add('hidden');
