@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A1626">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https:; img-src 'self' data:; manifest-src 'self'; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -63,6 +64,14 @@ textarea{min-height:110px;resize:vertical}
 .keyrow{padding:12px 0;border-bottom:1px solid var(--line)}.keyrow:last-child{border-bottom:0}.keyrow .nm{font-weight:700}.keyrow input{margin-top:8px}.keyrow .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.keyrow button,.keyrow a{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer;display:inline-flex;align-items:center}.keyrow button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}.keyrow .st{color:var(--mut);font-size:13px;margin-top:6px}
 .toast{position:fixed;bottom:20px;inset-inline:16px;max-width:560px;margin:auto;background:var(--card2);border:1px solid var(--teal);border-radius:14px;padding:14px 18px;text-align:center;font-weight:700;display:none;z-index:9}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.compare{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.col{flex:0 0 min(300px,86vw);scroll-snap-align:start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.col h3{margin:0 0 4px;font-size:17px}.col .meta{color:var(--mut);font-size:13px;margin-bottom:8px}
+.col .reply{background:var(--card);margin-top:0;max-height:52vh;overflow:auto}
+.lockbox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.lockbox .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lockbox button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer}
+.lockbox button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -80,6 +89,7 @@ textarea{min-height:110px;resize:vertical}
 <section class="card">
   <h2>مفاتيح الإرسال المباشر</h2>
   <p class="note" style="margin-top:0">الإرسال المباشر بيتم بـAPI رسمي لكل عضو، عشان الرسالة توصل والرد ييجي هنا من غير ما تفتح صفحة حد. حط مفتاح كل عضو مرة واحدة، بيتحفظ على جهازك ده بس ومش بيتبعت لأي مكان غير API العضو نفسه. اللي مالوش مفتاح مش هيتبعتله، والبرنامج هيقول كده بصراحة. تكلفة API من حسابك عند كل مزود.</p>
+  <div class="lockbox" id="lockBox"></div>
   <div id="keyList"></div>
   <p class="note" id="keySummary"></p>
 </section>
@@ -108,9 +118,21 @@ textarea{min-height:110px;resize:vertical}
   <p class="note">«وصل ورد» معناها الرسالة وصلت والرد اتسجل تحت. «ما وصلتش» معاها السبب بالظبط.</p>
 </section>
 
+<section class="card">
+  <h2>مقارنة الردود جنب بعض</h2>
+  <label for="cmpSel">اختار الرسالة</label>
+  <select id="cmpSel"></select>
+  <div class="compare" id="compare" style="margin-top:12px"></div>
+  <button class="btn2" id="cmpExportBtn" style="border-radius:12px">صدّر المقارنة دي (Markdown)</button>
+  <p class="note">كل عمود رد عضو لنفس الرسالة، بعدد كلماته ووقت رده. اسحب يمين وشمال على الموبايل.</p>
+</section>
+
 <section>
   <div class="card" style="padding-bottom:6px">
-    <h2>المتابعة</h2>
+    <h2>المتابعة والمحادثات المحفوظة</h2>
+    <label for="search">ابحث في المحادثات والردود</label>
+    <input id="search" placeholder="كلمة من الرسالة أو الرد أو اسم العضو">
+    <p class="note" id="saveNote"></p>
     <div class="row">
       <select id="filter" aria-label="تصفية">
         <option value="all">كل الرسايل</option><option value="wait">منتظر رد بس</option><option value="done">اللي ردّوا بس</option>
@@ -119,7 +141,8 @@ textarea{min-height:110px;resize:vertical}
       <button class="btn2" id="summaryBtn" style="margin:0;border-radius:12px">انسخ ملخص لموز</button>
     </div>
     <div class="row" style="margin-top:10px">
-      <button class="btn2" id="exportBtn" style="margin:0;border-radius:12px">تصدير السجل</button>
+      <button class="btn2" id="exportBtn" style="margin:0;border-radius:12px">تصدير JSON</button>
+      <button class="btn2" id="exportMdBtn" style="margin:0;border-radius:12px">تصدير Markdown</button>
       <button class="btn2" id="importBtn" style="margin:0;border-radius:12px">استيراد سجل</button>
     </div>
     <input type="file" id="importFile" accept="application/json" hidden>
@@ -142,8 +165,24 @@ const MEMBERS=[
 ];
 const KEY='baramji-comm-v1';
 const KEYS_KEY='baramji-comm-keys-v1';
-let keyState={};try{keyState=JSON.parse(localStorage.getItem(KEYS_KEY)||'{}')}catch(e){keyState={}}
-function saveKeys(){localStorage.setItem(KEYS_KEY,JSON.stringify(keyState))}
+let keyState={},keysLocked=false,lockPass='';
+try{const raw=JSON.parse(localStorage.getItem(KEYS_KEY)||'{}');
+  if(raw&&raw.enc){keysLocked=true;window._encKeys=raw;}else keyState=raw||{};
+}catch(e){keyState={}}
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function lockKey(pass,salt){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function saveKeys(){
+  if(lockPass){
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await lockKey(lockPass,salt);
+    const data=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(keyState)));
+    localStorage.setItem(KEYS_KEY,JSON.stringify({enc:1,salt:b64(salt),iv:b64(iv),data:b64(data)}));
+  }else if(!keysLocked){localStorage.setItem(KEYS_KEY,JSON.stringify(keyState));}
+}
 function hasKey(m){const k=keyState[m.id]||{};return m.api==='telegram'?!!(k.key&&k.chatId):!!k.key}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let selected=new Set(['instinct']);
@@ -161,7 +200,54 @@ function buildText(targets,kind,prio,text,due){
   t+='\n— من تطبيق Ai';
   return t;
 }
+function renderLock(){
+  const box=$('lockBox');if(!box)return;
+  if(keysLocked){
+    box.innerHTML='<b>المفاتيح مقفولة بكلمة سر</b><div class="note">اكتب كلمة السر عشان تفكها على الجهاز ده. من غيرها مفيش إرسال، ومحدش يقدر يقراها من التخزين.</div>'+
+    '<input type="password" id="unlockPass" autocomplete="current-password" placeholder="كلمة سر المفاتيح" style="margin-top:8px">'+
+    '<div class="acts"><button class="primary" id="unlockBtn">افتح المفاتيح</button></div>';
+    $('unlockBtn').onclick=async()=>{
+      const pass=$('unlockPass').value;if(!pass)return toast('اكتب كلمة السر');
+      try{
+        const raw=window._encKeys,key=await lockKey(pass,unb64(raw.salt));
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(raw.iv)},key,unb64(raw.data));
+        keyState=JSON.parse(new TextDecoder().decode(plain));lockPass=pass;keysLocked=false;
+        renderKeys();toast('المفاتيح اتفتحت');
+      }catch(e){toast('كلمة السر غلط — المفاتيح لسه مقفولة');}
+    };
+  }else if(lockPass){
+    box.innerHTML='<b>المفاتيح مشفرة بكلمة سر</b><div class="note">متحفظة مشفرة على الجهاز، وبتتفك في الذاكرة بس طول ما الصفحة مفتوحة.</div>'+
+    '<div class="acts"><button id="lockNowBtn">اقفل دلوقتي</button><button id="unlockRemoveBtn">شيل كلمة السر</button></div>';
+    $('lockNowBtn').onclick=()=>{keyState={};lockPass='';keysLocked=true;try{window._encKeys=JSON.parse(localStorage.getItem(KEYS_KEY))}catch(e){}renderKeys();toast('المفاتيح اتقفلت');};
+    $('unlockRemoveBtn').onclick=async()=>{if(!confirm('تشيل كلمة السر؟ المفاتيح هتتحفظ من غير تشفير على الجهاز.'))return;lockPass='';await saveKeys();renderKeys();toast('كلمة السر اتشالت');};
+  }else{
+    box.innerHTML='<b>اقفل المفاتيح بكلمة سر (اختياري)</b><div class="note">من غير قفل، المفاتيح محفوظة على الجهاز ده بس ومش بتتصدر مع السجل. بالقفل بتتشفر ومحدش يقراها من التخزين. لو نسيت كلمة السر مفيش استرجاع — هتحط المفاتيح من جديد.</div>'+
+    '<input type="password" id="setPass" autocomplete="new-password" placeholder="كلمة سر جديدة للمفاتيح" style="margin-top:8px">'+
+    '<div class="acts"><button class="primary" id="setPassBtn">شفّر واقفل</button></div>';
+    $('setPassBtn').onclick=async()=>{
+      const pass=$('setPass').value;if(pass.length<6)return toast('كلمة السر 6 حروف على الأقل');
+      lockPass=pass;await saveKeys();renderKeys();toast('المفاتيح اتشفرت بكلمة سر');
+    };
+  }
+}
+async function testKey(m){
+  const k=keyState[m.id]||{};if(!hasKey(m))return toast('حط مفتاح '+m.name+' الأول');
+  toast('بنجرب اتصال '+m.name+'…');
+  try{
+    let res;
+    if(m.api==='telegram'){res=await fetch('https://api.telegram.org/bot'+k.key+'/getMe');}
+    else if(m.api==='anthropic'){res=await fetch('https://api.anthropic.com/v1/models',{headers:{'x-api-key':k.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});}
+    else if(m.api==='gemini'){res=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(k.key));}
+    else{
+      const urls={openai:'https://api.openai.com/v1/models',deepseek:'https://api.deepseek.com/models',kimi:'https://api.moonshot.ai/v1/models',qwen:'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models',perplexity:'https://api.perplexity.ai/chat/completions'};
+      if(m.api==='perplexity')return toast('Perplexity مفيهاش فحص مجاني — التجربة الحقيقية أول رسالة');
+      res=await fetch(urls[m.api],{headers:{'Authorization':'Bearer '+k.key}});
+    }
+    toast(res.ok?'اتصال '+m.name+' شغال والمفتاح مقبول':'مفتاح '+m.name+' اترفض ('+res.status+') — شيّك المفتاح والرصيد');
+  }catch(e){toast('ما قدرناش نوصل لـ'+m.name+' — شيّك النت');}
+}
 function renderKeys(){
+  renderLock();
   const done=MEMBERS.filter(hasKey).length;
   $('keySummary').textContent='جاهز للإرسال المباشر: '+done+' من '+MEMBERS.length+'. المفاتيح محفوظة على الجهاز ده بس.';
   $('keyList').innerHTML=MEMBERS.map(m=>{
@@ -173,7 +259,7 @@ function renderKeys(){
       :'<input data-model="'+m.id+'" placeholder="الموديل" value="'+esc(k.model||m.model)+'">')+
     '<div class="acts"><button class="primary" data-savekey="'+m.id+'">احفظ</button>'+
     (ready?'<button data-delkey="'+m.id+'">امسح المفتاح</button>':'')+
-    '<a href="'+m.keyUrl+'" target="_blank" rel="noopener">هات مفتاح</a></div>'+
+    (ready?'<button data-testkey="'+m.id+'">جرّب الاتصال</button>':'')+'<a href="'+m.keyUrl+'" target="_blank" rel="noopener">هات مفتاح</a></div>'+
     '<div class="st">'+(ready?'جاهز — الإرسال والرد من هنا على طول':'لسه محتاج مفتاح مرة واحدة')+'</div></div>';
   }).join('');
   $('keyList').querySelectorAll('[data-savekey]').forEach(b=>b.onclick=()=>{
@@ -183,11 +269,12 @@ function renderKeys(){
     if(key)cur.key=key;
     if(m.api==='telegram'){cur.chatId=row.querySelector('[data-chat]').value.trim();}
     else{cur.model=row.querySelector('[data-model]').value.trim()||m.model;}
-    keyState[m.id]=cur;saveKeys();renderKeys();
+    keyState[m.id]=cur;saveKeys().then(renderKeys);
     toast(hasKey(m)?'مفتاح '+m.name+' اتحفظ على الجهاز':'لسه ناقص بيانات '+m.name);
   });
+  $('keyList').querySelectorAll('[data-testkey]').forEach(b=>b.onclick=()=>testKey(member(b.dataset.testkey)));
   $('keyList').querySelectorAll('[data-delkey]').forEach(b=>b.onclick=()=>{
-    delete keyState[b.dataset.delkey];saveKeys();renderKeys();toast('المفتاح اتمسح من الجهاز');
+    delete keyState[b.dataset.delkey];saveKeys().then(renderKeys);toast('المفتاح اتمسح من الجهاز');
   });
 }
 function renderMembers(){
@@ -203,7 +290,11 @@ function render(){
   const wait=msgs.filter(m=>!m.reply).length;
   $('stWait').textContent=wait;$('stDone').textContent=msgs.length-wait;$('stAll').textContent=msgs.length;
   const f=$('filter').value;
-  const list=msgs.filter(m=>f==='all'||(f==='wait'?!m.reply:!!m.reply));
+  const q=($('search').value||'').trim();
+  const list=msgs.filter(m=>(f==='all'||(f==='wait'?!m.reply:!!m.reply))&&
+    (!q||(m.text+' '+(m.reply||'')+' '+((member(m.to)||{}).name||'')).includes(q)));
+  $('saveNote').textContent='المحادثات محفوظة تلقائيًا على الجهاز ده ('+msgs.length+' رسالة). التصدير بياخد الرسايل والردود بس — المفاتيح ما بتتصدرش أبدًا.';
+  renderCompare();
   $('list').innerHTML=list.length?list.map(m=>{
     const mem=member(m.to)||{name:m.to};
     return '<article class="msg"><div class="top"><span class="who">'+esc(mem.name)+'</span>'+
@@ -229,6 +320,36 @@ function render(){
     }
   });
 }
+function batches(){
+  const map=new Map();
+  msgs.forEach(m=>{const b=m.batch||(m.ts+'|'+m.text);if(!map.has(b))map.set(b,[]);map.get(b).push(m);});
+  return [...map.entries()].map(([id,items])=>({id,items,ts:Math.max(...items.map(x=>x.ts)),text:items[0].text}))
+    .sort((a,b)=>b.ts-a.ts);
+}
+function renderCompare(){
+  const sel=$('cmpSel');if(!sel)return;
+  const bs=batches();const cur=sel.value;
+  sel.innerHTML=bs.length?bs.map(b=>'<option value="'+esc(b.id)+'">'+esc(fmtTime(b.ts))+' — '+esc(b.text.slice(0,50))+' ('+b.items.filter(x=>x.reply).length+'/'+b.items.length+' رد)</option>').join('')
+    :'<option value="">مفيش رسايل لسه</option>';
+  if(bs.some(b=>b.id===cur))sel.value=cur;
+  const b=bs.find(x=>x.id===sel.value);
+  $('compare').innerHTML=b?b.items.map(m=>{
+    const mem=member(m.to)||{name:m.to};
+    const words=m.reply?m.reply.trim().split(/\s+/).length:0;
+    return '<div class="col"><h3>'+esc(mem.name)+'</h3><div class="meta">'+
+      (m.reply?'رد '+fmtTime(m.replyTs)+' · '+words+' كلمة':(m.error?'ما وصلتش: '+esc(m.error):'منتظر رد'))+'</div>'+
+      (m.reply?'<div class="reply">'+esc(m.reply)+'</div>':'<div class="empty">لسه مفيش رد</div>')+'</div>';
+  }).join(''):'<div class="empty">ابعت رسالة للكل والردود هتظهر هنا جنب بعض.</div>';
+}
+function batchMd(b){
+  return '# مقارنة ردود — '+fmtTime(b.ts)+'\n\n## الرسالة\n'+b.text+'\n'+
+   b.items.map(m=>'\n## '+((member(m.to)||{}).name||m.to)+'\n'+(m.reply||(m.error?'ما وصلتش: '+m.error:'منتظر رد'))+'\n').join('');
+}
+function download(name,content,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
 async function apiError(res){
   let t='';try{t=await res.text()}catch(e){}
   let msg=t.slice(0,180);
@@ -237,6 +358,7 @@ async function apiError(res){
 }
 async function sendDirect(rec){
   const m=member(rec.to);const k=keyState[m.id]||{};
+  if(keysLocked)throw new Error('المفاتيح مقفولة — افتحها بكلمة السر من فوق');
   if(!hasKey(m))throw new Error('محتاج مفتاح إرسال مباشر مرة واحدة من فوق');
   const model=k.model||m.model;
   let res,data,reply='';
@@ -317,15 +439,24 @@ $('sendBtn').onclick=async()=>{
   const full=buildText(targets,$('kind').value,$('prio').value,text,$('due').value);
   const stamp=Date.now();
   const created=targets.map(m=>{
-    const rec={id:stamp+'-'+m.id,to:m.id,kind:$('kind').value,prio:$('prio').value,text:text,full:full,ts:stamp,reply:'',replyTs:0,sent:false,error:''};
+    const rec={id:stamp+'-'+m.id,batch:String(stamp),to:m.id,kind:$('kind').value,prio:$('prio').value,text:text,full:full,ts:stamp,reply:'',replyTs:0,sent:false,error:''};
     msgs.unshift(rec);return rec;
   });
   $('sendBtn').disabled=true;
   const ok=await sendRecords(created);
   $('sendBtn').disabled=false;
-  if(ok){$('text').value='';$('due').value='';}
+  if(ok){$('text').value='';$('due').value='';try{localStorage.removeItem(KEY+'-draft')}catch(e){}}
 };
 $('filter').onchange=render;
+$('search').oninput=render;
+$('cmpSel').onchange=renderCompare;
+$('cmpExportBtn').onclick=()=>{
+  const b=batches().find(x=>x.id===$('cmpSel').value);
+  if(!b)return toast('مفيش مقارنة لسه');
+  download('ai-compare.md',batchMd(b),'text/markdown');toast('المقارنة اتصدرت');
+};
+try{$('text').value=localStorage.getItem(KEY+'-draft')||''}catch(e){}
+$('text').addEventListener('input',()=>{try{localStorage.setItem(KEY+'-draft',$('text').value)}catch(e){}});
 $('tgBtn').onclick=checkTelegramReplies;
 $('summaryBtn').onclick=()=>{
   const wait=msgs.filter(m=>!m.reply),done=msgs.filter(m=>m.reply);
@@ -333,10 +464,11 @@ $('summaryBtn').onclick=()=>{
   '\n\nردّوا ('+done.length+'):\n'+(done.map(m=>'- '+(member(m.to)||{}).name+': '+m.reply.slice(0,80)).join('\n')||'مفيش');
   navigator.clipboard.writeText(s).then(()=>toast('الملخص اتنسخ، الصقه لموز'));
 };
-$('exportBtn').onclick=()=>{
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(msgs,null,2)],{type:'application/json'}));
-  a.download='ghorfat-eltawasol.json';a.click();
+$('exportBtn').onclick=()=>{download('ai-conversations.json',JSON.stringify(msgs,null,2),'application/json');toast('المحادثات اتصدرت JSON — من غير مفاتيح');};
+$('exportMdBtn').onclick=()=>{
+  if(!msgs.length)return toast('مفيش محادثات لسه');
+  download('ai-conversations.md','# محادثات Ai\n\n'+batches().map(batchMd).join('\n---\n'),'text/markdown');
+  toast('المحادثات اتصدرت Markdown — من غير مفاتيح');
 };
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=e=>{
