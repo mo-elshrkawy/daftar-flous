@@ -397,6 +397,40 @@ button.cta span{font-size:11px;font-weight:500;opacity:.86}
 .choice-grid button[aria-pressed="true"]{background:linear-gradient(150deg,#8C2A4E,#74213F 60%,#5A1830);color:#fff;border-color:var(--gold)}
 .chk-chips button.on{background:linear-gradient(150deg,#8C2A4E,#74213F 60%,#5A1830);color:#fff;border-color:var(--gold)}
 #tab-gold .choice-grid button[aria-pressed="true"]{background:linear-gradient(150deg,#8C2A4E,#74213F 60%,#5A1830);color:#fff}
+
+/* ===== طبقة الحركة الموحّدة (منحنيات بيزييه + إيقاع واحد) ===== */
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-spring:cubic-bezier(.34,1.56,.64,1);--e-inout:cubic-bezier(.65,0,.35,1);--d1:150ms;--d2:260ms;--d3:380ms}
+button{transition:background var(--d1) var(--e-out),transform var(--d1) var(--e-spring),box-shadow var(--d2) var(--e-out),color var(--d1) var(--e-out)}
+button:active{transform:scale(.975)}
+button.cta:active{transform:scale(.985)}
+.tabs button{transition:color var(--d1) var(--e-out),background var(--d2) var(--e-out),transform var(--d2) var(--e-spring)}
+.tabs button.active{transform:translateY(-1px)}
+.tabs button .icon{transition:transform var(--d2) var(--e-spring)}
+.tabs button.active .icon{transform:scale(1.07)}
+.app-head{backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+.klist,.pcards,.strip3{transition:box-shadow var(--d2) var(--e-out)}
+.krow{transition:background var(--d1) var(--e-out)}
+.krow:active{background:rgba(116,33,63,.07)}
+.pcard{transition:transform var(--d2) var(--e-spring),box-shadow var(--d2) var(--e-out)}
+.pcard:active{transform:scale(.985)}
+@keyframes sbRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.tab-in > *{animation:sbRise var(--d3) var(--e-out) both}
+.tab-in > *:nth-child(2){animation-delay:35ms}
+.tab-in > *:nth-child(3){animation-delay:70ms}
+.tab-in > *:nth-child(4){animation-delay:105ms}
+.tab-in > *:nth-child(5){animation-delay:140ms}
+.tab-in > *:nth-child(6){animation-delay:175ms}
+.tab-in > *:nth-child(n+7){animation-delay:200ms}
+@keyframes sbSheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.ingot::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.5) 50%,transparent 68%);transform:translateX(-130%);pointer-events:none}
+.ingot.sheen::after{animation:sbSheen 850ms var(--e-inout) 1}
+@keyframes sbFlash{from{background:rgba(116,33,63,.12)}to{background:transparent}}
+.flash{animation:sbFlash 650ms var(--e-out) 1}
+@media (prefers-reduced-motion:reduce){
+  .tab-in > *,.ingot.sheen::after,.flash{animation:none!important}
+  button:active,button.cta:active,.pcard:active{transform:none}
+  .tabs button.active,.tabs button.active .icon{transform:none}
+}
 </style>
 </head>
 <body>
@@ -879,7 +913,10 @@ function render(){
         $('trend').title=(up?'طالع ':'نازل ')+fmt(Math.abs(g21v-render._prev))+' ج.م عن آخر تحديث';}
     }
     render._prev=g21v;
-    setTxt('g21',fmt(g21v));setTxt('cardSell21',fmt(g21v));setTxt('k21s',fmt(g21v));
+    var g21Changed=(render._sbPrev!=null&&Math.abs(g21v-render._sbPrev)>=0.5);
+    sbSetNum('g21',g21v);sbSetNum('cardSell21',g21v);sbSetNum('k21s',g21v);
+    if(g21Changed){sbSheen();sbFlashRow('k21s');}
+    render._sbPrev=g21v;
     setTxt('g18',fmt(g*18/24));setTxt('g14',fmt(g*14/24));
     setTxt('k225s',fmt(g*22.5/24));
     setTxt('gcoin',fmt(coinPrice()));
@@ -1912,6 +1949,8 @@ document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('active',x===b);});
     document.querySelectorAll('main section[id^="tab-"]').forEach(function(sec){sec.classList.toggle('hidden',sec.id!=='tab-'+b.dataset.tab);});
+    var shown=$('tab-'+b.dataset.tab);
+    if(shown&&!sbReduced()){shown.classList.remove('tab-in');void shown.offsetWidth;shown.classList.add('tab-in');}
     var m=document.querySelector('main');if(m)m.scrollTop=0;
     window.scrollTo(0,0);
   });
@@ -2348,6 +2387,38 @@ function renderSrcStrip(){
   }).join('')+(prices.stale?'<br><span style="color:var(--danger)">آخر سعر محفوظ — اتأكد من النت قبل الشراء.</span>':'');
 }
 document.addEventListener('DOMContentLoaded',function(){chkInit();});
+
+
+/* ================= حركة الأرقام والإيقاع ================= */
+function sbReduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+function sbAnimNum(el,to){
+  if(!el)return;
+  var from=parseFloat(String(el.textContent||'').replace(/[^0-9.\-]/g,''))||0;
+  if(!isFinite(to)){return;}
+  if(sbReduced()||Math.abs(to-from)<0.5||document.hidden){el.textContent=fmt(to);return;}
+  if(el._sbRaf){cancelAnimationFrame(el._sbRaf);el._sbRaf=null;}
+  var t0=0,dur=420;
+  function step(t){
+    if(!t0)t0=t;
+    var k=Math.min(1,(t-t0)/dur);
+    var e=1-Math.pow(1-k,3);
+    el.textContent=fmt(from+(to-from)*e);
+    if(k<1&&!document.hidden){el._sbRaf=requestAnimationFrame(step);}
+    else{el.textContent=fmt(to);el._sbRaf=null;}
+  }
+  el._sbRaf=requestAnimationFrame(step);
+}
+function sbSetNum(id,v){var el=$(id);if(!el)return;sbAnimNum(el,v);}
+function sbSheen(){
+  var ing=document.querySelector('.ingot');
+  if(!ing||sbReduced())return;
+  ing.classList.remove('sheen');void ing.offsetWidth;ing.classList.add('sheen');
+}
+function sbFlashRow(id){
+  var el=$(id);if(!el||sbReduced())return;
+  var row=el.closest('.krow');if(!row)return;
+  row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');
+}
 
 </script>
 
