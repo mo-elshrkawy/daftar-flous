@@ -1252,7 +1252,18 @@ renderGroup();
 
 renderKeys();renderMembers();render();finishOpenRouterLogin();
 setInterval(render,60000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(hadController&&!sessionStorage.getItem('ai-sw-reloaded')){
+      sessionStorage.setItem('ai-sw-reloaded','1');location.reload();
+    }
+  });
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+    reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>
