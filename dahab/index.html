@@ -356,7 +356,7 @@ a{color:var(--gold)}
       <div class="kcard"><div class="kcard-top"><span class="name">عيار 24</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="g24">…</div><div class="kbuy">شراء <b id="buy24">…</b></div><div><span class="chg flat" id="chg24">—</span></div></div></div>
       <div class="kcard"><div class="kcard-top"><span class="name">عيار 18</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="g18">…</div><div class="kbuy">شراء <b id="buy18">…</b></div><div><span class="chg flat" id="chg18">—</span></div></div></div>
       <div class="kcard"><div class="kcard-top"><span class="name">عيار 14</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="g14">…</div><div class="kbuy">شراء <b id="buy14">…</b></div><div><span class="chg flat" id="chg14">—</span></div></div></div>
-      <div class="kcard"><div class="kcard-top"><span class="name">جنيه الذهب</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="gcoin">…</div><div class="kbuy">شراء <b id="buyCoin">…</b></div><div><span class="chg flat" id="chgCoin">—</span></div></div></div>
+      <div class="kcard"><div class="kcard-top"><span class="name">جنيه الذهب</span><span class="unit">بيع · ج.م</span></div><div><div class="num" id="gcoin">…</div><div class="small" id="gcoinMaking" style="margin-top:2px;font-size:10px;line-height:1.35"></div><div class="kbuy">شراء <b id="buyCoin">…</b></div><div><span class="chg flat" id="chgCoin">—</span></div></div></div>
     </div>
     <p class="small" id="buyNotice" style="display:none;margin:8px 2px 0"></p>
     <div class="card chart-card">
@@ -623,6 +623,12 @@ function btcSell(x){var sagha=primarySagha();if(!sagha||!(sagha.buy>0))return nu
  return x[2]*(sagha.buy*x[3]/21+x[6]);}
 var OFFICIAL_MAKING_21=64.41,OFFICIAL_TAX_21=OFFICIAL_MAKING_21*0.14;
 function coinMakingPerGram(){var v=parseFloat(localStorage.getItem('dahab-coin-making'));return isFinite(v)&&v>=0?v:OFFICIAL_MAKING_21;}
+/* الجنيه الدهب: 8 جرام عيار 21. المصنعية الرسمية من جدول الكتاب الدوري رقم 1 لسنة 2026
+   (بند «الجنيه الدهب والعملات الدهب عيار 21» = نفس مصنعية عيار 21: 64.41 ج.م/جرام)
+   + ضريبة 14% عليها + دمغة 1.6 ج.م/جرام — نفس معادلة باقي العيارات في التطبيق. */
+var COIN_G=8,COIN_K=21,STAMP_PER_GRAM=1.6;
+function coinMakingTotal(){var mk=coinMakingPerGram();return COIN_G*(mk*1.14+STAMP_PER_GRAM);}
+function coinPrice(){return gram24()*COIN_G*COIN_K/24+coinMakingTotal();}
 var prices=null;
 var $=function(id){return document.getElementById(id);};
 var fmt=function(n,d){return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?0:d});};
@@ -736,6 +742,7 @@ function renderNoPrices(){
   if($('usdHome'))$('usdHome').textContent='غير متاح';
   if($('silverGram'))$('silverGram').textContent='غير متاح';
   if($('silverOunce'))$('silverOunce').textContent='غير متاح';
+  if($('gcoinMaking'))$('gcoinMaking').textContent='';
   if($('holdHome'))$('holdHome').textContent='غير متاح';
   if($('holdHomeMeta'))$('holdHomeMeta').textContent='محتاج سعر عشان نحسب قيمة حيازاتك';
   document.querySelectorAll('[data-status]').forEach(function(el){
@@ -760,7 +767,8 @@ function render(){
     render._prev=g21v;
     $('g21').textContent=fmt(g21v);
     $('g18').textContent=fmt(g*18/24);if($('g14'))$('g14').textContent=fmt(g*14/24);
-    $('gcoin').textContent=fmt(g*8*21/24);
+    $('gcoin').textContent=fmt(coinPrice());
+    if($('gcoinMaking'))$('gcoinMaking').textContent='الدهب '+fmt(g*8*21/24)+' + مصنعية رسمية '+fmt(coinMakingTotal(),2);
   }else{
     ['g24','g21','g18','g14','gcoin'].forEach(function(id){var el=$(id);if(el)el.textContent='غير متاح';});
   }
@@ -1090,9 +1098,9 @@ function renderCoinTax(){
   var sagha=primarySagha();if(sagha&&!(sagha.sell&&sagha.buy))sagha=null;
   var g=gram24(),g21=g*21/24,mk=coinMakingPerGram(),tax=mk*0.14;
   var rawSell=sagha?sagha.sell*8:g21*8, rawBuy=sagha?sagha.buy*8:null;
-  var buyTotal=rawSell+8*(mk+tax);
+  var buyTotal=rawSell+8*(mk+tax+STAMP_PER_GRAM);
   var src=sagha?(sagha.name+' · '+timeStr(sagha.at)):'سعر محسوب من الأونصة والدولار، والمصدر بيدي سعر واحد بس';
-  var rows=['<div class="row"><span>الجنيه الدهب (صاغة) 8 جرام عيار 21<br><span class="small">'+src+'</span><br><span class="small">مصنعية '+fmt(mk,2)+' ج.م/جرام ('+fmt(mk*8,2)+' ج.م) + ضريبة رسمية 14% '+fmt(tax,2)+' ج.م/جرام ('+fmt(tax*8,2)+' ج.م)</span></span><span class="num">شراء '+fmt(buyTotal)+' ج.م<br><span class="small">بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+' · قيمة الدهب '+fmt(rawSell)+' ج.م</span></span></div>'];
+  var rows=['<div class="row"><span>الجنيه الدهب (صاغة) 8 جرام عيار 21<br><span class="small">'+src+'</span><br><span class="small">مصنعية '+fmt(mk,2)+' ج.م/جرام ('+fmt(mk*8,2)+' ج.م) + ضريبة رسمية 14% '+fmt(tax,2)+' ج.م/جرام ('+fmt(tax*8,2)+' ج.م) + دمغة '+fmt(STAMP_PER_GRAM,2)+' ج.م/جرام ('+fmt(STAMP_PER_GRAM*8,2)+' ج.م)</span></span><span class="num">شراء '+fmt(buyTotal)+' ج.م<br><span class="small">بيع للصاغة '+(rawBuy?fmt(rawBuy)+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+' · قيمة الدهب '+fmt(rawSell)+' ج.م</span></span></div>'];
   ['btc_coin_q','btc_coin_h','btc_coin_1','btc_coin_20','btc_coin_40','btc_coin_80'].forEach(function(code){
     var x=btcProduct(code),m=btcMaking(x);
     rows.push('<div class="row"><span>'+x[1]+' '+fmt(x[2],1)+' جرام عيار '+x[3]+'<br><span class="small">مصنعية BTC الرسمية '+fmt(m)+' ج.م/جرام ('+fmt(m*x[2])+' ج.م) · ضريبة رسمية مرجعية '+fmt(OFFICIAL_TAX_21,2)+' ج.م/جرام ('+fmt(OFFICIAL_TAX_21*x[2],2)+' ج.م) · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+(btcSell(x)?fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>');
@@ -1194,7 +1202,7 @@ function amtBuild(shares,qtys){
 function amtUnit(c){
   if(c[2]){return{p:amtPerGram(c[2]),u:'جرام',d:'الجرام شامل المصنعية '+fmt(amtMaking(c[2]),2)+' + ضريبة 14% + دمغة 1.6'};}
   if(c[0]==='silver'){var sv=silverGram999(),spv=primarySilver();return sv>0?{p:sv,u:'جرام',d:'الجرام الخام من '+(spv?spv.name:'مصدر الفضة')}:null;}
-  if(c[0]==='coin'){return{p:gram24()*8*21/24,u:'جنيه',d:'سعر الجنيه الدهب الواحد'};}
+  if(c[0]==='coin'){return{p:coinPrice(),u:'جنيه',d:'مصنعية رسمية '+fmt(coinMakingTotal(),2)+' ج.م ('+fmt(coinMakingPerGram(),2)+'×8 + ضريبة 14% + دمغة 1.6)'};}
   if(c[0]==='btc'){var srt=BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(a)-btcBuy(b);});return{p:btcBuy(srt[0]),u:srt[0][1],d:'أصغر منتج سبائك BTC بالمصنعية'};}
   return null;
 }
@@ -1298,8 +1306,8 @@ function amtCalc(){
           detail='الجرام الخام من '+(spU?spU.name:'مصدر الفضة')+'، من غير مصنعية';}
         else{price='مش متاح دلوقتي';detail='هنحاول تاني مع التحديث التلقائي';}
       }else if(c[0]==='coin'){
-        price=fmt(gram24()*8*21/24)+' ج.م';
-        detail='سعر الجنيه الدهب الواحد';
+        price=fmt(coinPrice())+' ج.م';
+        detail='الدهب '+fmt(gram24()*8*21/24)+' + مصنعية رسمية '+fmt(coinMakingTotal(),2)+' ('+fmt(coinMakingPerGram(),2)+'×8 + ضريبة 14% + دمغة 1.6)';
       }else{
         var sorted=BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(a)-btcBuy(b);});
         var smallest=sorted[0];
@@ -1334,10 +1342,10 @@ function amtCalc(){
         detail='الجرام الخام '+fmt(silverPerGram,2)+' ج.م من '+(sp2?sp2.name:'مصدر الفضة')+'، من غير مصنعية';}
       else{qty='سعر الفضة مش متاح دلوقتي';spent=0;detail='هنحاول تاني مع التحديث التلقائي';}
     }else if(c[0]==='coin'){
-      var coinPrice=gram24()*8*21/24;
-      var n=coinPrice?Math.floor(alloc/coinPrice):0;
-      qty=n+' جنيه دهب';spent=n*coinPrice;
-      detail='الجنيه الدهب '+fmt(coinPrice)+' ج.م';
+      var cprice=coinPrice();
+      var n=cprice?Math.floor(alloc/cprice):0;
+      qty=n+' جنيه دهب';spent=n*cprice;
+      detail='الجنيه الدهب '+fmt(cprice)+' ج.م شامل المصنعية الرسمية '+fmt(coinMakingTotal(),2);
     }else{
       var left=alloc,picks=[];
       BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(b)-btcBuy(a);}).forEach(function(x){
