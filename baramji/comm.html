@@ -45,12 +45,11 @@ textarea{min-height:110px;resize:vertical}
 .actions .primary{background:var(--teal);border-color:var(--teal);color:#04231d}
 .actions .danger{color:var(--pink)}
 .empty{color:var(--mut);text-align:center;padding:28px 10px;line-height:1.8}
-.queue .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.queue .item:last-child{border-bottom:0}
-.queue .nm{font-weight:700;flex:1}
-.queue .st{color:var(--mut);font-size:13px}
-.queue a{background:var(--teal);color:#04231d;border-radius:12px;padding:11px 18px;font-weight:700;min-height:46px;display:inline-flex;align-items:center}
-.queue .sent a{background:var(--card2);color:var(--teal);border:1px solid var(--line)}
+.result .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.result .item:last-child{border-bottom:0}
+.result .nm{font-weight:700;flex:1}
+.result .st{color:var(--mut);font-size:13px}
+.result .ok{color:var(--teal);font-weight:700}.result .blocked{color:var(--pink);font-weight:700}
 .toast{position:fixed;bottom:20px;inset-inline:16px;max-width:560px;margin:auto;background:var(--card2);border:1px solid var(--teal);border-radius:14px;padding:14px 18px;text-align:center;font-weight:700;display:none;z-index:9}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -58,7 +57,7 @@ textarea{min-height:110px;resize:vertical}
 </head>
 <body>
 <header>
-  <div><h1>غرفة التواصل</h1><p>اكتب مرة واحدة، وتوصل لكل عضو في قناته</p></div>
+  <div><h1>غرفة التواصل</h1><p>اختار الكل ودوس إرسال مرة واحدة</p></div>
   <a class="back" href="./">‹ برامجي</a>
 </header>
 
@@ -82,14 +81,15 @@ textarea{min-height:110px;resize:vertical}
   <textarea id="text" placeholder="اكتب المطلوب بوضوح: إيه يتعمل، وإيه التسليم المطلوب"></textarea>
   <label for="due">الرد مطلوب إمتى؟ (اختياري)</label>
   <input id="due" placeholder="مثال: النهاردة قبل 6 ونص">
-  <button class="btn" id="sendBtn">جهّز وابعت</button>
-  <p class="note">الزر بيجهّز الرسالة بصيغة موحدة ويفتح قناة العضو الحقيقية والرسالة جاهزة: تيليجرام لـ Instinct، وشات العضو المباشر لباقي الأعضاء مع نسخ الرسالة تلقائيًا عشان تلصقها وتدوس إرسال. مفيش منصة بتسمح الإرسال من جوه شات عضو تاني، فدي دوسة إرسال واحدة هناك، وبعدها الرسالة بتتسجل هنا «منتظر رد».</p>
+  <button class="btn" id="sendBtn">إرسال</button>
+  <p class="note">دوسة إرسال واحدة تفتح قنوات كل المختارين مرة واحدة والرسالة جاهزة أو منسوخة للقنوات اللي ما بتجهزش من الرابط. لو المتصفح منع نوافذ إضافية، اسمح بالنوافذ المنبثقة لبرامجي مرة واحدة وبعدها دوس «افتح اللي ما اتفتحوش» — برضه دوسة واحدة للكل.</p>
 </section>
 
-<section class="card queue" id="queueCard" hidden>
-  <h2>قائمة الإرسال</h2>
-  <div id="queue"></div>
-  <p class="note">ابعت واحد واحد من هنا، وكل واحد يتعلم «اتبعت» لما تدوس زراره.</p>
+<section class="card result" id="resultCard" hidden>
+  <h2>نتيجة الإرسال</h2>
+  <div id="result"></div>
+  <button class="btn btn2" id="retryBlockedBtn" hidden>افتح اللي ما اتفتحوش كلهم</button>
+  <p class="note">«اتفتحت» معناها قناة العضو اتفتحت والرسالة جاهزة أو منسوخة. «ما اتفتحتش» معناها المتصفح منع النافذة، ومش هنقول إنها اتبعتت.</p>
 </section>
 
 <section>
@@ -115,13 +115,13 @@ textarea{min-height:110px;resize:vertical}
 <script>
 const MEMBERS=[
  {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',channel:'telegram'},
- {id:'claude',name:'Claude',role:'عضو التصميم',channel:'chat',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45'},
+ {id:'claude',name:'Claude',role:'عضو التصميم',channel:'chat',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45',promptUrl:'https://claude.ai/new?q='},
  {id:'helium',name:'Helium',role:'مراجعة الحلقات',channel:'chat',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1'},
- {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',channel:'chat',url:'https://chatgpt.com/c/6b34e21a-b8f0-83e9-98b8-267128d407ee'},
+ {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',channel:'chat',url:'https://chatgpt.com/c/6b34e21a-b8f0-83e9-98b8-267128d407ee',promptUrl:'https://chatgpt.com/?q='},
  {id:'qwen',name:'Qwen',role:'عضو فريق',channel:'chat',url:'https://chat.qwen.ai/c/b3278e8f-48ae-40f1-9098-f3f62751b27e'},
  {id:'kimi',name:'Kimi',role:'عضو فريق',channel:'chat',url:'https://www.kimi.ai/chat/1a2c6973-f9e2-8d49-8000-091c15d0164e'},
  {id:'deepseek',name:'DeepSeek',role:'عضو فريق',channel:'chat',url:'https://chat.deepseek.com/a/chat/s/c0e133bc-b3cd-47ee-8a6d-60aae04d2d0a'},
- {id:'perplexity',name:'Perplexity',role:'بحث',channel:'chat',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e'}
+ {id:'perplexity',name:'Perplexity',role:'بحث',channel:'chat',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e',promptUrl:'https://www.perplexity.ai/search?q='}
 ];
 const KEY='baramji-comm-v1';
 let selected=new Set(['instinct']);
@@ -133,14 +133,15 @@ function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';
 function fmtTime(ts){return new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
 function waited(ts){const m=Math.floor((Date.now()-ts)/60000);if(m<1)return'لسه مبعوتة';if(m<60)return'منتظر من '+m+' دقيقة';const h=Math.floor(m/60);if(h<24)return'منتظر من '+h+' ساعة';return'منتظر من '+Math.floor(h/24)+' يوم'}
 function member(id){return MEMBERS.find(m=>m.id===id)}
-function buildText(m,kind,prio,text,due){
-  let t='['+kind+' — أولوية '+prio+'] إلى '+m.name+'\n\n'+text.trim()+'\n\nالمطلوب في الرد: «استلمت وبدأت» أول ما توصلك، وبعدها النتيجة بالأدلة. لو واقف على حاجة قول واقف على إيه بالظبط.';
+function buildText(targets,kind,prio,text,due){
+  let t='['+kind+' — أولوية '+prio+'] إلى '+targets.map(m=>m.name).join('، ')+'\n\n'+text.trim()+'\n\nالمطلوب في الرد: «استلمت وبدأت» أول ما توصلك، وبعدها النتيجة بالأدلة. لو واقف على حاجة قول واقف على إيه بالظبط.';
   if(due.trim())t+='\nالرد مطلوب: '+due.trim();
   t+='\n— من غرفة التواصل في برامجي';
   return t;
 }
 function sendLink(m,full){
   if(m.channel==='telegram')return 'https://t.me/share/url?url='+encodeURIComponent('https://mo-elshrkawy.github.io/daftar-flous/baramji/comm.html')+'&text='+encodeURIComponent(full);
+  if(m.promptUrl)return m.promptUrl+encodeURIComponent(full);
   return m.url;
 }
 function renderMembers(){
@@ -161,9 +162,9 @@ function render(){
     const mem=member(m.to)||{name:m.to};
     return '<article class="msg"><div class="top"><span class="who">'+esc(mem.name)+'</span>'+
     '<span class="badge type">'+esc(m.kind)+' · '+esc(m.prio)+'</span>'+
-    (m.reply?'<span class="badge done">رد</span>':'<span class="badge wait">منتظر رد</span>')+'</div>'+
+    (m.reply?'<span class="badge done">رد</span>':(m.opened===false?'<span class="badge wait">ما اتفتحتش</span>':'<span class="badge wait">منتظر رد</span>'))+'</div>'+
     '<div class="body">'+esc(m.text)+'</div>'+
-    '<div class="meta">اتبعتت '+fmtTime(m.ts)+(m.reply?' · الرد '+fmtTime(m.replyTs):' · '+waited(m.ts))+'</div>'+
+     '<div class="meta">'+(m.opened===false?'محاولة الإرسال ':'اتبعتت ')+fmtTime(m.ts)+(m.reply?' · الرد '+fmtTime(m.replyTs):' · '+waited(m.ts))+'</div>'+
     (m.reply?'<div class="reply">'+esc(m.reply)+'</div>':'')+
     '<div class="actions">'+
     (m.reply?'':'<button class="primary" data-act="reply" data-id="'+m.id+'">الصق الرد</button>')+
@@ -182,39 +183,51 @@ function render(){
     }
   });
 }
+let lastBatch=[];
+function openOne(rec){
+  const m=member(rec.to);if(!m)return false;
+  const win=window.open(sendLink(m,rec.full),'comm-'+m.id+'-'+rec.id);
+  rec.opened=!!win;
+  return rec.opened;
+}
+function openAll(records){
+  if(records.length&&navigator.clipboard)navigator.clipboard.writeText(records[0].full).catch(()=>{});
+  records.forEach(openOne);
+  save();render();renderResult(records);
+  const opened=records.filter(r=>r.opened).length;
+  toast(opened===records.length?'اتفتحت قنوات الكل ('+opened+'/'+records.length+')':'اتفتح '+opened+' من '+records.length+' — اسمح بالنوافذ المنبثقة ودوس افتح اللي ما اتفتحوش');
+  return opened;
+}
+function renderResult(records){
+  lastBatch=records;
+  $('resultCard').hidden=false;
+  $('result').innerHTML=records.map(rec=>{
+    const m=member(rec.to);
+    return '<div class="item"><span class="nm">'+esc(m.name)+'</span><span class="st">'+(m.channel==='telegram'?'تيليجرام':(m.promptUrl?'رسالة جاهزة':'شات مباشر — الرسالة منسوخة'))+'</span><span class="'+(rec.opened?'ok':'blocked')+'">'+(rec.opened?'اتفتحت':'ما اتفتحتش')+'</span></div>';
+  }).join('');
+  $('retryBlockedBtn').hidden=!records.some(r=>!r.opened);
+  $('resultCard').scrollIntoView({behavior:'smooth'});
+}
+$('retryBlockedBtn').onclick=()=>openAll(lastBatch.filter(r=>!r.opened));
 function openChannel(m,full){
   if(!m)return;
-  if(m.channel==='chat'){navigator.clipboard.writeText(full).catch(()=>{});toast('الرسالة اتنسخت، الصقها في شات '+m.name+' ودوس إرسال');}
-  window.open(sendLink(m,full),'_blank');
+  if(navigator.clipboard)navigator.clipboard.writeText(full).catch(()=>{});
+  window.open(sendLink(m,full),'comm-'+m.id+'-'+Date.now());
 }
 $('sendBtn').onclick=()=>{
   const text=$('text').value.trim();
   if(!selected.size)return toast('اختار عضو الأول');
   if(!text)return toast('اكتب المطلوب الأول');
   const targets=MEMBERS.filter(m=>selected.has(m.id));
+  const full=buildText(targets,$('kind').value,$('prio').value,text,$('due').value);
+  const stamp=Date.now();
   const created=targets.map(m=>{
-    const full=buildText(m,$('kind').value,$('prio').value,text,$('due').value);
-    const rec={id:Date.now()+'-'+m.id,to:m.id,kind:$('kind').value,prio:$('prio').value,text:text,full:full,ts:Date.now(),reply:'',replyTs:0,sent:false};
+    const rec={id:stamp+'-'+m.id,to:m.id,kind:$('kind').value,prio:$('prio').value,text:text,full:full,ts:stamp,reply:'',replyTs:0,sent:false,opened:false};
     msgs.unshift(rec);return rec;
   });
-  save();render();
-  if(created.length===1){created[0].sent=true;save();openChannel(member(created[0].to),created[0].full);}
-  else{
-    $('queueCard').hidden=false;
-    $('queue').innerHTML=created.map(rec=>{
-      const m=member(rec.to);
-      return '<div class="item" id="q-'+rec.id+'"><span class="nm">'+esc(m.name)+'</span><span class="st">'+(m.channel==='telegram'?'تيليجرام':'شات مباشر')+'</span><a href="'+esc(sendLink(m,rec.full))+'" target="_blank" rel="noopener" data-q="'+rec.id+'">ابعت</a></div>';
-    }).join('');
-    $('queue').querySelectorAll('[data-q]').forEach(a=>a.onclick=()=>{
-      const rec=msgs.find(x=>x.id===a.dataset.q);
-      if(rec){rec.sent=true;save();
-        if(member(rec.to).channel==='chat')navigator.clipboard.writeText(rec.full).catch(()=>{});
-        const row=$('q-'+rec.id);row.classList.add('sent');a.textContent='اتبعت — ابعت تاني؟';}
-    });
-    $('queueCard').scrollIntoView({behavior:'smooth'});
-    toast('الرسالة جاهزة للكل، ابعت واحد واحد من القائمة');
-  }
-  $('text').value='';$('due').value='';
+  const opened=openAll(created);
+  created.forEach(r=>r.sent=!!r.opened);save();render();renderResult(created);
+  if(opened){$('text').value='';$('due').value='';}
 };
 $('filter').onchange=render;
 $('summaryBtn').onclick=()=>{
