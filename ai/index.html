@@ -7,10 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ai">
+<meta name="application-name" content="Ai">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A1626">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https:; img-src 'self' data:; manifest-src 'self'; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +83,13 @@ textarea{min-height:110px;resize:vertical}
   <div><h1>Ai</h1><p>اختار الكل ودوس إرسال — الرسالة توصل والرد ييجي هنا، من غير فتح صفحات</p></div>
 </header>
 
+<button id="installBtn" class="btn" style="display:none;margin:0 0 14px">ثبّت Ai على الشاشة الرئيسية</button>
+<script>
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').style.display='block';});
+document.getElementById('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('installBtn').style.display='none';};
+window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';});
+</script>
 <section class="stats" aria-label="حالة المتابعة">
   <div class="stat wait"><b id="stWait">0</b><span>منتظر رد</span></div>
   <div class="stat done"><b id="stDone">0</b><span>ردّوا</span></div>
