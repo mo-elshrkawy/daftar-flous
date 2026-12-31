@@ -48,6 +48,7 @@ window.addEventListener("appinstalled", () => { window.__deferredInstall = null;
   --hero-grad:linear-gradient(145deg,#0E3A3A 0%,#0B2A3F 55%,#0A1E33 100%);
   --shadow:0 20px 44px rgba(2,8,18,.45); --shadow-soft:0 10px 26px rgba(2,8,18,.32);
   --r-s:12px; --r-m:16px; --r-l:22px; --r-xl:28px;
+  --teal:var(--brand); --text:var(--ink); --card:var(--surface); --red:var(--out); --green:var(--in);
   --font:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
   color-scheme:dark;
 }
@@ -515,6 +516,7 @@ html[data-theme="light"] .wa-btn{color:#0B7A44}
   border:1px solid color-mix(in srgb,var(--brand) 60%,transparent)}
 .fab svg{width:30px;height:30px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .fab:active{transform:scale(.93)}
+#sync-pill{bottom:calc(178px + env(safe-area-inset-bottom,0px))!important;inset-inline-end:max(20px,calc(50% - 250px))!important;z-index:56!important}
 
 /* ---------- الشيتات ---------- */
 .overlay{position:fixed;inset:0;z-index:80;background:rgba(3,8,16,.66);
