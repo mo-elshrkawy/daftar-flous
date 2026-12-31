@@ -50,6 +50,12 @@ textarea{min-height:110px;resize:vertical}
 .result .nm{font-weight:700;flex:1}
 .result .st{color:var(--mut);font-size:13px}
 .result .ok{color:var(--teal);font-weight:700}.result .blocked{color:var(--pink);font-weight:700}
+.loginrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.loginrow:last-child{border-bottom:0}.loginrow .nm{font-weight:700;flex:1;min-width:110px}
+.loginrow .st{color:var(--mut);font-size:13px;width:100%}
+.loginrow button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer}
+.loginrow button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pink);margin-inline-end:6px}.dot.on{background:var(--teal)}
 .toast{position:fixed;bottom:20px;inset-inline:16px;max-width:560px;margin:auto;background:var(--card2);border:1px solid var(--teal);border-radius:14px;padding:14px 18px;text-align:center;font-weight:700;display:none;z-index:9}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -57,7 +63,7 @@ textarea{min-height:110px;resize:vertical}
 </head>
 <body>
 <header>
-  <div><h1>غرفة التواصل</h1><p>اختار الكل ودوس إرسال مرة واحدة</p></div>
+  <div><h1>غرفة التواصل</h1><p>سجّل دخول مرة واحدة، وبعدها اختار الكل ودوس إرسال</p></div>
   <a class="back" href="./">‹ برامجي</a>
 </header>
 
@@ -65,6 +71,14 @@ textarea{min-height:110px;resize:vertical}
   <div class="stat wait"><b id="stWait">0</b><span>منتظر رد</span></div>
   <div class="stat done"><b id="stDone">0</b><span>ردّوا</span></div>
   <div class="stat"><b id="stAll">0</b><span>كل الرسايل</span></div>
+</section>
+
+<section class="card">
+  <h2>تسجيل دخول الأعضاء</h2>
+  <p class="note" style="margin-top:0">دوس «افتح صفحته» وسجّل دخولك هناك مرة واحدة، وبعدها علّم «مسجل دخول» هنا. المتصفح بيحفظ جلسة كل موقع على جهازك، والبرنامج بيحفظ حالة التسجيل وتاريخها بس — ما بيطلبش ولا بيخزن كلمة سر. كل عضو له تبويب ثابت باسمه، والإرسال بيستخدم نفس التبويب.</p>
+  <div id="loginList"></div>
+  <button class="btn btn2" id="openAllLoginBtn">افتح صفحات الكل للتسجيل</button>
+  <p class="note" id="loginSummary"></p>
 </section>
 
 <section class="card">
@@ -82,7 +96,7 @@ textarea{min-height:110px;resize:vertical}
   <label for="due">الرد مطلوب إمتى؟ (اختياري)</label>
   <input id="due" placeholder="مثال: النهاردة قبل 6 ونص">
   <button class="btn" id="sendBtn">إرسال</button>
-  <p class="note">دوسة إرسال واحدة تفتح قنوات كل المختارين مرة واحدة والرسالة جاهزة أو منسوخة للقنوات اللي ما بتجهزش من الرابط. لو المتصفح منع نوافذ إضافية، اسمح بالنوافذ المنبثقة لبرامجي مرة واحدة وبعدها دوس «افتح اللي ما اتفتحوش» — برضه دوسة واحدة للكل.</p>
+  <p class="note">دوسة إرسال واحدة تفتح قنوات كل المختارين مرة واحدة في تبويباتهم الثابتة والرسالة جاهزة أو منسوخة للقنوات اللي ما بتجهزش من الرابط. منصات الشات ما بتسمحش لصفحة خارجية تبعت جوه حسابك من غير تأكيدك هناك، فلو طلبت تأكيد إرسال دوسه هناك — ومش هنقول وصلت قبل ما يحصل. لو المتصفح منع نوافذ إضافية، اسمح بالنوافذ المنبثقة لبرامجي مرة واحدة وبعدها دوس «افتح اللي ما اتفتحوش» — برضه دوسة واحدة للكل.</p>
 </section>
 
 <section class="card result" id="resultCard" hidden>
@@ -114,16 +128,20 @@ textarea{min-height:110px;resize:vertical}
 
 <script>
 const MEMBERS=[
- {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',channel:'telegram'},
- {id:'claude',name:'Claude',role:'عضو التصميم',channel:'chat',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45',promptUrl:'https://claude.ai/new?q='},
- {id:'helium',name:'Helium',role:'مراجعة الحلقات',channel:'chat',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1'},
- {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',channel:'chat',url:'https://chatgpt.com/c/6b34e21a-b8f0-83e9-98b8-267128d407ee',promptUrl:'https://chatgpt.com/?q='},
- {id:'qwen',name:'Qwen',role:'عضو فريق',channel:'chat',url:'https://chat.qwen.ai/c/b3278e8f-48ae-40f1-9098-f3f62751b27e'},
- {id:'kimi',name:'Kimi',role:'عضو فريق',channel:'chat',url:'https://www.kimi.ai/chat/1a2c6973-f9e2-8d49-8000-091c15d0164e'},
- {id:'deepseek',name:'DeepSeek',role:'عضو فريق',channel:'chat',url:'https://chat.deepseek.com/a/chat/s/c0e133bc-b3cd-47ee-8a6d-60aae04d2d0a'},
- {id:'perplexity',name:'Perplexity',role:'بحث',channel:'chat',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e',promptUrl:'https://www.perplexity.ai/search?q='}
+ {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',channel:'telegram',loginUrl:'https://web.telegram.org/'},
+ {id:'claude',name:'Claude',role:'عضو التصميم',channel:'chat',loginUrl:'https://claude.ai/',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45',promptUrl:'https://claude.ai/new?q='},
+ {id:'helium',name:'Helium',role:'مراجعة الحلقات',channel:'chat',loginUrl:'https://gemini.google.com/app',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1'},
+ {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',channel:'chat',loginUrl:'https://chatgpt.com/',url:'https://chatgpt.com/c/6b34e21a-b8f0-83e9-98b8-267128d407ee',promptUrl:'https://chatgpt.com/?q='},
+ {id:'qwen',name:'Qwen',role:'عضو فريق',channel:'chat',loginUrl:'https://chat.qwen.ai/',url:'https://chat.qwen.ai/c/b3278e8f-48ae-40f1-9098-f3f62751b27e'},
+ {id:'kimi',name:'Kimi',role:'عضو فريق',channel:'chat',loginUrl:'https://www.kimi.ai/',url:'https://www.kimi.ai/chat/1a2c6973-f9e2-8d49-8000-091c15d0164e'},
+ {id:'deepseek',name:'DeepSeek',role:'عضو فريق',channel:'chat',loginUrl:'https://chat.deepseek.com/',url:'https://chat.deepseek.com/a/chat/s/c0e133bc-b3cd-47ee-8a6d-60aae04d2d0a'},
+ {id:'perplexity',name:'Perplexity',role:'بحث',channel:'chat',loginUrl:'https://www.perplexity.ai/',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e',promptUrl:'https://www.perplexity.ai/search?q='}
 ];
 const KEY='baramji-comm-v1';
+const LOGIN_KEY='baramji-comm-login-v1';
+let loginState={};try{loginState=JSON.parse(localStorage.getItem(LOGIN_KEY)||'{}')}catch(e){loginState={}}
+function saveLogin(){localStorage.setItem(LOGIN_KEY,JSON.stringify(loginState))}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let selected=new Set(['instinct']);
 let msgs=[];try{msgs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){msgs=[]}
 const $=id=>document.getElementById(id);
@@ -144,6 +162,32 @@ function sendLink(m,full){
   if(m.promptUrl)return m.promptUrl+encodeURIComponent(full);
   return m.url;
 }
+function openLogin(m){return window.open(m.loginUrl||m.url||'https://web.telegram.org/','comm-'+m.id)}
+function renderLogin(){
+  const done=MEMBERS.filter(m=>loginState[m.id]&&loginState[m.id].logged).length;
+  $('loginSummary').textContent='مسجل دخول: '+done+' من '+MEMBERS.length+'. الحالة محفوظة على الجهاز ده، وجلسة كل موقع محفوظة في متصفحك.';
+  $('loginList').innerHTML=MEMBERS.map(m=>{
+    const st=loginState[m.id]||{};
+    return '<div class="loginrow"><span class="nm"><span class="dot'+(st.logged?' on':'')+'"></span>'+esc(m.name)+'</span>'+
+    '<button data-login-open="'+m.id+'">افتح صفحته</button>'+
+    '<button class="'+(st.logged?'':'primary')+'" data-login-toggle="'+m.id+'">'+(st.logged?'إلغاء التعليم':'علّم مسجل دخول')+'</button>'+
+    '<span class="st">'+(st.logged?'مسجل دخول — اتعلّم '+fmtTime(st.ts):'لسه مش متعلّم مسجل دخول')+'</span></div>';
+  }).join('');
+  $('loginList').querySelectorAll('[data-login-open]').forEach(b=>b.onclick=()=>{
+    const m=member(b.dataset.loginOpen);const win=openLogin(m);
+    toast(win?'اتفتحت صفحة '+m.name+' — سجّل دخولك هناك وبعدها علّم هنا':'المتصفح منع النافذة — اسمح بالنوافذ المنبثقة لبرامجي');
+  });
+  $('loginList').querySelectorAll('[data-login-toggle]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.loginToggle;
+    if(loginState[id]&&loginState[id].logged)delete loginState[id];
+    else loginState[id]={logged:true,ts:Date.now()};
+    saveLogin();renderLogin();renderMembers();
+  });
+}
+$('openAllLoginBtn').onclick=()=>{
+  let opened=0;MEMBERS.forEach(m=>{if(openLogin(m))opened++;});
+  toast(opened===MEMBERS.length?'اتفتحت صفحات الكل للتسجيل':'اتفتح '+opened+' من '+MEMBERS.length+' — اسمح بالنوافذ المنبثقة لبرامجي ودوس تاني');
+};
 function renderMembers(){
   $('members').innerHTML='<button type="button" class="chip'+(selected.size===MEMBERS.length?' on':'')+'" data-all="1">الكل</button>'+
    MEMBERS.map(m=>'<button type="button" class="chip'+(selected.has(m.id)?' on':'')+'" data-id="'+m.id+'">'+esc(m.name)+'</button>').join('');
@@ -186,7 +230,7 @@ function render(){
 let lastBatch=[];
 function openOne(rec){
   const m=member(rec.to);if(!m)return false;
-  const win=window.open(sendLink(m,rec.full),'comm-'+m.id+'-'+rec.id);
+  const win=window.open(sendLink(m,rec.full),'comm-'+m.id);
   rec.opened=!!win;
   return rec.opened;
 }
@@ -212,7 +256,7 @@ $('retryBlockedBtn').onclick=()=>openAll(lastBatch.filter(r=>!r.opened));
 function openChannel(m,full){
   if(!m)return;
   if(navigator.clipboard)navigator.clipboard.writeText(full).catch(()=>{});
-  window.open(sendLink(m,full),'comm-'+m.id+'-'+Date.now());
+  window.open(sendLink(m,full),'comm-'+m.id);
 }
 $('sendBtn').onclick=()=>{
   const text=$('text').value.trim();
@@ -246,7 +290,7 @@ $('importFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{try{const d=JSON.parse(t);if(Array.isArray(d)){msgs=d;save();render();toast('السجل اتستورد');}}catch(_){toast('الملف مش سجل صالح');}});
 };
-renderMembers();render();
+renderLogin();renderMembers();render();
 setInterval(render,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
