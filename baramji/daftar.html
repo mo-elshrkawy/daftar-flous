@@ -255,6 +255,8 @@ button.simple-card:active{transform:scale(.98)}
 .debt-line .note.over{color:var(--gold);font-weight:700}
 .debt-line .left{text-align:left;flex:0 0 auto}
 .debt-line .left b{display:block;font-size:20px;white-space:nowrap}
+.wa-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(37,211,102,.45);color:#25d366;font-size:12px;font-weight:700;white-space:nowrap}
 .debt-line .left span{color:var(--muted);font-size:12px;font-weight:700}
 .debt-line .chev{color:var(--muted2);font-size:22px}
 .group-title{font-size:17px;font-weight:700;margin:20px 2px 10px}
@@ -685,6 +687,7 @@ h3{font-size:16px;font-weight:600}
     </section>
     <section class="screen" id="screen-debts">
       <div class="filters" id="debt-filters"></div>
+      <div class="filters" id="due-filters" aria-label="فلاتر المستحق والمتأخر"></div>
       <div id="debts-content"></div>
       <div id="installments-content"></div>
       <div id="debt-plan-slot"></div>
@@ -807,7 +810,7 @@ const TITLES = {
   nuqta:["جاتلك كام وطلعت كام؟","النقطة"], gold:["سعر الدهب النهاردة","الدهب"], more:["ميزانيات وحاجات تانية","المزيد"]
 };
 let S = null, addType = "expense", addCategory = "مرتب", addBudgetId = "";
-let opType = "all", opCategory = "all", debtFilter = "all", opDate = "all";
+let opType = "all", opCategory = "all", debtFilter = "all", opDate = "all", dueFilter = "all";
 const openPlans = new Set();
 const openNuqtaPeople = new Set();
 let nuqtaGroups = [];
@@ -1184,6 +1187,39 @@ $("repeat-last").onclick=()=>{
   toast("اتجهزت زي آخر عملية، راجع واحفظ ↻");
 };
 
+// Due buckets for debts/installments: overdue = unpaid and due before today,
+// due = unpaid and due within the next 7 days (today included).
+function dueBucket(due,left){
+  if(!(left>0) || !due) return "none";
+  const d=new Date(String(due).slice(0,10)+"T00:00:00"), today=new Date(new Date().toDateString());
+  if(isNaN(d)) return "none";
+  if(d<today) return "overdue";
+  if(d-today<=7*24*60*60*1000) return "due";
+  return "later";
+}
+function renderDueFilters(){
+  const el=$("due-filters"); if(!el) return;
+  el.innerHTML=[["all","الكل"],["overdue","متأخر"],["due","مستحق قريب"]].map(([v,label])=>
+    `<button class="filter ${dueFilter===v?"on":""}" data-due-filter="${v}">${label}</button>`).join("");
+  el.querySelectorAll("[data-due-filter]").forEach(b=>b.onclick=()=>{
+    dueFilter=b.dataset.dueFilter; renderDebts(); renderInstallments();});
+}
+// WhatsApp one-tap: phone is optional in the model; no valid number, no button.
+function waHref(phone,text){
+  let p=String(phone||"").replace(/\D/g,"");
+  if(p.startsWith("00")) p=p.slice(2);
+  if(/^01\d{9}$/.test(p)) p="20"+p.slice(1);
+  if(p.length<10||p.length>15) return "";
+  return "https://wa.me/"+p+"?text="+encodeURIComponent(text);
+}
+function waBtn(phone,text){
+  const href=waHref(phone,text);
+  return href?`<span class="wa-btn" role="link" tabindex="0" data-wa="${esc(href)}" aria-label="واتساب">واتساب ↗</span>`:"";
+}
+function bindWaButtons(root){
+  root.querySelectorAll("[data-wa]").forEach(el=>el.onclick=e=>{
+    e.stopPropagation(); window.open(el.dataset.wa,"_blank","noopener");});
+}
 function renderInstallments(){
   const q = S.qershnat || {}, list = [...(q.installments || [])].sort((a,b)=>String(a.due).localeCompare(String(b.due)) || a.n-b.n);
   if(!list.length){ $("installments-content").innerHTML = `
@@ -1211,9 +1247,12 @@ function renderInstallments(){
     const next=g.items.find(i=>i.amount-i.paid>0);
     return {...g,total:gTotal,paid:gPaid,rem:gRem,paidCount:gPaidCount,next};
   }).sort((a,b)=>String(a.next?.due||"9999").localeCompare(String(b.next?.due||"9999")));
+  const plansShown=dueFilter==="all"?plans:plans.filter(g=>g.items.some(i=>
+    dueBucket(i.due,Math.max(Number(i.amount||0)-Number(i.paid||0),0))===dueFilter));
+  renderDueFilters();
   $("installments-content").innerHTML = `
     <div class="section-head"><div><h2>الأقساط</h2><p>اتسدد ${fmt(paidCount)} من ${fmt(list.length)} قسط • فاضل ${money(rem)} • دوس عشان تفتح الجدول</p></div><button class="add-btn" data-add-plan>+ خطة أقساط</button></div>
-    ${plans.map(g=>{
+    ${plansShown.length?plansShown.map(g=>{
       const open=openPlans.has(g.key), done=g.rem<=0;
       const nextOverdue=g.next && new Date(g.next.due) < new Date(new Date().toDateString());
       return `<section class="card plan-card ${open?"open":""}">
@@ -1226,7 +1265,7 @@ function renderInstallments(){
             <span class="status ${done?"done":nextOverdue?"over":"wait"}">${done?"خلصت":nextOverdue?"في قسط عدى":"شغالة"}</span>
             <span class="plan-chevron">⌄</span>
           </div>
-          ${g.next ? `<div class="plan-next"><span>القسط الجاي: رقم ${fmt(g.next.n)} • ${dateText(g.next.due)}</span><b>${money(Math.max(g.next.amount-g.next.paid,0))}</b></div>` : ""}
+          ${g.next ? `<div class="plan-next"><span>القسط الجاي: رقم ${fmt(g.next.n)} • ${dateText(g.next.due)} ${waBtn(g.next.phone||g.items.find(i=>i.phone)?.phone,`أهلًا، بخصوص قسط «${g.title}» رقم ${g.next.n}، فاضل منه ${Math.max(g.next.amount-g.next.paid,0)} جنيه ومعاده ${dateText(g.next.due)}`)}</span><b>${money(Math.max(g.next.amount-g.next.paid,0))}</b></div>` : ""}
         </button>
         <div class="plan-details">
           ${g.items.map(i=>{
@@ -1242,8 +1281,9 @@ function renderInstallments(){
           <button class="plan-delete" data-delete-plan="${esc(g.key)}" data-plan-title="${esc(g.title)}">احذف الخطة كلها</button>
         </div>
       </section>`;
-    }).join("")}`;
+    }).join(""):`<section class="card">${empty("💳","مفيش أقساط في الفلتر ده")}</section>`}`;
   bindPlanButtons($("installments-content"));
+  bindWaButtons($("installments-content"));
   $("installments-content").querySelectorAll("[data-delete-plan]").forEach(btn=>btn.onclick=()=>{
     const go=async()=>{try{await crud({entity:"installment_plan",action:"delete",id:btn.dataset.deletePlan});
       openPlans.delete(btn.dataset.deletePlan);toast("اتحذفت الخطة");}catch(e){toast("مش قادر أحذف الخطة: "+e.message);}};
@@ -1399,6 +1439,7 @@ function renderDebts(){
   $("debt-filters").innerHTML=[["all","الكل"],["owes_me","ليا"],["i_owe","عليا"]].map(([v,label])=>
     `<button class="filter ${debtFilter===v?"on":""}" data-debt-filter="${v}">${label}</button>`).join("");
   $("debt-filters").querySelectorAll("[data-debt-filter]").forEach(b=>b.onclick=()=>{debtFilter=b.dataset.debtFilter;renderDebts();});
+  renderDueFilters();
 
   const line=d=>{
     const left=rem(d), extra=over(d), isMine=d.kind==="owes_me";
@@ -1410,11 +1451,12 @@ function renderDebts(){
       : `<b class="pos">خلصان ✓</b><span>مفيش فاضل</span>`;
     return `<button class="debt-line" data-edit-debt="${esc(d.id)}" aria-label="تفاصيل ${esc(d.name)}">
       <span class="who"><span class="name">${esc(d.name)}</span>
-      <span class="note ${extra>0?"over":""}" style="display:block">${note}</span></span>
+      <span class="note ${extra>0?"over":""}" style="display:block">${note}${d.due&&left>0?` • معاده ${dateText(d.due)}`:""}</span>
+      ${left>0?waBtn(d.phone,`أهلًا ${d.name}، بخصوص الدين اللي فاضل منه ${left} جنيه${d.due?` ومعاده ${dateText(d.due)}`:""}`):""}</span>
       <span class="left">${side}</span><span class="chev">‹</span></button>`;
   };
   const group=(kind,title)=>{
-    const list=all.filter(d=>d.kind===kind)
+    const list=all.filter(d=>d.kind===kind&&(dueFilter==="all"||dueBucket(d.due,rem(d))===dueFilter))
       .sort((a,b)=>(rem(b)-rem(a))||(over(b)-over(a)));
     if(!list.length) return "";
     return `<div class="group-title">${title}</div><section class="debt-list">${list.map(line).join("")}</section>`;
@@ -1434,6 +1476,7 @@ function renderDebts(){
     <p class="plain-note">اللي ليك شامل أقساطك اللي بتوصلك، واللي عليك شامل أي أقساط عليك. اللي اتسدد زيادة عن أصل الدين فاضله صفر.</p>`;
   $("debt-plan-slot").innerHTML=debtPlanHTML();
   bindAddButtons($("debts-content")); bindDebtPlan();
+  bindWaButtons($("debts-content"));
   $("debts-content").querySelectorAll("[data-edit-debt]").forEach(el=>el.onclick=()=>{
     openEditor("debts",(S.qershnat.debts||[]).find(x=>String(x.id)===el.dataset.editDebt));});
 }
@@ -2285,10 +2328,10 @@ function fieldDefs(entity,item={}){
    installments:[["name","اسم القسط","text"],["item_type","ده دين ولا قسط؟","select",[["installments","قسط"],["debts","دين"]]],
      ["kind","القسط ده ليك ولا عليك؟","select",[["owes_me","ليا (بيوصلي)"],["i_owe","عليا (بدفعه)"]]],
      ["title","اسم الخطة","text"],["amount","مبلغ القسط","number"],["paid","اللي اتسدد منه","number"],
-     ["due","معاد الاستحقاق","date"],["n","رقم القسط","number"],["total","عدد الأقساط الكلي","number"]],
+     ["due","معاد الاستحقاق","date"],["n","رقم القسط","number"],["total","عدد الأقساط الكلي","number"],["phone","رقم واتساب (اختياري)","tel"]],
    debts:[["name","اسم الدين","text"],["item_type","ده دين ولا قسط؟","select",[["debts","دين"],["installments","قسط"]]],
      ["kind","ليا ولا عليا؟","select",[["owes_me","ليا عنده"],["i_owe","عليا ليه"]]],
-     ["amount","أصل الدين","number"],["paid","اللي اتسدد","number"],["monthly_required","لازم تدفع كام كل شهر؟ (0 لو مفيش)","number"],["date","تاريخ الدين","date"],["due","معاد السداد","date"],["title","ملحوظة","text"]],
+     ["amount","أصل الدين","number"],["paid","اللي اتسدد","number"],["monthly_required","لازم تدفع كام كل شهر؟ (0 لو مفيش)","number"],["date","تاريخ الدين","date"],["due","معاد السداد","date"],["title","ملحوظة","text"],["phone","رقم واتساب (اختياري)","tel"]],
    gifts:[["person","الشخص","text"],["direction","النوع","select",[["received","جاتلي"],["given","طلعت مني"]]],
      ["amount","المبلغ","number"],["occasion","المناسبة","text"],["date","التاريخ","date"]],
    categories:[["name","اسم التصنيف","text"]]
