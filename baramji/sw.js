@@ -1,6 +1,6 @@
 // برامجي — الفتح ما يستناش الشبكة أبدًا: أي نسخة محفوظة تفتح فورًا،
 // والتحديث في الخلفية. الكاش القديم ما بيتمسحش عشان يفضل بديل جاهز.
-const C='baramji-v36',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html'];
+const C='baramji-v37',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
