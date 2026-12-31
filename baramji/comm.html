@@ -56,6 +56,7 @@ textarea{min-height:110px;resize:vertical}
 .loginrow button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer}
 .loginrow button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pink);margin-inline-end:6px}.dot.on{background:var(--teal)}
+.keyrow{padding:12px 0;border-bottom:1px solid var(--line)}.keyrow:last-child{border-bottom:0}.keyrow .nm{font-weight:700}.keyrow input{margin-top:8px}.keyrow .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.keyrow button,.keyrow a{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer;display:inline-flex;align-items:center}.keyrow button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}.keyrow .st{color:var(--mut);font-size:13px;margin-top:6px}
 .toast{position:fixed;bottom:20px;inset-inline:16px;max-width:560px;margin:auto;background:var(--card2);border:1px solid var(--teal);border-radius:14px;padding:14px 18px;text-align:center;font-weight:700;display:none;z-index:9}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -63,7 +64,7 @@ textarea{min-height:110px;resize:vertical}
 </head>
 <body>
 <header>
-  <div><h1>غرفة التواصل</h1><p>سجّل دخول مرة واحدة، وبعدها اختار الكل ودوس إرسال</p></div>
+  <div><h1>غرفة التواصل</h1><p>اختار الكل ودوس إرسال — الرسالة توصل والرد ييجي هنا، من غير فتح صفحات</p></div>
   <a class="back" href="./">‹ برامجي</a>
 </header>
 
@@ -74,11 +75,10 @@ textarea{min-height:110px;resize:vertical}
 </section>
 
 <section class="card">
-  <h2>تسجيل دخول الأعضاء</h2>
-  <p class="note" style="margin-top:0">دوس «افتح صفحته» وسجّل دخولك هناك مرة واحدة، وبعدها علّم «مسجل دخول» هنا. المتصفح بيحفظ جلسة كل موقع على جهازك، والبرنامج بيحفظ حالة التسجيل وتاريخها بس — ما بيطلبش ولا بيخزن كلمة سر. كل عضو له تبويب ثابت باسمه، والإرسال بيستخدم نفس التبويب.</p>
-  <div id="loginList"></div>
-  <button class="btn btn2" id="openAllLoginBtn">افتح صفحات الكل للتسجيل</button>
-  <p class="note" id="loginSummary"></p>
+  <h2>مفاتيح الإرسال المباشر</h2>
+  <p class="note" style="margin-top:0">الإرسال المباشر بيتم بـAPI رسمي لكل عضو، عشان الرسالة توصل والرد ييجي هنا من غير ما تفتح صفحة حد. حط مفتاح كل عضو مرة واحدة، بيتحفظ على جهازك ده بس ومش بيتبعت لأي مكان غير API العضو نفسه. اللي مالوش مفتاح مش هيتبعتله، والبرنامج هيقول كده بصراحة. تكلفة API من حسابك عند كل مزود.</p>
+  <div id="keyList"></div>
+  <p class="note" id="keySummary"></p>
 </section>
 
 <section class="card">
@@ -96,14 +96,13 @@ textarea{min-height:110px;resize:vertical}
   <label for="due">الرد مطلوب إمتى؟ (اختياري)</label>
   <input id="due" placeholder="مثال: النهاردة قبل 6 ونص">
   <button class="btn" id="sendBtn">إرسال</button>
-  <p class="note">دوسة إرسال واحدة تفتح قنوات كل المختارين مرة واحدة في تبويباتهم الثابتة والرسالة جاهزة أو منسوخة للقنوات اللي ما بتجهزش من الرابط. منصات الشات ما بتسمحش لصفحة خارجية تبعت جوه حسابك من غير تأكيدك هناك، فلو طلبت تأكيد إرسال دوسه هناك — ومش هنقول وصلت قبل ما يحصل. لو المتصفح منع نوافذ إضافية، اسمح بالنوافذ المنبثقة لبرامجي مرة واحدة وبعدها دوس «افتح اللي ما اتفتحوش» — برضه دوسة واحدة للكل.</p>
+  <p class="note">دوسة إرسال واحدة تبعت لكل المختارين مباشرة من هنا، وكل رد يظهر في المتابعة تحت. مفيش صفحة هتتفتح. اللي مالوش مفتاح أو حصل غلط، هيظهر سببه ومش هنقول وصلت.</p>
 </section>
 
 <section class="card result" id="resultCard" hidden>
   <h2>نتيجة الإرسال</h2>
   <div id="result"></div>
-  <button class="btn btn2" id="retryBlockedBtn" hidden>افتح اللي ما اتفتحوش كلهم</button>
-  <p class="note">«اتفتحت» معناها قناة العضو اتفتحت والرسالة جاهزة أو منسوخة. «ما اتفتحتش» معناها المتصفح منع النافذة، ومش هنقول إنها اتبعتت.</p>
+  <p class="note">«وصل ورد» معناها الرسالة وصلت والرد اتسجل تحت. «ما وصلتش» معاها السبب بالظبط.</p>
 </section>
 
 <section>
@@ -113,6 +112,7 @@ textarea{min-height:110px;resize:vertical}
       <select id="filter" aria-label="تصفية">
         <option value="all">كل الرسايل</option><option value="wait">منتظر رد بس</option><option value="done">اللي ردّوا بس</option>
       </select>
+      <button class="btn2" id="tgBtn" style="margin:0;border-radius:12px">شيّك رد تيليجرام</button>
       <button class="btn2" id="summaryBtn" style="margin:0;border-radius:12px">انسخ ملخص لموز</button>
     </div>
     <div class="row" style="margin-top:10px">
@@ -128,19 +128,20 @@ textarea{min-height:110px;resize:vertical}
 
 <script>
 const MEMBERS=[
- {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',channel:'telegram',loginUrl:'https://web.telegram.org/'},
- {id:'claude',name:'Claude',role:'عضو التصميم',channel:'chat',loginUrl:'https://claude.ai/',url:'https://claude.ai/chat/d871307b-43d9-3af9-b357-f6d4c7cffc45',promptUrl:'https://claude.ai/new?q='},
- {id:'helium',name:'Helium',role:'مراجعة الحلقات',channel:'chat',loginUrl:'https://gemini.google.com/app',url:'https://gemini.google.com/app/63e7154f7a9ae45d?pli=1'},
- {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',channel:'chat',loginUrl:'https://chatgpt.com/',url:'https://chatgpt.com/c/6b34e21a-b8f0-83e9-98b8-267128d407ee',promptUrl:'https://chatgpt.com/?q='},
- {id:'qwen',name:'Qwen',role:'عضو فريق',channel:'chat',loginUrl:'https://chat.qwen.ai/',url:'https://chat.qwen.ai/c/b3278e8f-48ae-40f1-9098-f3f62751b27e'},
- {id:'kimi',name:'Kimi',role:'عضو فريق',channel:'chat',loginUrl:'https://www.kimi.ai/',url:'https://www.kimi.ai/chat/1a2c6973-f9e2-8d49-8000-091c15d0164e'},
- {id:'deepseek',name:'DeepSeek',role:'عضو فريق',channel:'chat',loginUrl:'https://chat.deepseek.com/',url:'https://chat.deepseek.com/a/chat/s/c0e133bc-b3cd-47ee-8a6d-60aae04d2d0a'},
- {id:'perplexity',name:'Perplexity',role:'بحث',channel:'chat',loginUrl:'https://www.perplexity.ai/',url:'https://www.perplexity.ai/session/47c79daf-2db0-43fc-ac9a-0fd9208bb86e',promptUrl:'https://www.perplexity.ai/search?q='}
+ {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',api:'telegram',keyLabel:'توكن بوت تيليجرام',keyUrl:'https://t.me/BotFather'},
+ {id:'claude',name:'Claude',role:'عضو التصميم',api:'anthropic',model:'claude-sonnet-4-5',keyLabel:'مفتاح Claude API',keyUrl:'https://console.anthropic.com/settings/keys'},
+ {id:'helium',name:'Helium',role:'مراجعة الحلقات',api:'gemini',model:'gemini-2.5-flash',keyLabel:'مفتاح Gemini API',keyUrl:'https://aistudio.google.com/apikey'},
+ {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',api:'openai',model:'gpt-4o-mini',keyLabel:'مفتاح OpenAI API',keyUrl:'https://platform.openai.com/api-keys'},
+ {id:'qwen',name:'Qwen',role:'عضو فريق',api:'qwen',model:'qwen-plus',keyLabel:'مفتاح Qwen API',keyUrl:'https://bailian.console.alibabacloud.com/'},
+ {id:'kimi',name:'Kimi',role:'عضو فريق',api:'kimi',model:'moonshot-v1-8k',keyLabel:'مفتاح Kimi API',keyUrl:'https://platform.moonshot.ai/console/api-keys'},
+ {id:'deepseek',name:'DeepSeek',role:'عضو فريق',api:'deepseek',model:'deepseek-chat',keyLabel:'مفتاح DeepSeek API',keyUrl:'https://platform.deepseek.com/api_keys'},
+ {id:'perplexity',name:'Perplexity',role:'بحث',api:'perplexity',model:'sonar',keyLabel:'مفتاح Perplexity API',keyUrl:'https://www.perplexity.ai/settings/api'}
 ];
 const KEY='baramji-comm-v1';
-const LOGIN_KEY='baramji-comm-login-v1';
-let loginState={};try{loginState=JSON.parse(localStorage.getItem(LOGIN_KEY)||'{}')}catch(e){loginState={}}
-function saveLogin(){localStorage.setItem(LOGIN_KEY,JSON.stringify(loginState))}
+const KEYS_KEY='baramji-comm-keys-v1';
+let keyState={};try{keyState=JSON.parse(localStorage.getItem(KEYS_KEY)||'{}')}catch(e){keyState={}}
+function saveKeys(){localStorage.setItem(KEYS_KEY,JSON.stringify(keyState))}
+function hasKey(m){const k=keyState[m.id]||{};return m.api==='telegram'?!!(k.key&&k.chatId):!!k.key}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let selected=new Set(['instinct']);
 let msgs=[];try{msgs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){msgs=[]}
@@ -157,37 +158,35 @@ function buildText(targets,kind,prio,text,due){
   t+='\n— من غرفة التواصل في برامجي';
   return t;
 }
-function sendLink(m,full){
-  if(m.channel==='telegram')return 'https://t.me/share/url?url='+encodeURIComponent('https://mo-elshrkawy.github.io/daftar-flous/baramji/comm.html')+'&text='+encodeURIComponent(full);
-  if(m.promptUrl)return m.promptUrl+encodeURIComponent(full);
-  return m.url;
-}
-function openLogin(m){return window.open(m.loginUrl||m.url||'https://web.telegram.org/','comm-'+m.id)}
-function renderLogin(){
-  const done=MEMBERS.filter(m=>loginState[m.id]&&loginState[m.id].logged).length;
-  $('loginSummary').textContent='مسجل دخول: '+done+' من '+MEMBERS.length+'. الحالة محفوظة على الجهاز ده، وجلسة كل موقع محفوظة في متصفحك.';
-  $('loginList').innerHTML=MEMBERS.map(m=>{
-    const st=loginState[m.id]||{};
-    return '<div class="loginrow"><span class="nm"><span class="dot'+(st.logged?' on':'')+'"></span>'+esc(m.name)+'</span>'+
-    '<button data-login-open="'+m.id+'">افتح صفحته</button>'+
-    '<button class="'+(st.logged?'':'primary')+'" data-login-toggle="'+m.id+'">'+(st.logged?'إلغاء التعليم':'علّم مسجل دخول')+'</button>'+
-    '<span class="st">'+(st.logged?'مسجل دخول — اتعلّم '+fmtTime(st.ts):'لسه مش متعلّم مسجل دخول')+'</span></div>';
+function renderKeys(){
+  const done=MEMBERS.filter(hasKey).length;
+  $('keySummary').textContent='جاهز للإرسال المباشر: '+done+' من '+MEMBERS.length+'. المفاتيح محفوظة على الجهاز ده بس.';
+  $('keyList').innerHTML=MEMBERS.map(m=>{
+    const k=keyState[m.id]||{};const ready=hasKey(m);
+    return '<div class="keyrow"><span class="nm"><span class="dot'+(ready?' on':'')+'"></span>'+esc(m.name)+'</span>'+
+    '<input type="password" autocomplete="off" data-key="'+m.id+'" placeholder="'+esc(m.keyLabel)+(ready?' — محفوظ، اكتب جديد للتغيير':'')+'">'+
+    (m.api==='telegram'
+      ?'<input inputmode="numeric" data-chat="'+m.id+'" placeholder="Chat ID اللي الرسالة تروحله" value="'+esc(k.chatId||'')+'">'
+      :'<input data-model="'+m.id+'" placeholder="الموديل" value="'+esc(k.model||m.model)+'">')+
+    '<div class="acts"><button class="primary" data-savekey="'+m.id+'">احفظ</button>'+
+    (ready?'<button data-delkey="'+m.id+'">امسح المفتاح</button>':'')+
+    '<a href="'+m.keyUrl+'" target="_blank" rel="noopener">هات مفتاح</a></div>'+
+    '<div class="st">'+(ready?'جاهز — الإرسال والرد من هنا على طول':'لسه محتاج مفتاح مرة واحدة')+'</div></div>';
   }).join('');
-  $('loginList').querySelectorAll('[data-login-open]').forEach(b=>b.onclick=()=>{
-    const m=member(b.dataset.loginOpen);const win=openLogin(m);
-    toast(win?'اتفتحت صفحة '+m.name+' — سجّل دخولك هناك وبعدها علّم هنا':'المتصفح منع النافذة — اسمح بالنوافذ المنبثقة لبرامجي');
+  $('keyList').querySelectorAll('[data-savekey]').forEach(b=>b.onclick=()=>{
+    const m=member(b.dataset.savekey);const row=b.closest('.keyrow');
+    const key=row.querySelector('[data-key]').value.trim();
+    const cur=keyState[m.id]||{};
+    if(key)cur.key=key;
+    if(m.api==='telegram'){cur.chatId=row.querySelector('[data-chat]').value.trim();}
+    else{cur.model=row.querySelector('[data-model]').value.trim()||m.model;}
+    keyState[m.id]=cur;saveKeys();renderKeys();
+    toast(hasKey(m)?'مفتاح '+m.name+' اتحفظ على الجهاز':'لسه ناقص بيانات '+m.name);
   });
-  $('loginList').querySelectorAll('[data-login-toggle]').forEach(b=>b.onclick=()=>{
-    const id=b.dataset.loginToggle;
-    if(loginState[id]&&loginState[id].logged)delete loginState[id];
-    else loginState[id]={logged:true,ts:Date.now()};
-    saveLogin();renderLogin();renderMembers();
+  $('keyList').querySelectorAll('[data-delkey]').forEach(b=>b.onclick=()=>{
+    delete keyState[b.dataset.delkey];saveKeys();renderKeys();toast('المفتاح اتمسح من الجهاز');
   });
 }
-$('openAllLoginBtn').onclick=()=>{
-  let opened=0;MEMBERS.forEach(m=>{if(openLogin(m))opened++;});
-  toast(opened===MEMBERS.length?'اتفتحت صفحات الكل للتسجيل':'اتفتح '+opened+' من '+MEMBERS.length+' — اسمح بالنوافذ المنبثقة لبرامجي ودوس تاني');
-};
 function renderMembers(){
   $('members').innerHTML='<button type="button" class="chip'+(selected.size===MEMBERS.length?' on':'')+'" data-all="1">الكل</button>'+
    MEMBERS.map(m=>'<button type="button" class="chip'+(selected.has(m.id)?' on':'')+'" data-id="'+m.id+'">'+esc(m.name)+'</button>').join('');
@@ -206,9 +205,9 @@ function render(){
     const mem=member(m.to)||{name:m.to};
     return '<article class="msg"><div class="top"><span class="who">'+esc(mem.name)+'</span>'+
     '<span class="badge type">'+esc(m.kind)+' · '+esc(m.prio)+'</span>'+
-    (m.reply?'<span class="badge done">رد</span>':(m.opened===false?'<span class="badge wait">ما اتفتحتش</span>':'<span class="badge wait">منتظر رد</span>'))+'</div>'+
+    (m.reply?'<span class="badge done">رد</span>':(m.error?'<span class="badge wait">ما وصلتش</span>':(m.sending?'<span class="badge wait">بيبعت</span>':'<span class="badge wait">منتظر رد</span>')))+'</div>'+
     '<div class="body">'+esc(m.text)+'</div>'+
-     '<div class="meta">'+(m.opened===false?'محاولة الإرسال ':'اتبعتت ')+fmtTime(m.ts)+(m.reply?' · الرد '+fmtTime(m.replyTs):' · '+waited(m.ts))+'</div>'+
+     '<div class="meta">'+(m.error?'ما وصلتش: '+esc(m.error)+' · ':'اتبعتت ')+fmtTime(m.ts)+(m.reply?' · الرد '+fmtTime(m.replyTs):' · '+waited(m.ts))+'</div>'+
     (m.reply?'<div class="reply">'+esc(m.reply)+'</div>':'')+
     '<div class="actions">'+
     (m.reply?'':'<button class="primary" data-act="reply" data-id="'+m.id+'">الصق الرد</button>')+
@@ -220,45 +219,94 @@ function render(){
     const m=msgs.find(x=>x.id===b.dataset.id);if(!m)return;
     if(b.dataset.act==='del'){if(confirm('تحذف الرسالة دي من السجل؟')){msgs=msgs.filter(x=>x.id!==m.id);save();render();}}
     if(b.dataset.act==='copy'){navigator.clipboard.writeText(m.full).then(()=>toast('الرسالة اتنسخت'));}
-    if(b.dataset.act==='resend'){openChannel(member(m.to),m.full);}
+    if(b.dataset.act==='resend'){sendRecords([m]);}
     if(b.dataset.act==='reply'){
       const r=prompt('الصق رد '+ (member(m.to)||{}).name +' هنا:');
       if(r&&r.trim()){m.reply=r.trim();m.replyTs=Date.now();save();render();toast('الرد اتسجل');}
     }
   });
 }
-let lastBatch=[];
-function openOne(rec){
-  const m=member(rec.to);if(!m)return false;
-  const win=window.open(sendLink(m,rec.full),'comm-'+m.id);
-  rec.opened=!!win;
-  return rec.opened;
+async function apiError(res){
+  let t='';try{t=await res.text()}catch(e){}
+  let msg=t.slice(0,180);
+  try{const j=JSON.parse(t);msg=(j.error&&(j.error.message||j.error))||j.message||msg}catch(e){}
+  return 'غلط '+res.status+(msg?': '+msg:'');
 }
-function openAll(records){
-  if(records.length&&navigator.clipboard)navigator.clipboard.writeText(records[0].full).catch(()=>{});
-  records.forEach(openOne);
-  save();render();renderResult(records);
-  const opened=records.filter(r=>r.opened).length;
-  toast(opened===records.length?'اتفتحت قنوات الكل ('+opened+'/'+records.length+')':'اتفتح '+opened+' من '+records.length+' — اسمح بالنوافذ المنبثقة ودوس افتح اللي ما اتفتحوش');
-  return opened;
+async function sendDirect(rec){
+  const m=member(rec.to);const k=keyState[m.id]||{};
+  if(!hasKey(m))throw new Error('محتاج مفتاح إرسال مباشر مرة واحدة من فوق');
+  const model=k.model||m.model;
+  let res,data,reply='';
+  try{
+    if(m.api==='telegram'){
+      res=await fetch('https://api.telegram.org/bot'+k.key+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:k.chatId,text:rec.full})});
+      data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok)throw new Error('تيليجرام رفض: '+((data&&data.description)||res.status));
+      return ''; // الرد ييجي بزر شيّك الردود
+    }
+    if(m.api==='anthropic'){
+      res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:2048,messages:[{role:'user',content:rec.full}]})});
+      if(!res.ok)throw new Error(await apiError(res));
+      data=await res.json();reply=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
+    }else if(m.api==='gemini'){
+      res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(k.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:rec.full}]}]})});
+      if(!res.ok)throw new Error(await apiError(res));
+      data=await res.json();reply=(((data.candidates||[])[0]||{}).content||{}).parts?.map(p=>p.text||'').join('\n')||'';
+    }else{
+      const urls={openai:'https://api.openai.com/v1/chat/completions',deepseek:'https://api.deepseek.com/chat/completions',kimi:'https://api.moonshot.ai/v1/chat/completions',qwen:'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',perplexity:'https://api.perplexity.ai/chat/completions'};
+      res=await fetch(urls[m.api],{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k.key},body:JSON.stringify({model:model,messages:[{role:'user',content:rec.full}]})});
+      if(!res.ok)throw new Error(await apiError(res));
+      data=await res.json();reply=(((data.choices||[])[0]||{}).message||{}).content||'';
+    }
+  }catch(e){
+    if(e instanceof TypeError)throw new Error('الشبكة أو المتصفح منع الاتصال بـAPI '+m.name+' — شيّك النت والمفتاح');
+    throw e;
+  }
+  if(!reply.trim())throw new Error(m.name+' رد من غير نص');
+  return reply.trim();
+}
+async function checkTelegramReplies(){
+  const k=keyState.instinct||{};if(!hasKey(member('instinct')))return toast('حط توكن البوت والـChat ID الأول');
+  try{
+    const res=await fetch('https://api.telegram.org/bot'+k.key+'/getUpdates?offset='+(k.offset||0));
+    const data=await res.json();
+    if(!data.ok)throw new Error(data.description||res.status);
+    let found=0;
+    (data.result||[]).forEach(u=>{
+      k.offset=u.update_id+1;
+      const msg=u.message;if(!msg||!msg.text||String(msg.chat.id)!==String(k.chatId))return;
+      const rec=msgs.find(x=>x.to==='instinct'&&!x.reply&&x.sent);
+      if(rec){rec.reply=msg.text;rec.replyTs=(msg.date||Date.now()/1000)*1000;found++;}
+    });
+    keyState.instinct=k;saveKeys();save();render();
+    toast(found?'وصل '+found+' رد من تيليجرام':'مفيش رد جديد من تيليجرام لسه');
+  }catch(e){toast('ما قدرناش نشيّك تيليجرام: '+e.message)}
 }
 function renderResult(records){
-  lastBatch=records;
   $('resultCard').hidden=false;
   $('result').innerHTML=records.map(rec=>{
     const m=member(rec.to);
-    return '<div class="item"><span class="nm">'+esc(m.name)+'</span><span class="st">'+(m.channel==='telegram'?'تيليجرام':(m.promptUrl?'رسالة جاهزة':'شات مباشر — الرسالة منسوخة'))+'</span><span class="'+(rec.opened?'ok':'blocked')+'">'+(rec.opened?'اتفتحت':'ما اتفتحتش')+'</span></div>';
+    const st=rec.reply?'<span class="ok">وصل ورد</span>':(rec.error?'<span class="blocked">ما وصلتش</span>':(rec.sent?'<span class="ok">وصل — منتظر رد</span>':'<span class="st">بيبعت…</span>'));
+    return '<div class="item"><span class="nm">'+esc(m.name)+'</span><span class="st">'+(rec.error?esc(rec.error):'إرسال مباشر')+'</span>'+st+'</div>';
   }).join('');
-  $('retryBlockedBtn').hidden=!records.some(r=>!r.opened);
   $('resultCard').scrollIntoView({behavior:'smooth'});
 }
-$('retryBlockedBtn').onclick=()=>openAll(lastBatch.filter(r=>!r.opened));
-function openChannel(m,full){
-  if(!m)return;
-  if(navigator.clipboard)navigator.clipboard.writeText(full).catch(()=>{});
-  window.open(sendLink(m,full),'comm-'+m.id);
+async function sendRecords(records){
+  records.forEach(r=>{r.sending=true;r.error='';});
+  save();render();renderResult(records);
+  await Promise.all(records.map(async rec=>{
+    try{
+      const reply=await sendDirect(rec);
+      rec.sent=true;rec.ts=Date.now();
+      if(reply){rec.reply=reply;rec.replyTs=Date.now();}
+    }catch(e){rec.sent=false;rec.error=e.message;}
+    rec.sending=false;save();render();renderResult(records);
+  }));
+  const ok=records.filter(r=>r.sent).length;
+  toast(ok===records.length?'وصلت للكل ('+ok+'/'+records.length+')':'وصلت '+ok+' من '+records.length+' — شوف سبب اللي ما وصلش');
+  return ok;
 }
-$('sendBtn').onclick=()=>{
+$('sendBtn').onclick=async()=>{
   const text=$('text').value.trim();
   if(!selected.size)return toast('اختار عضو الأول');
   if(!text)return toast('اكتب المطلوب الأول');
@@ -266,14 +314,16 @@ $('sendBtn').onclick=()=>{
   const full=buildText(targets,$('kind').value,$('prio').value,text,$('due').value);
   const stamp=Date.now();
   const created=targets.map(m=>{
-    const rec={id:stamp+'-'+m.id,to:m.id,kind:$('kind').value,prio:$('prio').value,text:text,full:full,ts:stamp,reply:'',replyTs:0,sent:false,opened:false};
+    const rec={id:stamp+'-'+m.id,to:m.id,kind:$('kind').value,prio:$('prio').value,text:text,full:full,ts:stamp,reply:'',replyTs:0,sent:false,error:''};
     msgs.unshift(rec);return rec;
   });
-  const opened=openAll(created);
-  created.forEach(r=>r.sent=!!r.opened);save();render();renderResult(created);
-  if(opened){$('text').value='';$('due').value='';}
+  $('sendBtn').disabled=true;
+  const ok=await sendRecords(created);
+  $('sendBtn').disabled=false;
+  if(ok){$('text').value='';$('due').value='';}
 };
 $('filter').onchange=render;
+$('tgBtn').onclick=checkTelegramReplies;
 $('summaryBtn').onclick=()=>{
   const wait=msgs.filter(m=>!m.reply),done=msgs.filter(m=>m.reply);
   let s='ملخص غرفة التواصل\nمنتظر رد ('+wait.length+'):\n'+(wait.map(m=>'- '+(member(m.to)||{}).name+': '+m.text.slice(0,80)+' ('+waited(m.ts)+')').join('\n')||'مفيش')+
@@ -290,7 +340,7 @@ $('importFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{try{const d=JSON.parse(t);if(Array.isArray(d)){msgs=d;save();render();toast('السجل اتستورد');}}catch(_){toast('الملف مش سجل صالح');}});
 };
-renderLogin();renderMembers();render();
+renderKeys();renderMembers();render();
 setInterval(render,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
