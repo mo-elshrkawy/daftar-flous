@@ -166,13 +166,58 @@ details.fold summary{padding:8px 2px}
 header p{white-space:nowrap;font-size:12.5px}
 .chat .empty{padding:18px 8px}.chat .examples .chip{padding:8px 14px;min-height:40px;font-size:13.5px}
 #groupCard details.fold summary{font-size:14px;padding:6px 2px;min-height:38px}
+
+/* ===== تصميم المصمم أ: خيط المحادثة v9 ===== */
+body{background:#0A1626;max-width:640px}
+header.appbar{padding:0 16px;height:60px;align-items:center;justify-content:space-between;border-bottom:1px solid #16283D;flex:0 0 auto}
+.bartitle{display:flex;align-items:center;gap:10px}
+.bartitle .chev{font-size:24px;line-height:1;color:#fff;font-weight:400;display:inline-block;transform:scaleX(-1)}
+header.appbar h1{font-size:19px;font-weight:700}
+.barlink{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;min-height:44px;padding:8px 2px;cursor:pointer}
+.tabs{display:none}
+body.menu .tabs{display:flex;margin:10px 12px 0}
+.counts{display:none}
+#installBtn{margin:10px 12px 0!important;width:calc(100% - 24px)}
+[data-panel]{margin:0}
+[data-panel]:not(#groupCard){margin:12px}
+#groupCard.on{padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+#groupCard .ghead,#groupSel,#groupCard label[for=groupSel],.gmembers,.gtasks,#groupCard details.fold,.instinctrow{display:none}
+body.menu #groupCard .ghead{display:flex;padding:12px 16px 0}
+body.menu #groupSel{display:block;width:calc(100% - 32px);margin:10px 16px 0}
+body.menu .gmembers{display:flex;padding:10px 16px 2px}
+body.menu .gtasks{display:flex;padding:0 16px}
+body.menu #groupCard details.fold{display:block;margin:6px 16px}
+body.menu .instinctrow{display:flex;margin:8px 16px}
+.chat{background:transparent;background-image:none;border-radius:0;padding:22px 16px 16px;gap:18px}
+.daysep{background:none;border:0;padding:0;font-size:12px}
+.bubble.system{font-size:12.5px;padding:0 24px}
+.ownwrap{align-self:flex-end;max-width:80%;display:flex;flex-direction:column}
+.bubble.owner{max-width:100%;background:var(--teal);border:0;border-radius:14px;color:#05241E;padding:12px 16px;box-shadow:none}
+.ownmeta{color:var(--mut);font-size:12.5px;margin-top:6px;display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.ownmeta .ticks{color:var(--mut)}
+.mwrap{align-self:flex-start;max-width:86%}
+.mwrap .who{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;margin-bottom:7px}
+.mwrap .who .av{width:30px;height:30px;border-radius:8px;background:#1D334D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:0 0 auto}
+.mwrap .who .phase{color:var(--mut);font-size:12px;font-weight:400}
+.mwrap .bubble{max-width:100%;background:#16283D;border:0;border-radius:14px;padding:12px 16px;box-shadow:none}
+.bubble .txt{font-size:15.5px;line-height:1.75}
+.bubble .meta{justify-content:flex-end;color:var(--mut)}
+.errline{color:var(--pink);font-size:15px;line-height:1.7}
+.decision{margin:0 16px 12px}
+.composer{margin:0;background:#12263F;border:0;border-top:1px solid #1D334D;border-radius:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.composer .to{display:block;color:var(--mut);font-size:13px;margin:0 2px 9px;background:none;border:0;font-family:inherit;padding:4px 0;min-height:28px;cursor:pointer;text-align:start}
+.composer .crow{gap:10px;align-items:center}
+.composer textarea{background:#0A1626;border:1px solid #2A4A6B;border-radius:10px;min-height:50px;padding:13px 14px}
+.composer textarea:focus{outline:2px solid var(--teal);outline-offset:0}
+#gSendBtn{width:52px;height:52px;min-height:52px;border-radius:10px;padding:0;font-size:22px;line-height:1}
+.composer .note{display:none}
+body.menu .composer .note{display:block}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo" aria-hidden="true">Ai</div>
-  <div><h1>Ai</h1><p>يقسموا الشغل، يراجعوا بعض، وإنت تقرر</p></div>
-  <span class="online" id="onlineState">● الفريق</span>
+<header class="appbar">
+  <div class="bartitle"><span class="chev" aria-hidden="true">›</span><h1 id="barTitle">جروب الفريق</h1></div>
+  <button type="button" class="barlink" id="menuBtn" aria-expanded="false">الأقسام</button>
 </header>
 
 <button id="installBtn" class="btn" style="display:none;margin:0 0 14px">ثبّت Ai على الشاشة الرئيسية</button>
@@ -227,10 +272,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     <div><label for="gLead">القائد</label><select id="gLead"></select></div>
   </div></details>
   <div class="composer">
-    <label for="gText">الشغل المطلوب من الجروب</label>
+    <button type="button" class="to" id="gTo">إلى: كل الفريق</button>
     <div class="crow">
-      <textarea id="gText" rows="1" placeholder="اكتب الشغل للجروب…"></textarea>
-      <button class="btn" id="gSendBtn">ابعت</button>
+      <textarea id="gText" rows="1" placeholder="اكتب رسالة للفريق" aria-label="اكتب رسالة للفريق"></textarea>
+      <button class="btn" id="gSendBtn" aria-label="ابعت">←</button>
     </div>
     <p class="note" id="gCost"></p>
   </div>
@@ -793,10 +838,12 @@ function renderGroup(){
     const day=new Date(msg.ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
     const sep=day!==lastDay?'<div class="daysep">'+esc(day)+'</div>':'';lastDay=day;
     if(msg.from==='system')return sep+'<div class="bubble system">'+esc(msg.text)+'</div>';
-    if(msg.from==='owner')return sep+'<div class="bubble owner"><div class="who">إنت <span class="role">صاحب القرار</span></div><div class="txt">'+esc(msg.text)+'</div><div class="meta"><button class="copybtn" data-copymsg="'+idx+'">انسخ</button>'+esc(fmtTime(msg.ts))+'<span class="ticks">✓✓</span></div></div>';
+    if(msg.from==='owner')return sep+'<div class="ownwrap"><div class="bubble owner"><div class="txt">'+esc(msg.text)+'</div></div><div class="ownmeta"><button class="copybtn" data-copymsg="'+idx+'">انسخ</button>'+esc(new Date(msg.ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}))+'<span class="ticks">✓✓</span></div></div>';
     const m=member(msg.from)||{name:msg.from,role:''};
+    const who='<div class="who"><span class="av">'+esc(m.name[0])+'</span>'+esc(m.name)+(msg.phase?' <span class="phase">'+esc(msg.phase)+'</span>':'')+'</div>';
+    if(msg.status==='error')return sep+'<div class="mwrap">'+who+'<div class="errline">⊘ '+esc(msg.text||'')+'</div></div>';
     const body=msg.status==='waiting'?'<span class="typing" aria-label="بيكتب"><i></i><i></i><i></i></span>':'<div class="txt">'+esc(msg.text||'')+'</div>';
-    return sep+'<div class="bubble'+(msg.status==='error'?' err':'')+'"><div class="who"><span class="av" style="background:'+(COLORS[m.id]||'#9FB3C8')+'">'+esc(m.name[0])+'</span>'+esc(m.name)+' <span class="role">'+esc(m.role)+(msg.phase?' · '+esc(msg.phase):'')+'</span></div>'+body+'<div class="meta">'+(msg.status==='waiting'?'<span>منتظر رد</span>':'<button class="copybtn" data-copymsg="'+idx+'">انسخ</button>')+esc(fmtTime(msg.ts))+'</div></div>';
+    return sep+'<div class="mwrap">'+who+'<div class="bubble">'+body+'<div class="meta">'+(msg.status==='waiting'?'<span>منتظر رد</span>':'<button class="copybtn" data-copymsg="'+idx+'">انسخ</button>')+esc(new Date(msg.ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}))+'</div></div></div>';
   }).join('')
   :'<div class="empty">ده جروب فريقك. اكتب الشغل تحت، والقائد هيوزعه، وكل واحد ينفذ جزئه، وبعدها يراجعوا بعض والقرار يرجعلك.<div class="examples" style="margin-top:12px"><button class="chip" data-ex="راجعوا خطة شغل بكرة وقسموها بينكم، وكل واحد يقول تسليمه إيه">خطة بكرة</button><button class="chip" data-ex="عاوز رأيكم في فكرة جديدة، كل واحد من تخصصه، وبعدها قرار واحد">رأي في فكرة</button><button class="chip" data-ex="@Claude راجع شكل واجهة التطبيق وقول أهم 3 تعديلات">منشن المصمم</button></div></div>';
   chat.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('gText').value=b.dataset.ex;$('gText').focus();});
@@ -827,6 +874,7 @@ function renderGroup(){
   if(parts.some(m=>m.id===leadCur))leadSel.value=leadCur;
   else if(parts.some(m=>m.id==='claude'))leadSel.value='claude';
   $('gCost').textContent=gCostText();
+  const _to=$('gTo');if(_to){const _p=MEMBERS.filter(m=>gSelected.has(m.id));_to.textContent='إلى: '+(gSelected.size===MEMBERS.length?'كل الفريق':_p.map(m=>m.name).join('، '))+' · جاهز '+readyMembers(_p).length+' من '+_p.length;}
   $('gSendBtn').disabled=gBusy;
 }
 function groupContext(g){
@@ -999,6 +1047,21 @@ const gta=$('gText');
 function gAuto(){gta.style.height='auto';gta.style.height=Math.min(gta.scrollHeight,120)+'px';}
 gta.addEventListener('input',gAuto);
 gta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendGroup();}});
+
+/* ===== قائمة الأقسام: الشات هو الشاشة، والباقي ورا زرار واحد ===== */
+(function(){
+  const titles={group:'جروب الفريق',send:'رسالة',compare:'مقارنة الردود',follow:'المتابعة',keys:'الاتصال'};
+  const btn=$('menuBtn');
+  function setMenu(open){document.body.classList.toggle('menu',open);btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'اقفل':'الأقسام';}
+  btn.onclick=()=>setMenu(!document.body.classList.contains('menu'));
+  const to=$('gTo');if(to)to.onclick=()=>setMenu(true);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+    $('barTitle').textContent=titles[b.dataset.tab]||'جروب الفريق';
+    if(b.dataset.tab!=='group')setMenu(false);
+  }));
+  const cur=document.querySelector('[data-tab].on');
+  if(cur)$('barTitle').textContent=titles[cur.dataset.tab]||'جروب الفريق';
+})();
 renderGroup();
 
 renderKeys();renderMembers();render();
