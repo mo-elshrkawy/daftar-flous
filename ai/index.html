@@ -11,9 +11,10 @@
 <meta name="application-name" content="Ai">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A1626">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https:; img-src 'self' data:; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://js.puter.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https:; img-src 'self' data:; manifest-src 'self'; frame-src https://*.puter.com; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
+<script src="https://js.puter.com/v2/"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +129,7 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
   <button type="button" data-tab="send">رسالة</button>
   <button type="button" data-tab="compare">مقارنة</button>
   <button type="button" data-tab="follow">متابعة</button>
-  <button type="button" data-tab="keys">مفاتيح</button>
+  <button type="button" data-tab="keys">الاتصال</button>
 </nav>
 <p class="counts">منتظر رد <b id="stWait">0</b> · ردّوا <b id="stDone">0</b> · الكل <b id="stAll">0</b></p>
 <script>
@@ -174,15 +175,17 @@ document.addEventListener('DOMContentLoaded',()=>{
     <button class="btn2" id="gExportBtn" style="margin:0;border-radius:12px">صدّر الجروب</button>
     <button class="btn2" id="gRecapBtn" style="margin:0;border-radius:12px">انسخ الملخص والقرارات</button>
   </div>
-  <p class="note">توزيع ← تنفيذ ← مراجعة ← قرارك (بحد أقصى 3 جولات). اللي مالوش مفتاح مش هيشارك.</p>
+  <p class="note">توزيع ← تنفيذ ← مراجعة ← قرارك (بحد أقصى 3 جولات). سجّل دخول مرة واحدة من تبويب «الاتصال» والكل يشتغل من غير مفاتيح.</p>
 </section>
 
 <section class="card" data-panel="keys">
-  <h2>المفاتيح</h2>
-  <p class="note" style="margin-top:0">مفتاح كل عضو مرة واحدة، على جهازك بس. اللي مالوش مفتاح مش هيتبعتله.</p>
+  <h2>الاتصال من غير مفاتيح</h2>
+  <div class="lockbox" id="puterBox"></div>
+  <p class="note">دي موديلات الأعضاء (Claude وGemini وChatGPT وQwen وKimi وDeepSeek وPerplexity) مش حسابات شاتهم ولا ذاكرتها. الاستخدام بيتحسب على حساب Puter بتاعك، وفيه رصيد مجاني للحساب. Instinct بس لسه ببوت تيليجرام.</p>
+  <details class="fold"><summary>الطريقة القديمة بالمفاتيح (احتياطي، اختياري)</summary>
   <div class="lockbox" id="lockBox"></div>
   <div id="keyList"></div>
-  <p class="note" id="keySummary"></p>
+  <p class="note" id="keySummary"></p></details>
 </section>
 
 <section class="card" data-panel="send">
@@ -255,13 +258,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script>
 const MEMBERS=[
  {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',api:'telegram',keyLabel:'توكن بوت تيليجرام',keyUrl:'https://t.me/BotFather'},
- {id:'claude',name:'Claude',role:'عضو التصميم',api:'anthropic',model:'claude-sonnet-4-5',keyLabel:'مفتاح Claude API',keyUrl:'https://console.anthropic.com/settings/keys'},
- {id:'helium',name:'Helium',role:'مراجعة الحلقات',api:'gemini',model:'gemini-2.5-flash',keyLabel:'مفتاح Gemini API',keyUrl:'https://aistudio.google.com/apikey'},
- {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',api:'openai',model:'gpt-4o-mini',keyLabel:'مفتاح OpenAI API',keyUrl:'https://platform.openai.com/api-keys'},
- {id:'qwen',name:'Qwen',role:'عضو فريق',api:'qwen',model:'qwen-plus',keyLabel:'مفتاح Qwen API',keyUrl:'https://bailian.console.alibabacloud.com/'},
- {id:'kimi',name:'Kimi',role:'عضو فريق',api:'kimi',model:'moonshot-v1-8k',keyLabel:'مفتاح Kimi API',keyUrl:'https://platform.moonshot.ai/console/api-keys'},
- {id:'deepseek',name:'DeepSeek',role:'عضو فريق',api:'deepseek',model:'deepseek-chat',keyLabel:'مفتاح DeepSeek API',keyUrl:'https://platform.deepseek.com/api_keys'},
- {id:'perplexity',name:'Perplexity',role:'بحث',api:'perplexity',model:'sonar',keyLabel:'مفتاح Perplexity API',keyUrl:'https://www.perplexity.ai/settings/api'}
+ {id:'claude',name:'Claude',role:'عضو التصميم',api:'anthropic',model:'claude-sonnet-4-5',puterModel:'anthropic/claude-opus-5-5',keyLabel:'مفتاح Claude API',keyUrl:'https://console.anthropic.com/settings/keys'},
+ {id:'helium',name:'Helium',role:'مراجعة الحلقات',api:'gemini',model:'gemini-2.5-flash',puterModel:'google/gemini-3.8-flash',keyLabel:'مفتاح Gemini API',keyUrl:'https://aistudio.google.com/apikey'},
+ {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',api:'openai',model:'gpt-4o-mini',puterModel:'openai/gpt-5.5',keyLabel:'مفتاح OpenAI API',keyUrl:'https://platform.openai.com/api-keys'},
+ {id:'qwen',name:'Qwen',role:'عضو فريق',api:'qwen',model:'qwen-plus',puterModel:'qwen/qwen4-max',keyLabel:'مفتاح Qwen API',keyUrl:'https://bailian.console.alibabacloud.com/'},
+ {id:'kimi',name:'Kimi',role:'عضو فريق',api:'kimi',model:'moonshot-v1-8k',puterModel:'moonshotai/kimi-k3',keyLabel:'مفتاح Kimi API',keyUrl:'https://platform.moonshot.ai/console/api-keys'},
+ {id:'deepseek',name:'DeepSeek',role:'عضو فريق',api:'deepseek',model:'deepseek-chat',puterModel:'deepseek/deepseek-v4-pro',keyLabel:'مفتاح DeepSeek API',keyUrl:'https://platform.deepseek.com/api_keys'},
+ {id:'perplexity',name:'Perplexity',role:'بحث',api:'perplexity',model:'sonar',puterModel:'perplexity/sonar',keyLabel:'مفتاح Perplexity API',keyUrl:'https://www.perplexity.ai/settings/api'}
 ];
 const KEY='baramji-comm-v1';
 const KEYS_KEY='baramji-comm-keys-v1';
@@ -284,6 +287,20 @@ async function saveKeys(){
   }else if(!keysLocked){localStorage.setItem(KEYS_KEY,JSON.stringify(keyState));}
 }
 function hasKey(m){const k=keyState[m.id]||{};return m.api==='telegram'?!!(k.key&&k.chatId):!!k.key}
+let puterIn=false;
+function puterReady(){try{return !!(window.puter&&puter.auth&&puter.auth.isSignedIn())}catch(e){return false}}
+function isReady(m){return m.api==='telegram'?hasKey(m):(puterIn||hasKey(m))}
+function renderPuter(){
+  const box=$('puterBox');if(!box)return;
+  puterIn=puterReady();
+  if(!window.puter){box.innerHTML='<b>الاتصال لسه بيحمّل</b><div class="note">شيّك النت وافتح الصفحة تاني.</div>';return;}
+  box.innerHTML=puterIn
+   ?'<b><span class="dot on"></span>متصل — الكل جاهز من غير مفاتيح</b><div class="note">Claude وHelium وChatGPT وQwen وKimi وDeepSeek وPerplexity بيردوا من هنا على طول.</div><div class="acts"><button id="puterOutBtn">سجّل خروج</button></div>'
+   :'<b><span class="dot"></span>سجّل دخول مرة واحدة بس</b><div class="note">حساب Puter واحد يشغّل كل الأعضاء، من غير ما تكتب أو تحفظ أي مفتاح.</div><div class="acts"><button class="primary" id="puterInBtn">سجّل دخول ووصّل الكل</button></div>';
+  const inBtn=$('puterInBtn'),outBtn=$('puterOutBtn');
+  if(inBtn)inBtn.onclick=async()=>{try{await puter.auth.signIn();puterIn=puterReady();renderKeys();toast(puterIn?'اتصلت — الكل جاهز من غير مفاتيح':'تسجيل الدخول ما كملش');}catch(e){toast('تسجيل الدخول ما كملش — حاول تاني');}};
+  if(outBtn)outBtn.onclick=async()=>{try{await puter.auth.signOut();}catch(e){}puterIn=false;renderKeys();toast('سجلت خروج');};
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let selected=new Set(['instinct']);
 let msgs=[];try{msgs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){msgs=[]}
@@ -347,6 +364,7 @@ async function testKey(m){
   }catch(e){toast('ما قدرناش نوصل لـ'+m.name+' — شيّك النت');}
 }
 function renderKeys(){
+  renderPuter();
   renderLock();
   const done=MEMBERS.filter(hasKey).length;
   $('keySummary').textContent='جاهز للإرسال المباشر: '+done+' من '+MEMBERS.length+'. المفاتيح محفوظة على الجهاز ده بس.';
@@ -459,8 +477,23 @@ async function apiError(res){
 }
 async function sendDirect(rec){
   const m=member(rec.to);const k=keyState[m.id]||{};
-  if(keysLocked)throw new Error('المفاتيح مقفولة — افتحها بكلمة السر من فوق');
-  if(!hasKey(m))throw new Error('محتاج مفتاح إرسال مباشر مرة واحدة من فوق');
+  if(m.puterModel&&puterReady()){
+    puterIn=true;
+    try{
+      const r=await puter.ai.chat(rec.full,{model:m.puterModel});
+      let reply='';
+      if(typeof r==='string')reply=r;
+      else if(r&&r.message){const c=r.message.content;reply=Array.isArray(c)?c.map(x=>x.text||x.content||'').join('\n'):String(c||'');}
+      else if(r&&r.text)reply=r.text;
+      if(!reply.trim())throw new Error(m.name+' رد من غير نص');
+      return reply.trim();
+    }catch(e){
+      if(!hasKey(m))throw new Error('ما وصلتش لـ'+m.name+' عن طريق Puter: '+(e.message||e)+' — شيّك رصيد حساب Puter أو سجل دخول تاني من تبويب الاتصال');
+      /* لو فيه مفتاح قديم، كمّل بيه تحت */
+    }
+  }
+  if(keysLocked&&!m.puterModel)throw new Error('المفاتيح مقفولة — افتحها بكلمة السر من تبويب الاتصال');
+  if(!hasKey(m))throw new Error(m.api==='telegram'?'Instinct محتاج توكن بوت تيليجرام والـChat ID من تبويب الاتصال':'سجّل دخول مرة واحدة من تبويب «الاتصال» و'+m.name+' هيشتغل من غير مفتاح');
   const model=k.model||m.model;
   let res,data,reply='';
   try{
@@ -642,7 +675,7 @@ function gBubble(g,from,phase,text,status){
   g.messages.push(msg);saveGroups();renderGroup();return msg;
 }
 function gUpdate(g,msg,text,status){msg.text=text;msg.status=status||'';msg.ts=Date.now();saveGroups();renderGroup();}
-function readyMembers(list){return list.filter(m=>hasKey(m))}
+function readyMembers(list){return list.filter(m=>isReady(m))}
 function mentioned(text){
   const found=MEMBERS.filter(m=>new RegExp('@'+m.name,'i').test(text));
   return found;
@@ -655,7 +688,7 @@ function gCostText(){
   else if(mode==='all')n=ready?ready+1:0;
   else if(mode==='pair')n=Math.min(ready,2)?4:0;
   else n=ready;
-  return 'جاهز بمفتاح: '+ready+' من '+parts.length+' مختارين. الإرسال ده هيعمل حوالي '+n+' رسالة API على حساباتك، فاختار اللي محتاجهم بس لو عاوز توفر.';
+  return 'جاهز: '+ready+' من '+parts.length+' مختارين. الإرسال ده هيعمل حوالي '+n+' رسالة على حساب Puter، فاختار اللي محتاجهم بس لو عاوز توفر الرصيد.';
 }
 function renderGroup(){
   const sel=$('groupSel');if(!sel)return;
@@ -665,7 +698,7 @@ function renderGroup(){
   sel.value=groups.some(x=>x.id===cur)?cur:g.id;curGroupId=sel.value;
   const gg=curGroup();
   $('groupMembers').innerHTML=MEMBERS.filter(m=>gSelected.has(m.id)).map(m=>
-    '<div class="gmem"><div class="av" style="background:'+COLORS[m.id]+'">'+esc(m.name[0])+'</div><span>'+esc(m.name)+'<br>'+esc(m.role)+'<br>'+(hasKey(m)?'جاهز':'محتاج مفتاح')+'</span></div>').join('')
+    '<div class="gmem"><div class="av" style="background:'+COLORS[m.id]+'">'+esc(m.name[0])+'</div><span>'+esc(m.name)+'<br>'+esc(m.role)+'<br>'+(isReady(m)?'جاهز':'مش متصل')+'</span></div>').join('')
     ||'<div class="empty">اختار أعضاء الجروب من تحت</div>';
   $('groupTasks').innerHTML=(gg.tasks||[]).map(t=>
     '<span class="task '+esc(t.status)+'">'+esc((member(t.memberId)||{}).name||t.memberId)+': '+esc(t.title)+' — '+(t.status==='done'?'خلص':t.status==='failed'?'وقف':'شغال')+'</span>').join('');
@@ -744,7 +777,7 @@ async function moreRound(g){
   if(d.round>=3)return toast('وصلنا حد 3 جولات — اعتمد أو ابدأ شغل جديد');
   const note=prompt('إيه اللي لسه مش مقنعك؟ (اختياري)')||'';
   const parts=readyMembers(MEMBERS.filter(m=>gSelected.has(m.id)));
-  if(!parts.length)return toast('مفيش عضو جاهز بمفتاح');
+  if(!parts.length)return toast('مفيش عضو متصل — سجّل دخول من تبويب الاتصال');
   const lead=member($('gLead').value)||parts[0];
   gBusy=true;renderGroup();
   const batch=Date.now();
@@ -765,12 +798,11 @@ async function sendGroup(){
   const ment=mentioned(job);
   if(mode==='mention'||ment.length)parts=ment.length?ment:parts;
   if(!parts.length)return toast('اختار أعضاء الجروب أو اكتب @الاسم');
-  if(keysLocked)return toast('المفاتيح مقفولة — افتحها بكلمة السر من تحت');
-  const ready=readyMembers(parts),notReady=parts.filter(m=>!hasKey(m));
+    const ready=readyMembers(parts),notReady=parts.filter(m=>!isReady(m));
   gBusy=true;g.decision=null;g.tasks=[];
   gBubble(g,'owner','',job);
-  if(notReady.length)gBubble(g,'system','',notReady.map(m=>m.name).join('، ')+' مش هيتبعتلهم: محتاجين مفتاح إرسال مباشر مرة واحدة من قسم المفاتيح تحت.');
-  if(!ready.length){gBusy=false;renderGroup();return toast('مفيش عضو جاهز بمفتاح لسه');}
+  if(notReady.length)gBubble(g,'system','',notReady.map(m=>m.name).join('، ')+' مش هيتبعتلهم: سجّل دخول مرة واحدة من تبويب «الاتصال» (وInstinct ببوت تيليجرام).');
+  if(!ready.length){gBusy=false;renderGroup();return toast('مفيش عضو متصل لسه — سجّل دخول من تبويب الاتصال');}
   const lead=ready.find(m=>m.id===$('gLead').value)||ready[0];
   const batch=Date.now();
   try{
