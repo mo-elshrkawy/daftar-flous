@@ -1,18 +1,33 @@
-// الدهب والعملة — الفتح ما يستناش الشبكة أبدًا: أي نسخة محفوظة تفتح فورًا،
-// والتحديث في الخلفية. الكاش القديم ما بيتمسحش عشان يفضل بديل جاهز.
+// الدهب والعملة — الصفحة من الشبكة الأول بحد ثانيتين عشان التحديث يوصل،
+// والمحفوظة بديل لو النت ضعيف. الكاش القديم بيتمسح عند تفعيل الجديد.
 // مهم: ارفع رقم C مع كل نسخة جديدة — ده اللي بيخلّي المتصفح يلاقي سيرفس وركر جديد
 // ويشغّل التحديث التلقائي عند المستخدم.
-const C='dahab-v60',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='dahab-v61',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(
- caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+ caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{cache:'reload'}).then(r=>{if(r&&r.ok)return c.put(u,r);}))))
+ .then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(
+ caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('dahab-')&&k!==C).map(k=>caches.delete(k))))
+ .then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const url=new URL(e.request.url);
  if(url.origin!==location.origin)return;
- /* كاش-first من غير أي سحب شبكة في الخلفية: الفتح التاني بياخد صفر طلبات. */
  e.respondWith((async()=>{
  const cache=await caches.open(C);
+ if(e.request.mode==='navigate'){
+  /* الصفحة نفسها: الشبكة الأول بحد ثانيتين عشان أي تحديث يوصل، والمحفوظة بديل لو النت ضعيف. */
+  try{
+   const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),2000))]);
+   if(r&&r.ok){cache.put('./index.html',r.clone()).catch(()=>{});return r;}
+   throw new Error('bad');
+  }catch(_){
+   const home=await cache.match('./index.html',{ignoreSearch:true});
+   if(home)return home;
+   return new Response(' الدهب والعملة النت ضعيف دلوقتي، افتح تاني ',{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}});
+  }
+ }
  const cached=await cache.match(e.request,{ignoreSearch:true});
  if(cached)return cached;
  try{

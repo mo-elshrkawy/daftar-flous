@@ -2183,11 +2183,11 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',function(){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
-   /* فحص تحديث واحد بس في أول فتحة في الجلسة — مفيش أي مؤقت ولا فحص متكرر. */
-   if(!sessionStorage.getItem('dahab-sw-checked')){
-     try{sessionStorage.setItem('dahab-sw-checked','1');}catch(e){}
-     reg.update().catch(function(){});
-   }
+   /* فحص تحديث عند كل فتح ورجوع للتطبيق — الجلسة الطويلة ما تحبسش النسخة القديمة. */
+   reg.update().catch(function(){});
+   document.addEventListener('visibilitychange',function(){
+     if(!document.hidden)reg.update().catch(function(){});
+   });
   }).catch(function(){});
  });
 }
