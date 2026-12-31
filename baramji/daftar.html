@@ -714,7 +714,7 @@ html.eco *,html.eco *:before,html.eco *:after{animation:none!important;transitio
     </section>
     <section class="screen" id="screen-nuqta"><div id="nuqta-content"></div></section>
     <section class="screen" id="screen-gold"><div id="gold-content"></div></section>
-    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٧</div></section>
+    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٨</div></section>
   </main>
 </div>
 
@@ -1532,7 +1532,7 @@ function renderNuqta(){
       </div>
     </section>
     <div class="section-head"><div><h2>كل شخص لوحده</h2><p>دوس على الاسم عشان تشوف معاملاته</p></div><button class="add-btn" data-add="gifts">+ نقطة</button></div>
-    ${(g.baselineReceived||g.baselineGiven) ? `<section class="card"><p class="plain-note" style="margin:0">المجاميع اللي فوق شاملة نقطة مستوردة: جاتلك ${fmt(g.baselineReceived)} مرة وطلعت ${fmt(g.baselineGiven)} مرة مع ${fmt(g.baselinePeople)} شخص، من غير سجلات فردية بالأسماء. أي نقطة جديدة تضيفها هتظهر تحت باسم صاحبها وتتجمع على المجاميع.</p><button class="secondary" data-nuqta-import style="margin-top:10px;width:100%">ضيف أسماء النقطة المستوردة</button></section>` : ""}
+    ${(g.baselineReceived||g.baselineGiven) ? `<section class="card"><p class="plain-note" style="margin:0">الأسماء مش هتظهر لوحدها: ملف الاستيراد كان فيه المجاميع بس (جاتلك ${fmt(g.baselineReceived)} مرة وطلعت ${fmt(g.baselineGiven)} مرة مع ${fmt(g.baselinePeople)} شخص) من غير أسماء. دوس الزر اللي تحت والصق الأسماء مرة واحدة، وهتظهر هنا تحت باسم كل شخص.</p><button class="submit" data-nuqta-import style="margin-top:10px;width:100%">ضيف أسماء النقطة المستوردة</button></section>` : ""}
     ${nuqtaGroups.length ? nuqtaGroups.map((grp,idx)=>{
       const open=openNuqtaPeople.has(grp.person);
       return `<section class="card plan-card ${open?"open":""}">
@@ -1576,24 +1576,28 @@ function renderNuqta(){
 
 function parseNuqtaNames(text){
   const rows=[],errors=[];
+  const REC=/جاتلي|جات\s*لي|جاتلك|استلمت|أخدت|اخدت|خدت|منه|ليّا|ليا|received/i;
+  const GIV=/طلعت\s*مني|طلعتلي|طلعت|اديت|أديت|عطيت|دفعت|ليه|عليّا|عليا|given/i;
   String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,i)=>{
-    const parts=line.split(/[,،|\t;]/).map(x=>x.trim()).filter(Boolean);
-    if(parts.length<3){errors.push(i+1);return;}
-    const person=parts[0];
-    const dirWord=parts[1].replace(/\s+/g,"");
-    const direction=/^(جاتلي|جاتلك|استلمت|منه|received|\+)$/i.test(dirWord)?"received"
-      :/^(طلعت|طلعتلي|اديت|عطيت|ليه|given|-)$/i.test(dirWord)?"given":null;
-    const amount=Number(parts[2].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9.]/g,""));
+    let rest=line.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    let direction=null;
+    if(GIV.test(rest)){direction="given";rest=rest.replace(GIV," ");}
+    else if(REC.test(rest)){direction="received";rest=rest.replace(REC," ");}
+    const nums=rest.match(/\d+(?:\.\d+)?/g)||[];
+    const amount=nums.length?Number(nums[nums.length-1]):0;
+    if(nums.length)rest=rest.replace(new RegExp(nums[nums.length-1].replace(".","\\.")+"(?!.*\\d)")," ");
+    const parts=rest.split(/[,،|\t;]/).map(x=>x.trim()).filter(Boolean);
+    const person=(parts[0]||"").replace(/\s+/g," ").trim();
     if(!person||!direction||!(amount>0)){errors.push(i+1);return;}
-    rows.push({person,direction,amount,occasion:parts[3]||""});
+    rows.push({person,direction,amount,occasion:parts[1]||""});
   });
   return {rows,errors};
 }
 function openNuqtaNamesImport(){
   const base=((S.qershnat?.extras||{}).nuqtaBaseline||[])[0]||{};
-  const el=qSheet(`<div class="sheet-head"><div><h2>🎁 أسماء النقطة المستوردة</h2><p>الصق سطر لكل معاملة: الاسم، جاتلي أو طلعت، المبلغ. الأسماء هتتخصم من المجاميع المستوردة فالمجموع الكلي مش هيتضاعف.</p></div><button class="close" id="nuqta-import-close">×</button></div>
+  const el=qSheet(`<div class="sheet-head"><div><h2>🎁 أسماء النقطة المستوردة</h2><p>الصق سطر لكل معاملة: الاسم جاتلي أو طلعت المبلغ، بفواصل أو من غير فواصل. الأسماء هتتخصم من المجاميع المستوردة فالمجموع الكلي مش هيتضاعف.</p></div><button class="close" id="nuqta-import-close">×</button></div>
     <section class="card"><p class="plain-note" style="margin:0">المتبقي من غير أسماء: جاتلك ${fmt(base.received||0)} مرة وطلعت ${fmt(base.given||0)} مرة مع ${fmt(base.people||0)} شخص.</p></section>
-    <textarea id="nuqta-names-text" rows="10" style="width:100%;box-sizing:border-box" placeholder="مثال:&#10;فلان، جاتلي، 200&#10;فلانة، طلعت، 100"></textarea>
+    <textarea id="nuqta-names-text" rows="10" style="width:100%;box-sizing:border-box" placeholder="مثال، سطر لكل معاملة:&#10;فلان جاتلي 200&#10;فلانة طلعت 100"></textarea>
     <button type="button" class="submit" id="nuqta-names-save" style="width:100%;margin-top:12px">احفظ الأسماء</button>`);
   $("nuqta-import-close").onclick=qClose;
   $("nuqta-names-save").onclick=async()=>{
@@ -1628,7 +1632,10 @@ function openNuqtaNamesImport(){
       await crud({entity:"extras",action:"save",id:cur.id,fields:{collection:"nuqtaBaseline",item:updated}});
     }
     qClose();recompute();renderAll();
-    toast("اتضافت أسماء "+added+" معاملة"+(skipped?"، واتخطى "+skipped+" مكرر":"")+" ✅");
+    await flushQueue();
+    const srv=await cloudState().catch(()=>null);
+    const srvCount=srv&&srv.qershnat&&srv.qershnat.nuqta&&Array.isArray(srv.qershnat.nuqta.items)?srv.qershnat.nuqta.items.length:null;
+    toast("اتضافت أسماء "+added+" معاملة"+(skipped?"، واتخطى "+skipped+" مكرر":"")+(srvCount!=null?"، وعلى السيرفر دلوقتي "+srvCount+" سجل نقطة":"، والمزامنة لسه شغالة")+" ✅");
   };
 }
 function monthlyPlanRows(){
@@ -2117,8 +2124,14 @@ function mergeStates(server,localState){
   out.qershnat.nuqta.items=union(out.qershnat.nuqta.items,(lq.nuqta||{}).items);
   out.qershnat.extras=out.qershnat.extras||{};
   Object.keys(lq.extras||{}).forEach(k=>{
-    if(Array.isArray(lq.extras[k]))
-      out.qershnat.extras[k]=union(out.qershnat.extras[k],lq.extras[k]);
+    if(!Array.isArray(lq.extras[k]))return;
+    if(k==="nuqtaBaseline"){
+      const srv=(out.qershnat.extras[k]||[])[0],loc=lq.extras[k][0];
+      const rem=x=>x?(Number(x.received)||0)+(Number(x.given)||0):Infinity;
+      if(loc&&rem(loc)<rem(srv))out.qershnat.extras[k]=[loc];
+      return;
+    }
+    out.qershnat.extras[k]=union(out.qershnat.extras[k],lq.extras[k]);
   });
   return out;
 }
@@ -2300,10 +2313,17 @@ function entryList(st,entity){
   if(entity==="entries")return st.entries||null;
   if(entity==="debts")return st.debts||(st.qershnat&&st.qershnat.debts)||null;
   if(entity==="installments")return (st.qershnat&&st.qershnat.installments)||null;
+  if(entity==="gifts")return (st.qershnat&&st.qershnat.nuqta&&st.qershnat.nuqta.items)||null;
   return null;
 }
 function opApplied(payload,st){
   if(!st)return false;
+  if(payload.entity==="extras"&&payload.fields&&payload.fields.collection){
+    var col=st.qershnat&&st.qershnat.extras&&st.qershnat.extras[payload.fields.collection];
+    if(!Array.isArray(col))return false;
+    var foundX=col.some(function(x){return String(x.id)===String(payload.id)});
+    return payload.action==="delete"?!foundX:foundX;
+  }
   var list=entryList(st,payload.entity);
   if(list&&payload.id){
     var found=list.some(function(x){return String(x.id)===String(payload.id)});
@@ -2522,7 +2542,7 @@ function recompute(){
   Object.assign(g,{received:(Number(base.received)||0)+rec.length,given:(Number(base.given)||0)+giv.length,
     receivedTotal:(Number(base.receivedTotal)||0)+rec.reduce((a,x)=>a+Number(x.amount||0),0),
     givenTotal:(Number(base.givenTotal)||0)+giv.reduce((a,x)=>a+Number(x.amount||0),0),
-    people:Math.max(Number(base.people)||0,itemPeople),
+    people:(Number(base.people)||0)+itemPeople,
     baselinePeople:Number(base.people)||0,baselineReceived:Number(base.received)||0,baselineGiven:Number(base.given)||0});
 }
 function entityList(entity){
