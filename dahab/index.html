@@ -62,6 +62,42 @@ input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--li
 #currencies2 .cur-name{font-weight:600}
 #currencies2 .cur-code{color:var(--muted);font-size:12px;letter-spacing:.04em}
 #currencies2 .row .num{white-space:nowrap}
+#currencies2{grid-template-columns:1fr 1fr;gap:8px}
+.cur-card{background:linear-gradient(165deg,#1D334D,#16283D 70%);border:1px solid var(--line);border-radius:16px;padding:11px 12px 10px;box-shadow:var(--shadow);min-height:118px;display:flex;flex-direction:column}
+.cur-card .cur-name{font-weight:600;font-size:14px;line-height:1.25}
+.cur-card .cur-code{color:var(--muted);font-size:11.5px;letter-spacing:.05em;margin-top:1px}
+.cur-card .cur-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.cur-card .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap;line-height:1.5}
+.cur-card .sell{font-size:22px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:6px;letter-spacing:0;white-space:nowrap}
+.cur-card .sell .u{font-size:11px;font-weight:400;color:var(--muted);margin-inline-start:3px}
+.cur-card .buy{font-size:13.5px;font-variant-numeric:tabular-nums;margin-top:1px;color:var(--ink)}
+.cur-card .buy .lb{color:var(--muted);font-size:11.5px}
+.cur-card .mkt{font-size:11.5px;color:var(--muted);margin-top:auto;padding-top:7px;border-top:1px solid rgba(15,160,140,.12);font-variant-numeric:tabular-nums}
+.cur-card.miss .sell{font-size:16px;color:var(--muted);font-weight:600;margin-top:9px}
+.cur-card.miss .why{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.cbe-card .cbe-title{font-size:16px}
+.cbe-card .cbe-head{align-items:flex-start;margin-bottom:6px}
+.cbe-card #cbeLine,.cbe-card #cbeMkt{margin-top:3px}
+.cbe-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cbe-title{font-weight:600;color:var(--gold)}
+.badge{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ok{color:var(--green);border-color:rgba(20,200,168,.4)}
+.badge.bad{color:var(--danger);border-color:rgba(255,122,144,.4)}
+.src-group h3{font-size:14px;color:var(--gold);margin:2px 2px 6px}
+.src-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 2px;border-bottom:1px solid rgba(15,160,140,.1)}
+.src-item:last-child{border-bottom:0}
+.src-item .nm{font-weight:600}
+.src-item a{color:var(--gold);text-decoration:none;font-size:12.5px;white-space:nowrap}
+.src-item .small{display:block;margin-top:2px}
+.src-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid rgba(15,160,140,.1)}
+.src-row:last-child{border-bottom:0}
+.src-main{flex:1 1 auto;min-width:0}
+.src-main .nm{font-weight:600;font-size:14px}
+.src-main .val{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.src-main .meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.src-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.src-link{font-size:11.5px;padding:4px 11px;border:1px solid rgba(15,160,140,.35);border-radius:999px;color:var(--gold);text-decoration:none;white-space:nowrap;background:rgba(15,160,140,.07)}
+.src-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 details.card summary{cursor:pointer;font-weight:600;padding:2px 0}
 .hero p.small{margin:6px 0 0}
 .hidden{display:none}
@@ -460,7 +496,13 @@ a{color:var(--gold)}
   <section id="tab-currency" class="hidden">
     <h2>العملات مقابل الجنيه</h2>
     <div class="status-line" data-status="cur"><span class="dot stale"></span><span>العملات: بنحدّث…</span></div>
+    <div class="card">
+      <div class="cbe-head"><span class="cbe-title">أسعار البنك المركزي المصري</span><span class="badge" id="cbeBadge">بنحدّث…</span></div>
+      <div class="small" id="cbeLine">بنقرأ جدول البنك المركزي…</div>
+      <div class="small" id="cbeMkt"></div>
+    </div>
     <div class="card" id="currencies2"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+    <p class="small">البيع والشراء من جدول البنك المركزي الرسمي، وبيتحدّث كل يوم عمل. «السوق» رقم من مصدر لحظي مكتوب اسمه ووقته فوق، ومش عرض بيع أو شراء. أي سعر مش متاح بيتكتب «غير متاح».</p>
     <div id="alert" class="card hidden" style="border-color:var(--danger);color:var(--danger)"></div>
   </section>
 
@@ -510,10 +552,23 @@ a{color:var(--gold)}
   </section>
 
   <section id="tab-sources" class="hidden">
-    <h2>مصادر تانية للأسعار</h2>
-    <p class="small">دي مصادر مقارنة وبديل بس. الأساسي للدهب المحلي آي صاغة iSagha الأول، وبعده EgyGold (صاغة مصر) لو آي صاغة مش متاح أو سعره مش متوافق مع السوق، وشعبة الذهب والمجوهرات (رسمي) آخر بديل للمراجعة ومش بتتاخد إلا لو اللي قبلها مش متاح أو مش متوافق وسعرها متوافق مع السوق. العملات أساسها البنك المركزي المصري لو قراءته متوافقة مع السوق (فرق أقل من 2%)، ولو مش متاح أو مش متوافق البديل المستخدم بيبقى مكتوب اسمه جنب السعر، وأي عملة مش عند البنك المركزي بتفضل من البديل. أونصة الدهب من أول مصدر عالمي متاح بترتيب التطبيق، وLBMA مرجع الأونصة العالمي بترخيص ومش مصدر لحظي هنا، والهيئة العامة للرقابة المالية مرجع لبيانات صناديق الذهب برابطها ومش سعر مباشر للتطبيق.</p>
+    <h2>مصادر الأسعار</h2>
+    <p class="small">كل رقم في التطبيق جاي من مصدر مكتوب اسمه ووقته. الرسمي في مجموعة، والمقارنة والبديل في مجموعة تانية.</p>
     <p class="small" id="curSrcLive"></p>
-    <div class="card" id="sources"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+    <div class="card src-group">
+      <div class="src-head"><h3>مصادر رسمية</h3><span class="badge ok">4 مصادر</span></div>
+      <div id="officialSrcLive"><p class="small">بنحدّث…</p></div>
+    </div>
+    <div class="card src-group">
+      <div class="src-head"><h3>مصادر مقارنة وبديل</h3><span class="badge" id="srcCount">مصادر</span></div>
+      <div id="sources"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
+    </div>
+    <details class="card sec"><summary>ليه الأرقام كده؟ (تفاصيل المصادر والبدائل)</summary>
+      <div class="card">
+        <p class="small">دي مصادر مقارنة وبديل بس. الأساسي للدهب المحلي آي صاغة iSagha الأول، وبعده EgyGold (صاغة مصر) لو آي صاغة مش متاح أو سعره مش متوافق مع السوق، وشعبة الذهب والمجوهرات (رسمي) آخر بديل للمراجعة ومش بتتاخد إلا لو اللي قبلها مش متاح أو مش متوافق وسعرها متوافق مع السوق. العملات أساسها البنك المركزي المصري لو قراءته متوافقة مع السوق (فرق أقل من 2%)، ولو مش متاح أو مش متوافق البديل المستخدم بيبقى مكتوب اسمه جنب السعر، وأي عملة مش عند البنك المركزي بتفضل من البديل. أونصة الدهب من أول مصدر عالمي متاح بترتيب التطبيق، وLBMA مرجع الأونصة العالمي بترخيص ومش مصدر لحظي هنا، والهيئة العامة للرقابة المالية مرجع لبيانات صناديق الذهب برابطها ومش سعر مباشر للتطبيق.</p>
+        <p class="small">مفيش متوسط مخفي في التطبيق: كل رقم معروض لوحده باسم مصدره ووقته، والبديل المستخدم مكتوب اسمه جنب السعر. اللي مش متاح بيتكتب «غير متاح» مش صفر ومش تقدير.</p>
+      </div>
+    </details>
   </section>
 
   <div id="msg" role="status"></div>
@@ -722,15 +777,49 @@ function render(){
   $('btcProducts').innerHTML=BTC_PRODUCTS.map(function(x){
     return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+(btcSell(x)?fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>';
   }).join('');
-  var _ch=CUR.map(function(c){
-    var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
-    return '<div class="row"><span><span class="cur-name">'+c[1]+'</span><br><span class="cur-code">'+c[0]+(per>1?' · لكل 100':'')+'</span></span><span class="num">'+fmt(v*per,2)+' <span class="small">ج.م</span></span></div>';
-  }).join('');
-  $('currencies2').innerHTML=_ch;renderMeta(g21v);
+  renderCurrencies();renderMeta(g21v);
   renderHomeA(g21v);convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();renderEgyTools();
   if(window.checkAlerts)checkAlerts({g21:g21v,usd:prices.rates.EGP,btc:btcBuy(btcProduct('btc_coin_1'))});
 }
 function timeStr(at){return at?new Date(at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';}
+function shortTime(at){if(!at)return'';var d=new Date(at);if(isNaN(d))return'';
+  if(d.toDateString()===new Date().toDateString())return d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+  return timeStr(at);}
+function cbePair(code){var c=prices&&prices.cbeFX;if(!c||!c.ok||!c.bs||!c.bs[code])return null;return c.bs[code];}
+function renderCurrencies(){
+  if(!$('currencies2')||!prices)return;
+  var cbe=prices.cbeFX||{ok:false,at:new Date().toISOString()};
+  if($('cbeBadge')){
+    if(cbe.ok){$('cbeBadge').className='badge ok';$('cbeBadge').textContent='متاح';}
+    else{$('cbeBadge').className='badge bad';$('cbeBadge').textContent='غير متاح دلوقتي';}
+  }
+  if($('cbeLine')){
+    $('cbeLine').innerHTML=cbe.ok
+      ?('البنك المركزي المصري · بيانات '+cbe.dateLabel+(cbe.updatedLabel?' · آخر تحديث للصفحة '+cbe.updatedLabel:'')+' · وقت القراءة '+timeStr(cbe.at)+' · <a href="'+cbe.url+'" target="_blank" rel="noopener">الصفحة الرسمية</a>')
+      :('قراءة البنك المركزي مش متاحة دلوقتي، فبيع وشراء البنك مش معروضين. آخر محاولة '+timeStr(cbe.at)+'.');
+  }
+  if($('cbeMkt')){
+    $('cbeMkt').innerHTML='سعر السوق: '+(prices.curSource||'مصدر العملات')+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+timeStr(prices.curAt)+' · كل الأسعار بالجنيه المصري';
+  }
+  $('currencies2').innerHTML=CUR.map(function(c){
+    var code=c[0],per=code==='JPY'?100:1,bs=cbePair(code);
+    var mkt=egpPerUnit(code),mktTxt=(isNum(mkt)&&mkt>0)?fmt(mkt*per,2):null;
+    var head='<div class="cur-top"><span class="cur-name">'+c[1]+'</span><span class="tag">بيع</span></div><div class="cur-code">'+code+(per>1?' · لكل 100':'')+'</div>';
+    var mktLine='<div class="mkt">السوق '+(mktTxt?mktTxt+' ج.م':'غير متاح')+'</div>';
+    if(bs){
+      return '<div class="cur-card"><div class="cur-top"><span class="cur-name">'+c[1]+'</span><span class="tag">بيع</span></div>'
+        +'<div class="cur-code">'+code+(per>1?' · لكل 100':'')+'</div>'
+        +'<div class="sell">'+fmt(bs[1]*per,4)+'<span class="u">ج.م</span></div>'
+        +'<div class="buy"><span class="lb">شراء</span> '+fmt(bs[0]*per,4)+' ج.م</div>'
+        +mktLine+'</div>';
+    }
+    var why=cbe.ok?'مش في جدول البنك المركزي':'البنك المركزي مش متاح دلوقتي';
+    return '<div class="cur-card miss">'+head
+      +'<div class="sell">غير متاح</div>'
+      +'<div class="why">'+why+'</div>'
+      +mktLine+'</div>';
+  }).join('');
+}
 function renderMeta(g21v){
   var sagha=primarySagha();
   var type=sagha?('بيع '+fmt(sagha.sell||sagha.g21)+' · شراء '+(sagha.buy?fmt(sagha.buy):'—')+' ج.م'):'سعر استرشادي محسوب من مصدر أونصة واحد ومصدر عملة واحد';
@@ -1272,25 +1361,74 @@ function parseDivisionGold(t){
   }
 }
 function cbeSource(){
-  var ar='https://www.cbe.org.eg/ar/economic-research/statistics/cbe-exchange-rates';
-  var en='https://www.cbe.org.eg/en/economic-research/statistics/exchange-rates';
-  var tries=[ar,en,'https://api.allorigins.win/raw?url='+encodeURIComponent(ar),
-    'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(ar),
-    'https://api.allorigins.win/raw?url='+encodeURIComponent(en)];
+  var AR='https://www.cbe.org.eg/ar/economic-research/statistics/cbe-exchange-rates';
+  var EN='https://www.cbe.org.eg/en/economic-research/statistics/exchange-rates';
+  var bust='?cb='+Date.now();
+  /* القراءة المباشرة مرفوضة من المتصفح (CORS). بنجرب طرق بالترتيب:
+     r.jina.ai (بيرجع الصفحة Markdown) وبعده microlink (بيرجع HTML للصفحة).
+     لو الكل فشل بنرجع فشل صريح (غير متاح) مش رقم تقديري. */
+  var tries=[
+    {url:'https://r.jina.ai/'+AR+bust,type:'text'},
+    {url:'https://r.jina.ai/'+AR,type:'text'},
+    {url:'https://api.microlink.io/?url='+encodeURIComponent(AR)+'&data.content.selector=body&data.content.type=html&cb='+Date.now(),type:'json'},
+    {url:'https://r.jina.ai/'+EN+bust,type:'text'}
+  ];
+  function norm(x){
+    return String(x||'').replace(/[\u0640\u064B-\u0652\u0670]/g,'')
+      .replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A')
+      .replace(/\u0629/g,'\u0647').replace(/[\s\u00A0()\-\u2013]/g,'').trim().toLowerCase();
+  }
+  var MAP_AR={'دولارامريكي':'USD','يورو':'EUR','جنيهاسترليني':'GBP','فرنكسويسري':'CHF','100ينياباني':'JPY','ريالسعودي':'SAR','ديناركويتي':'KWD','درهماماراتي':'AED','ريالقطري':'QAR','يوانصيني':'CNY'};
+  var MAP_EN={'usdollar':'USD','euro':'EUR','poundsterling':'GBP','swissfranc':'CHF','japaneseyen100':'JPY','saudiriyal':'SAR','kuwaitidinar':'KWD','uaedirham':'AED','qataririyal':'QAR','chineseyuan':'CNY'};
+  var PER100={JPY:true};
+  function tableRows(txt){
+    var rows=[],m,re=/\|[ \t]*([^|\n]+?)[ \t]*\|[ \t]*([\d.,]+)[ \t]*\|[ \t]*([\d.,]+)[ \t]*\|/g;
+    while((m=re.exec(txt)))rows.push([m[1],m[2],m[3]]);
+    if(!rows.length){
+      var tr=/<tr[^>]*>([\s\S]*?)<\/tr>/gi,t;
+      while((t=tr.exec(txt))){
+        var cells=(t[1].match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/gi)||[]).map(function(c){
+          return c.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();});
+        if(cells.length>=3)rows.push(cells);
+      }
+    }
+    return rows;
+  }
+  function parse(txt){
+    var plain=String(txt||'').replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<[^>]+>/g,' ');
+    var bs={},egp={},seen={};
+    tableRows(txt).forEach(function(cells){
+      var code=MAP_AR[norm(cells[0])]||MAP_EN[norm(cells[0])];
+      if(!code||seen[code])return;
+      var a=parseFloat(String(cells[1]).replace(/,/g,'')),b=parseFloat(String(cells[2]).replace(/,/g,''));
+      if(!isFinite(a)||!isFinite(b)||a<=0||b<=0)return;
+      var div=PER100[code]?100:1;
+      bs[code]=[Math.min(a,b)/div,Math.max(a,b)/div];egp[code]=Math.max(a,b)/div;seen[code]=true;
+    });
+    var dm=plain.match(/الأسعار\s*لتاريخ\s*:?\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(20\d{2})/);
+    var up=plain.match(/التحديث\s*الاخير\s*:?\s*([^\n|]{4,40})/);
+    var enm=plain.match(/Last Updated\s*:?\s*([^\n|]{4,40})/i);
+    var dateLabel=null,dataISO=null;
+    if(dm){dateLabel=dm[1]+'/'+dm[2]+'/'+dm[3];dataISO=new Date(Date.UTC(+dm[3],+dm[2]-1,+dm[1],12)).toISOString();}
+    var updatedLabel=up?up[1].trim().replace(/\s+/g,' '):(enm?enm[1].trim().replace(/\s+/g,' '):null);
+    return{bs:bs,egp:egp,dateLabel:dateLabel,dataISO:dataISO,updatedLabel:updatedLabel};
+  }
   function attempt(i){
     if(i>=tries.length)return Promise.reject(new Error('cbe'));
-    return fetchText(tries[i]).then(function(t){
-      var names={USD:['US Dollar','الدولار الأمريكي','دولار أمريكي'],EUR:['Euro','اليورو'],GBP:['Pound Sterling','الجنيه الإسترليني','جنيه إسترليني'],CHF:['Swiss Franc','الفرنك السويسري'],JPY:['Japanese Yen','الين الياباني'],SAR:['Saudi Riyal','الريال السعودي'],KWD:['Kuwaiti Dinar','الدينار الكويتي'],AED:['UAE Dirham','الدرهم الإماراتي'],CNY:['Chinese Yuan','اليوان الصيني'],QAR:['Qatari Riyal','الريال القطري'],TRY:['Turkish Lira','الليرة التركية']};
-      var out={};
-      Object.keys(names).forEach(function(k){
-        var idx=-1;names[k].forEach(function(n){if(idx<0)idx=t.indexOf(n);});if(idx<0)return;
-        var nums=(t.slice(idx,idx+300).match(/[0-9]+\.[0-9]{2,4}/g)||[]).map(parseFloat)
-          .filter(function(v){return v>0.1&&v<500;});
-        if(nums.length>=2){out[k]=Math.max(nums[0],nums[1]);(out._bs=out._bs||{})[k]=[Math.min(nums[0],nums[1]),Math.max(nums[0],nums[1])];}else if(nums.length===1)out[k]=nums[0];
-      });
-      if(!out.USD||out.USD<20||out.USD>200)throw new Error('cbe parse');
-      if(out.JPY&&out.JPY>5)out.JPY=out.JPY/100;
-      var dm=t.match(/(\d{1,2})\/(\d{1,2})\/(20\d{2})/);var at=dm?new Date(Date.UTC(+dm[3],+dm[2]-1,+dm[1],12)).toISOString():new Date().toISOString();return{kind:'cbe',name:'البنك المركزي المصري (رسمي يومي)',url:ar,official:true,egpRates:out,at:at};
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort();},13000):null;
+    return fetch(tries[i].url,ctl?{signal:ctl.signal,cache:'no-store'}:{cache:'no-store'}).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error('http '+r.status);
+      return tries[i].type==='json'?r.json().then(function(j){
+        if(!j||!j.data||typeof j.data.content!=='string')throw new Error('microlink');
+        return j.data.content;}):r.text();
+    },function(e){if(timer)clearTimeout(timer);throw e;}).then(function(t){
+      var v=parse(t);
+      if(!v.bs.USD||v.bs.USD[1]<20||v.bs.USD[1]>200)throw new Error('cbe parse');
+      return{kind:'cbe',name:'البنك المركزي المصري (رسمي)',url:AR,official:true,
+        bs:v.bs,egpRates:v.egp,dateLabel:v.dateLabel||'مش معلن على الصفحة',dataISO:v.dataISO,
+        updatedLabel:v.updatedLabel,at:new Date().toISOString(),via:tries[i].url};
     }).catch(function(){return attempt(i+1);});
   }
   return attempt(0);
@@ -1330,17 +1468,14 @@ function loadPrices(){
       for(var si=0;si<SAGHA_ORDER.length&&!saghaPrimary;si++)
         saghaPrimary=ok.filter(function(x){return x.kind==='sagha'&&x.name===SAGHA_ORDER[si]&&x.g21>0&&Math.abs(x.g21-theo21)/theo21<0.08;})[0]||null;
       var premiumAuto=saghaPrimary?(saghaPrimary.g21/theo21-1)*100:null;
-      var cbe=ok.filter(function(x){return x.kind==='cbe'&&x.egpRates&&x.egpRates.USD;})[0];
-      if(cbe&&Math.abs(cbe.egpRates.USD-rates.EGP)/rates.EGP>=0.02)cbe=null;
+      /* سعر البنك المركزي بنحتفظ بيه لوحده (cbeFX) لتاب العملات بس، عشان ما نغيّرش
+         أرقام التابات التانية ولا نعمل رقم مدموج. */
+      var cbeLive=ok.filter(function(x){return x.kind==='cbe'&&x.bs&&x.bs.USD;})[0]||null;
       var curAt=primary.at,curSource=primary.name,curFallback=curRank(primary.name)>0;
-      if(cbe){
-        // الأساسي رسمي: عملات البنك المركزي (يومي). أي عملة مش عنده تفضل من البديل.
-        rates.EGP=cbe.egpRates.USD;rates.USD=1;
-        Object.keys(cbe.egpRates).forEach(function(k){
-          if(k!=='USD'&&k!=='_bs'&&cbe.egpRates[k]>0)rates[k]=cbe.egpRates.USD/cbe.egpRates[k];});
-        curAt=cbe.at;curSource=cbe.name;curFallback=false;
-      }
-      prices={cbeRates:cbe?cbe.egpRates:null,cbeBS:cbe?(cbe.egpRates._bs||null):null,curAt:curAt,curSource:curSource,curFallback:curFallback,ounceUsd:ounce,ounceSource:goldPrimary.name,ounceAt:goldPrimary.at,goldSource:saghaPrimary?saghaPrimary.name:null,goldAt:saghaPrimary?saghaPrimary.at:null,premiumAuto:premiumAuto,premiumSources:saghaPrimary?[saghaPrimary.name]:[],premiumAt:saghaPrimary?saghaPrimary.at:null,rates:rates,
+      var cbeFX=cbeLive
+        ?{ok:true,bs:cbeLive.bs,at:cbeLive.at,dateLabel:cbeLive.dateLabel,updatedLabel:cbeLive.updatedLabel,url:cbeLive.url,via:cbeLive.via}
+        :{ok:false,bs:null,at:new Date().toISOString(),dateLabel:null,updatedLabel:null,url:'https://www.cbe.org.eg/ar/economic-research/statistics/cbe-exchange-rates'};
+      prices={cbeRates:null,cbeBS:null,cbeFX:cbeFX,curAt:curAt,curSource:curSource,curFallback:curFallback,ounceUsd:ounce,ounceSource:goldPrimary.name,ounceAt:goldPrimary.at,goldSource:saghaPrimary?saghaPrimary.name:null,goldAt:saghaPrimary?saghaPrimary.at:null,premiumAuto:premiumAuto,premiumSources:saghaPrimary?[saghaPrimary.name]:[],premiumAt:saghaPrimary?saghaPrimary.at:null,rates:rates,
         at:new Date().toISOString(),sources:ok.slice()};
       try{localStorage.setItem('dahab-prices',JSON.stringify(prices));}catch(e){}
       render();shown=true;
@@ -1354,35 +1489,35 @@ function loadPrices(){
     else{renderNoPrices();$('updated').textContent='ما قدرناش نجيب الأسعار، اتأكد من النت وهنحاول تاني تلقائيًا.';}
   }
   var jobs=[
-    fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{kind:'gold',name:'Gold-API',ounce:d.price,at:d.updatedAt};}),
-    fetchJson('https://standardbullion.com/spot-prices.json').then(function(d){var m=(d.metals||[]).filter(function(x){return x.symbol==='XAU';})[0];if(!m)throw new Error('sb');return{kind:'gold',name:'Standard Bullion',ounce:(m.ask+m.bid)/2,at:d.updated};}),
-    fetchJson('https://xaus.com/api/v1/spot').then(function(d){return{kind:'gold',name:'XAUS',ounce:d.spot_usd_oz,at:d.updated_at||new Date().toISOString()};}),
-    fetchJson('https://api.goldprice.dev/v1/spot/XAU').then(function(d){return{kind:'gold',name:'GoldPrice.dev (متأخر 15 دقيقة)',ounce:parseFloat(d.price),at:d.computed_at};}),
+    fetchJson('https://api.gold-api.com/price/XAU').then(function(d){return{kind:'gold',name:'Gold-API',url:'https://gold-api.com',ounce:d.price,at:d.updatedAt};}),
+    fetchJson('https://standardbullion.com/spot-prices.json').then(function(d){var m=(d.metals||[]).filter(function(x){return x.symbol==='XAU';})[0];if(!m)throw new Error('sb');return{kind:'gold',name:'Standard Bullion',url:'https://standardbullion.com',ounce:(m.ask+m.bid)/2,at:d.updated};}),
+    fetchJson('https://xaus.com/api/v1/spot').then(function(d){return{kind:'gold',name:'XAUS',url:'https://xaus.com',ounce:d.spot_usd_oz,at:d.updated_at||new Date().toISOString()};}),
+    fetchJson('https://api.goldprice.dev/v1/spot/XAU').then(function(d){return{kind:'gold',name:'GoldPrice.dev (متأخر 15 دقيقة)',url:'https://goldprice.dev',ounce:parseFloat(d.price),at:d.computed_at};}),
     fetchJson('https://api.gold-api.com/price/XAG').then(function(d){
-      if(!(d.price>0&&d.price<1000))throw new Error('silver');return{kind:'silver',name:'Gold-API — فضة',ounce:d.price,at:d.updatedAt};}),
+      if(!(d.price>0&&d.price<1000))throw new Error('silver');return{kind:'silver',name:'Gold-API — فضة',url:'https://gold-api.com',ounce:d.price,at:d.updatedAt};}),
     fetchJson('https://api.goldprice.dev/v1/spot/XAG-USD-SPOT').then(function(d){
       var v=parseFloat(d.price);if(!(v>0&&v<1000))throw new Error('silver2');
-      return{kind:'silver',name:'GoldPrice.dev — فضة (متأخر 15 دقيقة)',ounce:v,at:d.computed_at};}),
-    fetchJson('https://open.er-api.com/v6/latest/USD').then(function(d){return{kind:'cur',name:'ExchangeRate-API (يومي)',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
+      return{kind:'silver',name:'GoldPrice.dev — فضة (متأخر 15 دقيقة)',url:'https://goldprice.dev',ounce:v,at:d.computed_at};}),
+    fetchJson('https://open.er-api.com/v6/latest/USD').then(function(d){return{kind:'cur',name:'ExchangeRate-API (يومي)',url:'https://www.exchangerate-api.com',rates:d.rates,at:new Date(d.time_last_update_unix*1000).toISOString()};}),
     fetchJson('https://latest.currency-api.pages.dev/v1/currencies/usd.json').then(function(d){
       var rates={};Object.keys(d.usd).forEach(function(k){rates[k.toUpperCase()]=d.usd[k];});
-      return{kind:'cur',name:'Currency-API (يومي)',rates:rates,at:d.date+'T00:00:00Z'};}),
+      return{kind:'cur',name:'Currency-API (يومي)',url:'https://github.com/fawazahmed0/exchange-api',rates:rates,at:d.date+'T00:00:00Z'};}),
     fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=egp,eur,gbp,sar,aed,kwd,qar,chf,cny,try,jpy,usd&include_last_updated_at=true').then(function(d){
       var t=d.tether;if(!t||!(t.egp>20&&t.egp<200)||!(t.usd>0.95&&t.usd<1.05))throw new Error('gecko');
       var rates={USD:1};['EGP','EUR','GBP','SAR','AED','KWD','QAR','CHF','CNY','TRY','JPY'].forEach(function(k){
         var v=t[k.toLowerCase()];if(typeof v==='number'&&v>0)rates[k]=v/t.usd;});
-      return{kind:'cur',name:'CoinGecko — تيثر ≈ دولار (لحظي)',rates:rates,at:new Date(t.last_updated_at*1000).toISOString()};}),
+      return{kind:'cur',name:'CoinGecko — تيثر ≈ دولار (لحظي)',url:'https://www.coingecko.com/en/coins/tether',rates:rates,at:new Date(t.last_updated_at*1000).toISOString()};}),
     fetchJson('https://api.exchangerate.fun/latest').then(function(d){
       if(!d.rates||!d.rates.EGP)throw new Error('fun');
-      return{kind:'cur',name:'ExchangeRate.fun (كل ساعة)',rates:d.rates,at:new Date(d.timestamp*1000).toISOString()};}),
+      return{kind:'cur',name:'ExchangeRate.fun (كل ساعة)',url:'https://exchangerate.fun',rates:d.rates,at:new Date(d.timestamp*1000).toISOString()};}),
     fetchJson('https://www.floatrates.com/daily/usd.json').then(function(d){
       var rates={USD:1};Object.keys(d).forEach(function(k){var v=parseFloat(d[k].rate);if(v>0)rates[k.toUpperCase()]=v;});
       if(!rates.EGP||!d.egp)throw new Error('float');
-      return{kind:'cur',name:'FloatRates',rates:rates,at:new Date(d.egp.date).toISOString()};}),
+      return{kind:'cur',name:'FloatRates',url:'https://www.floatrates.com/daily/usd.json',rates:rates,at:new Date(d.egp.date).toISOString()};}),
     fetchJson('https://api.frankfurter.dev/v2/rates?base=usd&quotes=egp,eur,gbp,sar,aed,kwd,qar,chf,cny,try,jpy').then(function(d){
       var rates={USD:1},date=null;(Array.isArray(d)?d:[]).forEach(function(x){rates[x.quote]=x.rate;date=x.date;});
       if(!rates.EGP||!date)throw new Error('frank');
-      return{kind:'cur',name:'Frankfurter (يومي)',rates:rates,at:date+'T00:00:00Z'};}),
+      return{kind:'cur',name:'Frankfurter (يومي)',url:'https://frankfurter.dev',rates:rates,at:date+'T00:00:00Z'};}),
     saghaSource('شعبة الذهب والمجوهرات (رسمي)','https://egajtd.com/',parseDivisionGold,true),
     saghaSource('EgyGold (صاغة مصر)','https://egy.gold/gold/21',function(t){
       var clean=t.replace(/<[^>]+>/g,' ');
@@ -1410,6 +1545,13 @@ function loadPrices(){
       pending--;tryShow(pending===0);});
   });
   setTimeout(function(){tryShow(true);},9000);
+}
+function divDevNote(s){
+  var theo=(prices&&isNum(prices.rates&&prices.rates.EGP)&&isNum(prices.ounceUsd)&&prices.rates.EGP>0)?prices.ounceUsd/31.1034768*prices.rates.EGP*21/24:0;
+  if(!(theo>0)||!(s&&s.g21>0))return '';
+  var dev=(s.g21-theo)/theo*100;
+  if(Math.abs(dev)/100<SAGHA_MAX_DEV)return ' · متوافق مع السوق';
+  return ' · قراءة بعيدة عن السوق (فرق '+(dev>0?'+':'')+fmt(dev,1)+'%) ومش مستخدمة كسعر أساسي';
 }
 function renderSources(){
   if(!prices||!prices.sources)return;
@@ -1447,19 +1589,54 @@ function renderSources(){
     else timeLabel='وقت المصدر '+when(s.at)+' ('+ageStr(s.at)+')';
     return '<div class="row"><span>'+s.name+tag+status+'<br><span class="small">'+timeLabel+'</span></span><span class="num">'+val+'</span></div>';
   };
-  var officialRows=orderedSources.filter(function(s){return s.official;}).map(rowHtml).join('');
+  var divSrc=prices.sources.filter(function(s){return s.kind==='sagha'&&s.official&&s.g21>0;})[0]||null;
+  var cfx=prices.cbeFX;
+  var offRows='';
+  offRows+='<div class="src-row"><div class="src-main"><div class="nm">البنك المركزي المصري</div><div class="val">'
+    +(cfx&&cfx.ok?('الدولار بيع '+fmt(cfx.bs.USD[1],2)+' · شراء '+fmt(cfx.bs.USD[0],2)+' ج.م'):'غير متاح دلوقتي')
+    +'</div><div class="meta">'
+    +(cfx&&cfx.ok?('بيانات '+cfx.dateLabel+' · وقت القراءة '+when(cfx.at)):'القراءة مش متاحة للتطبيق دلوقتي، ومفيش رقم تاني بياخد اسمه')
+    +'</div></div><div class="src-side"><span class="badge ok">رسمي</span><a class="src-link" href="https://www.cbe.org.eg/ar/economic-research/statistics/cbe-exchange-rates" target="_blank" rel="noopener">الرابط</a></div></div>';
+  offRows+='<div class="src-row"><div class="src-main"><div class="nm">شعبة الذهب والمجوهرات</div><div class="val">'
+    +(divSrc?('عيار 21 بيع '+fmt(divSrc.sell||divSrc.g21)+' ج.م'+(divSrc.buy?' · شراء '+fmt(divSrc.buy)+' ج.م':'')):'غير متاح دلوقتي')
+    +'</div><div class="meta">'
+    +(divSrc?('تاريخ بيانات المصدر '+(divSrc.dataAtLabel||'مش معلن')+' · وقت القراءة '+when(divSrc.fetchedAt||divSrc.at)+divDevNote(divSrc)):'القراءة مش متاحة للتطبيق دلوقتي')
+    +'</div></div><div class="src-side"><span class="badge ok">رسمي</span><a class="src-link" href="https://egajtd.com/" target="_blank" rel="noopener">الرابط</a></div></div>';
+  offRows+='<div class="src-row"><div class="src-main"><div class="nm">الهيئة العامة للرقابة المالية</div><div class="meta">مرجع رسمي لبيانات صناديق الدهب، ومش سعر لحظي.</div></div><div class="src-side"><span class="badge">مرجع</span><a class="src-link" href="https://iinvest.org.eg/gold-data" target="_blank" rel="noopener">الرابط</a></div></div>';
+  offRows+='<div class="src-row"><div class="src-main"><div class="nm">LBMA</div><div class="meta">المرجع العالمي لسعر الأونصة، وبيحتاج ترخيص فمش مصدر لحظي هنا.</div></div><div class="src-side"><span class="badge">مرجع</span><a class="src-link" href="https://www.lbma.org.uk/prices-and-data/precious-metal-prices" target="_blank" rel="noopener">الرابط</a></div></div>';
+  var officialRows=orderedSources.filter(function(s){return s.official&&s.kind!=='cbe';}).map(rowHtml).join('');
   if($('officialLive'))$('officialLive').innerHTML=officialRows||'<p class="small">المصادر الرسمية اللحظية مش متاحة دلوقتي، والسعر من بديل مكتوب اسمه. المراجع الرسمية تحت بروابطها.</p>';
-  $('sources').innerHTML=orderedSources.filter(function(s){return !s.official;}).map(rowHtml).join('')
+  if($('officialSrcLive'))$('officialSrcLive').innerHTML=offRows;
+  if($('srcCount'))$('srcCount').textContent=(orderedSources.filter(function(s){return !s.official;}).length)+' مصادر';
+  var srcRow=function(s){
+    var val=s.kind==='gold'?('أونصة الدهب '+fmt(s.ounce,2)+' $')
+      :s.kind==='silver'?('أونصة الفضة '+fmt(s.ounce,2)+' $ · جرام 999 '+fmt(s.ounce/31.1034768*prices.rates.EGP,2)+' ج.م')
+      :s.kind==='sagha'?('عيار 21 بيع '+fmt(s.sell||s.g21)+' ج.م'+(s.buy?' · شراء '+fmt(s.buy)+' ج.م':''))
+      :('الدولار '+fmt(s.rates.EGP,2)+' ج.م');
+    var tag=s.kind==='cur'?(s.name===prices.curSource?'المستخدم دلوقتي':'بديل للمقارنة'):'';
+    if(s.official)tag+=' · مصدر رسمي';
+    var status='';
+    if(s.kind==='sagha'&&isNum(s.g21)&&theo21>0){
+      var dev=(s.g21-theo21)/theo21*100;
+      if(Math.abs(dev)/100>=SAGHA_MAX_DEV)status=' · قراءة قديمة أو متعارضة مع السوق (فرق '+(dev>0?'+':'')+fmt(dev,1)+'%) ومش مستخدمة كأساسي';
+      else if(s.name===prices.goldSource)status=' · مستخدم كسعر أساسي';
+      else status=' · متوافق مع السوق، ومش الأساسي دلوقتي';
+    }
+    var timeLabel=s.kind==='sagha'
+      ?('تاريخ بيانات المصدر: '+(s.dataAtLabel||'مش معلن')+' · وقت الجلب '+when(s.fetchedAt||s.at))
+      :('وقت المصدر '+when(s.at)+' ('+ageStr(s.at)+')');
+    var badge=s.kind==='cur'?(s.name===prices.curSource?'<span class="badge ok">مستخدم دلوقتي</span>':'<span class="badge">بديل</span>')
+      :(s.kind==='sagha'?(status.indexOf('متعارضة')>=0||status.indexOf('قديمة')>=0?'<span class="badge bad">مش متوافق</span>':(s.name===prices.goldSource?'<span class="badge ok">أساسي</span>':'<span class="badge">بديل</span>')):'<span class="badge">مقارنة</span>');
+    var link=s.url?'<a class="src-link" href="'+s.url+'" target="_blank" rel="noopener">الرابط</a>':'';
+    return '<div class="src-row"><div class="src-main"><div class="nm">'+s.name+'</div>'
+      +'<div class="val">'+val+'</div>'
+      +'<div class="meta">'+tag.replace(/^ · /,'')+(status?' · '+status.replace(/^ · /,''):'')+'<br>'+timeLabel+'</div></div>'
+      +'<div class="src-side">'+badge+link+'</div></div>';
+  };
+  $('sources').innerHTML=orderedSources.filter(function(s){return !s.official;}).map(srcRow).join('')
     ||'<p class="small">مفيش مصادر تانية متاحة دلوقتي.</p>';
   if($('curSrcLive')){
-    $('curSrcLive').textContent=prices.cbeBS
-      ? 'دولار التطبيق دلوقتي من البنك المركزي المصري (رسمي).'
-      : 'دولار التطبيق دلوقتي مش من البنك المركزي: المصدر المستخدم '+(prices.curSource||'مصدر عملات بديل')+(prices.curFallback?' (بديل)':'')+'، والبنك المركزي مرجع رسمي برابطه بس.';
-  }
-  if($('cbeRowNote')){
-    $('cbeRowNote').textContent=prices.cbeBS
-      ? 'سعر الصرف الرسمي للعملات، بيتحدث كل يوم عمل، وبيظهر فوق بشراء وبيع لوحده للمقارنة.'
-      : 'سعر الصرف الرسمي للعملات، بيتحدث كل يوم عمل. قراءته مش متاحة للتطبيق دلوقتي، فالمصدر المستخدم للدولار مكتوب اسمه فوق.';
+    $('curSrcLive').textContent='الدولار في التطبيق من '+(prices.curSource||'مصدر العملات')+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+timeStr(prices.curAt)+'. البيع والشراء في تاب العملات من جدول البنك المركزي باسمه وتاريخه، ولو القراءة مش متاحة بنكتب «غير متاح».';
   }
   var golds=prices.sources.filter(function(s){return s.kind==='gold';}).map(function(s){return s.ounce;});
   var egps=prices.sources.filter(function(s){return s.kind==='cur';}).map(function(s){return s.rates.EGP;});
