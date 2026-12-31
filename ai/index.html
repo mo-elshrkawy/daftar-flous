@@ -109,11 +109,70 @@ textarea{min-height:76px;resize:vertical}
 .counts{color:var(--mut);font-size:13px;text-align:center;margin:0 0 10px}.counts b{color:var(--txt)}
 details.fold{margin-top:10px}details.fold summary{cursor:pointer;color:var(--mut);font-weight:700;padding:10px 2px;min-height:44px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== شات احترافي v8 ===== */
+html,body{height:100%}
+body{height:100dvh;display:flex;flex-direction:column;padding:0;max-width:760px;overflow:hidden;background:#081120}
+header{padding:14px 16px 8px;margin:0;gap:12px}
+.logo{width:48px;height:48px;border-radius:16px;background:var(--teal);color:#04231d;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex:0 0 auto;box-shadow:0 8px 24px rgba(15,160,140,.35)}
+header h1{font-size:22px;line-height:1.2}header p{font-size:13px}
+.online{margin-inline-start:auto;color:var(--teal);font-size:13px;font-weight:700;white-space:nowrap}
+.tabs{margin:4px 12px 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;top:auto}
+.tabs button{background:transparent;border:0;padding:9px 2px;font-size:13.5px}
+.tabs button.on{box-shadow:0 4px 14px rgba(15,160,140,.35)}
+.counts{margin:8px 0 0;font-size:12.5px}
+[data-panel]{flex:1;min-height:0;overflow-y:auto;margin:10px 12px 12px}
+[data-panel].on{display:block}
+.card{border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#groupCard.on{display:flex;flex-direction:column;overflow:hidden;padding:12px}
+#groupCard .ghead h2{font-size:17px}
+#groupSel{margin-top:2px;min-height:44px;padding:9px 12px;border-radius:12px}
+#groupCard label[for=groupSel]{display:none}
+.gmembers{padding:10px 2px 2px;gap:6px;scrollbar-width:none}.gmembers::-webkit-scrollbar{display:none}
+.gmem{width:auto;display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;text-align:start}
+[dir=rtl] .gmem{padding:5px 6px 5px 12px}
+.gmem .av{width:32px;height:32px;font-size:14px;margin:0}
+.gmem span{margin:0;font-size:13px;color:var(--txt);font-weight:700;line-height:1.25}
+.gmem span small{display:block;color:var(--mut);font-size:11px;font-weight:400}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-inline-end:4px}.pdot.on{background:var(--teal)}
+.gtasks{margin:8px 0 0}
+.chat{flex:1;min-height:120px;max-height:none;border:0;border-radius:18px;padding:16px 12px;gap:12px;background:#0B1A2C;background-image:radial-gradient(rgba(159,179,200,.07) 1px,transparent 1px);background-size:22px 22px;scrollbar-width:thin}
+.daysep{align-self:center;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700;border-radius:999px;padding:4px 14px}
+.bubble{max-width:88%;border-radius:18px;border-start-start-radius:6px;padding:10px 14px;box-shadow:0 4px 16px rgba(0,0,0,.28);position:relative}
+.bubble.owner{background:var(--teal);border-color:var(--teal);color:#04231d;border-radius:18px;border-start-end-radius:6px}
+.bubble.owner .who{color:#04231d}.bubble.owner .role{color:#0b4a3f}.bubble.owner .meta{color:#0b4a3f}
+.bubble .meta{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:11.5px}
+.ticks{color:#0b4a3f;font-weight:700;letter-spacing:-2px}
+.copybtn{background:transparent;border:0;color:inherit;opacity:.55;cursor:pointer;font:inherit;font-size:11.5px;padding:2px 4px;min-height:28px}
+.typing{display:inline-flex;gap:4px;align-items:center;padding:4px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:tblink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes tblink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.decision{max-height:32vh;overflow:auto}
+.composer{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:24px;padding:8px}
+.composer label{display:none}
+.composer .crow{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;min-height:48px;max-height:120px;border:0;background:transparent;padding:12px 10px;resize:none;font-size:16px}
+.composer textarea:focus{outline:none}
+#gSendBtn{width:auto;margin:0;border-radius:999px;padding:13px 22px;min-height:48px;font-size:16px;flex:0 0 auto}
+#gSendBtn:disabled{opacity:.55}
+.composer .note{margin:6px 10px 2px;font-size:12px}
+.instinctrow{display:flex;gap:8px;margin-top:8px}
+.instinctrow button{flex:1;background:transparent;border:1px dashed var(--pink);color:var(--pink);border-radius:999px;padding:10px 8px;font:inherit;font-size:13.5px;font-weight:700;min-height:44px;cursor:pointer}
+#groupCard .row .btn2{min-height:44px;font-size:14px}
+details.fold summary{padding:8px 2px}
+@media(min-width:700px){body{border-inline:1px solid var(--line);box-shadow:0 0 60px rgba(0,0,0,.5)}.bubble{max-width:76%}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+header p{white-space:nowrap;font-size:12.5px}
+.chat .empty{padding:18px 8px}.chat .examples .chip{padding:8px 14px;min-height:40px;font-size:13.5px}
+#groupCard details.fold summary{font-size:14px;padding:6px 2px;min-height:38px}
 </style>
 </head>
 <body>
 <header>
+  <div class="logo" aria-hidden="true">Ai</div>
   <div><h1>Ai</h1><p>يقسموا الشغل، يراجعوا بعض، وإنت تقرر</p></div>
+  <span class="online" id="onlineState">● الفريق</span>
 </header>
 
 <button id="installBtn" class="btn" style="display:none;margin:0 0 14px">ثبّت Ai على الشاشة الرئيسية</button>
@@ -167,21 +226,31 @@ document.addEventListener('DOMContentLoaded',()=>{
       </select></div>
     <div><label for="gLead">القائد</label><select id="gLead"></select></div>
   </div></details>
-  <label for="gText">الشغل المطلوب من الجروب</label>
-  <textarea id="gText" placeholder="اكتب الشغل بوضوح. مثال: راجعوا خطة حلقة بكرة وقسموها بينكم. ولو عاوز واحد بس اكتب @Claude"></textarea>
-  <p class="note" id="gCost"></p>
-  <button class="btn" id="gSendBtn">ابعت للجروب</button>
-  <div class="row" style="margin-top:10px">
+  <div class="composer">
+    <label for="gText">الشغل المطلوب من الجروب</label>
+    <div class="crow">
+      <textarea id="gText" rows="1" placeholder="اكتب الشغل للجروب…"></textarea>
+      <button class="btn" id="gSendBtn">ابعت</button>
+    </div>
+    <p class="note" id="gCost"></p>
+  </div>
+  <div class="instinctrow">
+    <button type="button" id="instinctSendBtn">كلّف Instinct بتيليجرام</button>
+    <button type="button" id="instinctPasteBtn">الصق رد Instinct</button>
+  </div>
+  <details class="fold"><summary>تصدير وملخص الجروب</summary>
+  <div class="row" style="margin-top:6px">
     <button class="btn2" id="gExportBtn" style="margin:0;border-radius:12px">صدّر الجروب</button>
     <button class="btn2" id="gRecapBtn" style="margin:0;border-radius:12px">انسخ الملخص والقرارات</button>
   </div>
-  <p class="note">توزيع ← تنفيذ ← مراجعة ← قرارك (بحد أقصى 3 جولات). سجّل دخول مرة واحدة من تبويب «الاتصال» والكل يشتغل من غير مفاتيح.</p>
+  <p class="note">توزيع ← تنفيذ ← مراجعة ← قرارك (بحد أقصى 3 جولات). سجّل دخول مرة واحدة من تبويب «الاتصال» والكل يشتغل من غير مفاتيح. Instinct من زرار تيليجرام فوق، من غير توكن.</p>
+  </details>
 </section>
 
 <section class="card" data-panel="keys">
   <h2>الاتصال من غير مفاتيح</h2>
   <div class="lockbox" id="puterBox"></div>
-  <p class="note">دي موديلات الأعضاء (Claude وGemini وChatGPT وQwen وKimi وDeepSeek وPerplexity) مش حسابات شاتهم ولا ذاكرتها. الاستخدام بيتحسب على حساب Puter بتاعك، وفيه رصيد مجاني للحساب. Instinct بس لسه ببوت تيليجرام.</p>
+  <p class="note">دي موديلات الأعضاء (Claude وGemini وChatGPT وQwen وKimi وDeepSeek وPerplexity) مش حسابات شاتهم ولا ذاكرتها.<br><b>رصيد Puter:</b> كل حساب له رصيد مجاني شهري، بيتصفر أول كل شهر ومبيترحلش. كل رسالة بتخصم منه على قد الموديل وطول الرد، وجولة الجروب الكاملة رسايل كتير فبتستهلك أسرع. لو الرصيد خلص الردود بتقف لحد ما يتجدد الشهر اللي بعده، أو تشحن/ترقّي حساب Puter. مفيش خصم منك من غير ما تشحن بنفسك.<br><b>Instinct:</b> مالوش موديل في Puter، فبيتضم من زرار «كلّف Instinct بتيليجرام» في الجروب: التكليف بيتنسخ ويفتح تيليجرام تختاره وتبعت، ورده تلصقه فيرجع في الجروب. من غير توكن ولا مفاتيح.</p>
   <details class="fold"><summary>الطريقة القديمة بالمفاتيح (احتياطي، اختياري)</summary>
   <div class="lockbox" id="lockBox"></div>
   <div id="keyList"></div>
@@ -295,11 +364,27 @@ function renderPuter(){
   puterIn=puterReady();
   if(!window.puter){box.innerHTML='<b>الاتصال لسه بيحمّل</b><div class="note">شيّك النت وافتح الصفحة تاني.</div>';return;}
   box.innerHTML=puterIn
-   ?'<b><span class="dot on"></span>متصل — الكل جاهز من غير مفاتيح</b><div class="note">Claude وHelium وChatGPT وQwen وKimi وDeepSeek وPerplexity بيردوا من هنا على طول.</div><div class="acts"><button id="puterOutBtn">سجّل خروج</button></div>'
+   ?'<b><span class="dot on"></span>متصل — الكل جاهز من غير مفاتيح</b><div class="note">Claude وHelium وChatGPT وQwen وKimi وDeepSeek وPerplexity بيردوا من هنا على طول.</div><div class="note" id="puterUsage">بنجيب رصيد الشهر…</div><div class="acts"><button id="puterOutBtn">سجّل خروج</button></div>'
    :'<b><span class="dot"></span>سجّل دخول مرة واحدة بس</b><div class="note">حساب Puter واحد يشغّل كل الأعضاء، من غير ما تكتب أو تحفظ أي مفتاح.</div><div class="acts"><button class="primary" id="puterInBtn">سجّل دخول ووصّل الكل</button></div>';
+  if(puterIn)loadPuterUsage();
   const inBtn=$('puterInBtn'),outBtn=$('puterOutBtn');
   if(inBtn)inBtn.onclick=async()=>{try{await puter.auth.signIn();puterIn=puterReady();renderKeys();toast(puterIn?'اتصلت — الكل جاهز من غير مفاتيح':'تسجيل الدخول ما كملش');}catch(e){toast('تسجيل الدخول ما كملش — حاول تاني');}};
   if(outBtn)outBtn.onclick=async()=>{try{await puter.auth.signOut();}catch(e){}puterIn=false;renderKeys();toast('سجلت خروج');};
+}
+async function loadPuterUsage(){
+  const el=$('puterUsage');if(!el||!window.puter||!puter.auth.getMonthlyUsage)return;
+  try{
+    const u=await puter.auth.getMonthlyUsage();
+    const a=(u&&u.allowanceInfo)||{};
+    const num=(...ks)=>{for(const k of ks){const v=a[k]??(u&&u[k]);if(typeof v==='number'&&isFinite(v))return v;}return null;};
+    const rem=num('remaining','remainingAllowance','creditsRemaining','balance');
+    const tot=num('allowance','totalAllowance','monthlyAllowance','limit');
+    const used=num('used','usage','spent','totalUsed');
+    if(rem!==null&&tot){const pct=Math.max(0,Math.min(100,Math.round(rem/tot*100)));el.textContent='رصيد Puter الشهر ده: فاضل حوالي '+pct+'% من الرصيد المجاني، وبيتجدد أول الشهر الجاي.';}
+    else if(rem!==null)el.textContent='رصيد Puter المتبقي الشهر ده: '+rem.toFixed(2)+' — وبيتجدد أول الشهر الجاي.';
+    else if(used!==null)el.textContent='استهلاك Puter الشهر ده لحد دلوقتي: '+used.toFixed(2)+' — الرصيد المجاني بيتجدد أول الشهر الجاي.';
+    else el.textContent='الرصيد المجاني شهري وبيتجدد أول الشهر الجاي. الرقم بالظبط بيبان في حساب Puter نفسه.';
+  }catch(e){el.textContent='الرصيد المجاني شهري وبيتجدد أول الشهر الجاي. الرقم بالظبط بيبان في حساب Puter نفسه.';}
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let selected=new Set(['instinct']);
@@ -688,7 +773,7 @@ function gCostText(){
   else if(mode==='all')n=ready?ready+1:0;
   else if(mode==='pair')n=Math.min(ready,2)?4:0;
   else n=ready;
-  return 'جاهز: '+ready+' من '+parts.length+' مختارين. الإرسال ده هيعمل حوالي '+n+' رسالة على حساب Puter، فاختار اللي محتاجهم بس لو عاوز توفر الرصيد.';
+  return 'جاهز '+ready+' من '+parts.length+' · الجولة دي حوالي '+n+' رسالة من رصيد Puter الشهري.';
 }
 function renderGroup(){
   const sel=$('groupSel');if(!sel)return;
@@ -698,19 +783,24 @@ function renderGroup(){
   sel.value=groups.some(x=>x.id===cur)?cur:g.id;curGroupId=sel.value;
   const gg=curGroup();
   $('groupMembers').innerHTML=MEMBERS.filter(m=>gSelected.has(m.id)).map(m=>
-    '<div class="gmem"><div class="av" style="background:'+COLORS[m.id]+'">'+esc(m.name[0])+'</div><span>'+esc(m.name)+'<br>'+esc(m.role)+'<br>'+(isReady(m)?'جاهز':'مش متصل')+'</span></div>').join('')
+    '<div class="gmem" title="'+esc(m.role)+'"><div class="av" style="background:'+COLORS[m.id]+'">'+esc(m.name[0])+'</div><span>'+esc(m.name)+'<small><i class="pdot'+(isReady(m)?' on':'')+'"></i>'+(isReady(m)?'جاهز':(m.id==='instinct'?'تيليجرام':'مش متصل'))+'</small></span></div>').join('')
     ||'<div class="empty">اختار أعضاء الجروب من تحت</div>';
   $('groupTasks').innerHTML=(gg.tasks||[]).map(t=>
     '<span class="task '+esc(t.status)+'">'+esc((member(t.memberId)||{}).name||t.memberId)+': '+esc(t.title)+' — '+(t.status==='done'?'خلص':t.status==='failed'?'وقف':'شغال')+'</span>').join('');
   const chat=$('chat');
-  chat.innerHTML=gg.messages.length?gg.messages.map(msg=>{
-    if(msg.from==='system')return '<div class="bubble system">'+esc(msg.text)+'</div>';
-    if(msg.from==='owner')return '<div class="bubble owner"><div class="who">إنت <span class="role">صاحب القرار</span></div><div class="txt">'+esc(msg.text)+'</div><div class="meta">'+esc(fmtTime(msg.ts))+'</div></div>';
+  let lastDay='';
+  chat.innerHTML=gg.messages.length?gg.messages.map((msg,idx)=>{
+    const day=new Date(msg.ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+    const sep=day!==lastDay?'<div class="daysep">'+esc(day)+'</div>':'';lastDay=day;
+    if(msg.from==='system')return sep+'<div class="bubble system">'+esc(msg.text)+'</div>';
+    if(msg.from==='owner')return sep+'<div class="bubble owner"><div class="who">إنت <span class="role">صاحب القرار</span></div><div class="txt">'+esc(msg.text)+'</div><div class="meta"><button class="copybtn" data-copymsg="'+idx+'">انسخ</button>'+esc(fmtTime(msg.ts))+'<span class="ticks">✓✓</span></div></div>';
     const m=member(msg.from)||{name:msg.from,role:''};
-    return '<div class="bubble'+(msg.status==='error'?' err':'')+'"><div class="who"><span class="av" style="background:'+(COLORS[m.id]||'#9FB3C8')+'">'+esc(m.name[0])+'</span>'+esc(m.name)+' <span class="role">'+esc(m.role)+(msg.phase?' · '+esc(msg.phase):'')+'</span></div><div class="txt">'+esc(msg.text||'بيكتب…')+'</div><div class="meta">'+esc(fmtTime(msg.ts))+(msg.status==='waiting'?' · منتظر رد':'')+'</div></div>';
+    const body=msg.status==='waiting'?'<span class="typing" aria-label="بيكتب"><i></i><i></i><i></i></span>':'<div class="txt">'+esc(msg.text||'')+'</div>';
+    return sep+'<div class="bubble'+(msg.status==='error'?' err':'')+'"><div class="who"><span class="av" style="background:'+(COLORS[m.id]||'#9FB3C8')+'">'+esc(m.name[0])+'</span>'+esc(m.name)+' <span class="role">'+esc(m.role)+(msg.phase?' · '+esc(msg.phase):'')+'</span></div>'+body+'<div class="meta">'+(msg.status==='waiting'?'<span>منتظر رد</span>':'<button class="copybtn" data-copymsg="'+idx+'">انسخ</button>')+esc(fmtTime(msg.ts))+'</div></div>';
   }).join('')
   :'<div class="empty">ده جروب فريقك. اكتب الشغل تحت، والقائد هيوزعه، وكل واحد ينفذ جزئه، وبعدها يراجعوا بعض والقرار يرجعلك.<div class="examples" style="margin-top:12px"><button class="chip" data-ex="راجعوا خطة شغل بكرة وقسموها بينكم، وكل واحد يقول تسليمه إيه">خطة بكرة</button><button class="chip" data-ex="عاوز رأيكم في فكرة جديدة، كل واحد من تخصصه، وبعدها قرار واحد">رأي في فكرة</button><button class="chip" data-ex="@Claude راجع شكل واجهة التطبيق وقول أهم 3 تعديلات">منشن المصمم</button></div></div>';
   chat.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('gText').value=b.dataset.ex;$('gText').focus();});
+  chat.querySelectorAll('[data-copymsg]').forEach(b=>b.onclick=()=>{const msg=gg.messages[+b.dataset.copymsg];if(msg)navigator.clipboard.writeText(msg.text).then(()=>toast('الرسالة اتنسخت'));});
   chat.scrollTop=chat.scrollHeight;
   const d=gg.decision;
   $('decisionBar').innerHTML=d?'<div class="decision"><h3>'+(d.state==='agreed'?'القرار اتعتمد':'القرار عندك — جولة '+d.round+' من 3')+'</h3><div class="txt">'+esc(d.text)+'</div>'+
@@ -801,7 +891,7 @@ async function sendGroup(){
     const ready=readyMembers(parts),notReady=parts.filter(m=>!isReady(m));
   gBusy=true;g.decision=null;g.tasks=[];
   gBubble(g,'owner','',job);
-  if(notReady.length)gBubble(g,'system','',notReady.map(m=>m.name).join('، ')+' مش هيتبعتلهم: سجّل دخول مرة واحدة من تبويب «الاتصال» (وInstinct ببوت تيليجرام).');
+  if(notReady.length)gBubble(g,'system','',notReady.map(m=>m.name).join('، ')+' مش هيتبعتلهم في الجولة دي: سجّل دخول مرة واحدة من تبويب «الاتصال»، وInstinct كلّفه من زرار تيليجرام تحت الشات.');
   if(!ready.length){gBusy=false;renderGroup();return toast('مفيش عضو متصل لسه — سجّل دخول من تبويب الاتصال');}
   const lead=ready.find(m=>m.id===$('gLead').value)||ready[0];
   const batch=Date.now();
@@ -879,6 +969,36 @@ $('gRecapBtn').onclick=()=>{
    '\n\nآخر رسايل:\n'+g.messages.slice(-8).map(msg=>'- '+((member(msg.from)||{}).name||msg.from)+': '+clip(msg.text,160)).join('\n');
   navigator.clipboard.writeText(s).then(()=>toast('الملخص اتنسخ'));
 };
+/* ===== جسر Instinct: تيليجرام يدوي من غير توكن ===== */
+function instinctTask(){
+  const g=ensureGroup();
+  let job=$('gText').value.trim();
+  if(!job){job=(prompt('اكتب التكليف لـInstinct:')||'').trim();if(!job)return;}
+  const full='[تكليف من جروب Ai — Instinct: تنفيذ وفحص]\n\n'+job+'\n\nالمطلوب: «استلمت وبدأت» أول ما توصلك، وبعدها النتيجة بالأدلة. إنت بتشتغل في اللي أثبتّه بس: مونتاج وفحص فريمات وكابشن وتسمية وتسليم. لو واقف على حاجة قول واقف على إيه بالظبط.';
+  gBubble(g,'owner','',job);
+  const bubble=gBubble(g,'instinct','تكليف تيليجرام','منتظر رد Instinct على تيليجرام…','waiting');
+  try{localStorage.setItem('ai-instinct-pending',JSON.stringify({groupId:g.id,msgId:bubble.id,job:job,ts:Date.now()}))}catch(e){}
+  $('gText').value='';
+  if(navigator.clipboard)navigator.clipboard.writeText(full).catch(()=>{});
+  window.open('https://t.me/share/url?url='+encodeURIComponent('https://mo-elshrkawy.github.io/daftar-flous/ai/')+'&text='+encodeURIComponent(full),'_blank','noopener');
+  toast('اختار Instinct في تيليجرام ودوس إرسال، وبعدين الصق رده هنا');
+}
+function instinctPaste(){
+  const g=ensureGroup();
+  const r=(prompt('الصق رد Instinct هنا:')||'').trim();if(!r)return;
+  let pend=null;try{pend=JSON.parse(localStorage.getItem('ai-instinct-pending')||'null')}catch(e){}
+  const target=pend&&pend.groupId===g.id?g.messages.find(m=>m.id===pend.msgId):null;
+  if(target){gUpdate(g,target,r,'');mirror(Date.now(),'instinct',pend.job||'تكليف Instinct',r,'','جروب');}
+  else{const b=gBubble(g,'instinct','رد تيليجرام',r,'');mirror(Date.now(),'instinct','رد Instinct',r,'','جروب');}
+  try{localStorage.removeItem('ai-instinct-pending')}catch(e){}
+  render();toast('رد Instinct اتسجل في الجروب');
+}
+$('instinctSendBtn').onclick=instinctTask;
+$('instinctPasteBtn').onclick=instinctPaste;
+const gta=$('gText');
+function gAuto(){gta.style.height='auto';gta.style.height=Math.min(gta.scrollHeight,120)+'px';}
+gta.addEventListener('input',gAuto);
+gta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendGroup();}});
 renderGroup();
 
 renderKeys();renderMembers();render();
