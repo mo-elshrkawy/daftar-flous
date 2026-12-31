@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": { "w": 313, "h": 145 },
+  "background": {
+    "from": "#16181D",
+    "to": "#0A0B0E",
+    "corner": 11,
+    "borderColor": "#3DD4AF37",
+    "borderWidth": 1
+  },
+  "elements": [
+    { "type": "text", "text": "الدهب والعملة", "x": 13, "y": 8, "size": 14, "color": "#F7F4E6", "bold": true, "align": "start" },
+    { "type": "text", "text": "أسعار الذهب اليوم · ج.م", "x": 13, "y": 22, "size": 9, "color": "#8B939B", "align": "start" },
+    { "type": "icon", "name": "refresh", "x": 13, "y": 10, "size": 12, "color": "#E6BD3A", "align": "end" },
+    { "type": "text", "text": "تحديث", "x": 29, "y": 8.5, "size": 11, "color": "#E6BD3A", "align": "end" },
+
+    { "type": "text", "text": "عيار 21", "x": 13, "y": 35, "size": 15.5, "color": "#E6BD3A", "bold": true, "align": "start" },
+
+    { "type": "text", "text": "بيع", "x": 13, "y": 51, "size": 10.5, "color": "#8B939B", "align": "start" },
+    { "type": "text", "text": "{sell21}", "x": 13, "y": 61, "size": 32, "color": "#F3EDE4", "bold": true, "align": "start" },
+    { "type": "text", "text": "شراء", "x": 13, "y": 51, "size": 10.5, "color": "#8B939B", "align": "end" },
+    { "type": "text", "text": "{buy21}", "x": 13, "y": 61, "size": 32, "color": "#E2C36F", "bold": true, "align": "end" },
+    { "type": "rect", "xfrac": 0.5, "y": 50, "w": 1, "h": 44, "color": "#1FFFFFFF" },
+
+    { "type": "rect", "x": 13, "y": 97, "w": 287, "h": 1, "color": "#1FFFFFFF" },
+
+    { "type": "text", "text": "جنيه الدهب", "x": 13, "y": 102, "size": 10, "color": "#8B939B", "align": "start" },
+    { "type": "text", "text": "{coin}", "x": 13, "y": 112, "size": 14.5, "color": "#F3EDE4", "bold": true, "align": "start" },
+    { "type": "text", "text": "عيار 24", "xfrac": 0.5, "y": 102, "size": 10, "color": "#8B939B", "align": "center" },
+    { "type": "text", "text": "{k24}", "xfrac": 0.5, "y": 112, "size": 14.5, "color": "#F3EDE4", "bold": true, "align": "center" },
+    { "type": "text", "text": "الفرق", "x": 13, "y": 102, "size": 10, "color": "#8B939B", "align": "end" },
+    { "type": "text", "text": "{spread}", "x": 13, "y": 112, "size": 14.5, "color": "#E6BD3A", "bold": true, "align": "end" },
+
+    { "type": "text", "text": "{updated}", "x": 13, "y": 133, "size": 9, "color": "#8B939B", "align": "start" }
+  ]
+}
