@@ -114,6 +114,15 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
     <div><label for="prio">الأولوية</label>
       <select id="prio"><option>عادية</option><option>عالية</option><option>عاجلة</option></select></div>
   </div>
+  <label for="template">قالب جاهز (اختياري)</label>
+  <select id="template">
+    <option value="">من غير قالب — اكتب بنفسك</option>
+    <option value="opinion">رأي في فكرة</option>
+    <option value="review">مراجعة شغل</option>
+    <option value="problem">حل مشكلة</option>
+    <option value="compare">مقارنة اختيارات</option>
+    <option value="plan">خطة تنفيذ</option>
+  </select>
   <label for="text">المطلوب</label>
   <textarea id="text" placeholder="اكتب المطلوب بوضوح: إيه يتعمل، وإيه التسليم المطلوب"></textarea>
   <label for="due">الرد مطلوب إمتى؟ (اختياري)</label>
@@ -125,6 +134,7 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
 <section class="card result" id="resultCard" hidden>
   <h2>نتيجة الإرسال</h2>
   <div id="result"></div>
+  <button class="btn2" id="retryBtn" style="border-radius:12px;display:none">ابعت تاني للي ما وصلش بس</button>
   <p class="note">«وصل ورد» معناها الرسالة وصلت والرد اتسجل تحت. «ما وصلتش» معاها السبب بالظبط.</p>
 </section>
 
@@ -134,7 +144,8 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
   <select id="cmpSel"></select>
   <div class="compare" id="compare" style="margin-top:12px"></div>
   <button class="btn2" id="cmpExportBtn" style="border-radius:12px">صدّر المقارنة دي (Markdown)</button>
-  <p class="note">كل عمود رد عضو لنفس الرسالة، بعدد كلماته ووقت رده. اسحب يمين وشمال على الموبايل.</p>
+  <button class="btn" id="reviewBtn">ابعت الردود دي للمراجعة</button>
+  <p class="note">كل عمود رد عضو لنفس الرسالة، بعدد كلماته ووقت رده. اسحب يمين وشمال على الموبايل. «ابعت الردود للمراجعة» يبعتها للأعضاء المختارين فوق ويطلب من كل واحد: متفق مع مين وليه، مختلف في إيه، وأحسن رد وليه — والمراجعات تتسجل دفعة جديدة تتقارن هنا.</p>
 </section>
 
 <section>
@@ -417,8 +428,11 @@ async function checkTelegramReplies(){
     toast(found?'وصل '+found+' رد من تيليجرام':'مفيش رد جديد من تيليجرام لسه');
   }catch(e){toast('ما قدرناش نشيّك تيليجرام: '+e.message)}
 }
+let lastRecords=[];
 function renderResult(records){
+  lastRecords=records;
   $('resultCard').hidden=false;
+  $('retryBtn').style.display=records.some(r=>r.error)?'block':'none';
   $('result').innerHTML=records.map(rec=>{
     const m=member(rec.to);
     const st=rec.reply?'<span class="ok">وصل ورد</span>':(rec.error?'<span class="blocked">ما وصلتش</span>':(rec.sent?'<span class="ok">وصل — منتظر رد</span>':'<span class="st">بيبعت…</span>'));
@@ -456,6 +470,45 @@ $('sendBtn').onclick=async()=>{
   const ok=await sendRecords(created);
   $('sendBtn').disabled=false;
   if(ok){$('text').value='';$('due').value='';try{localStorage.removeItem(KEY+'-draft')}catch(e){}}
+};
+const TEMPLATES={
+ opinion:'عاوز رأيك الصريح في الفكرة دي: [اكتب الفكرة]\nرد في سطور قصيرة: 1) رأيك 2) أحسن حاجة فيها 3) أكبر خطر 4) لو هتعدل حاجة واحدة تبقى إيه. من غير كلام عام.',
+ review:'راجع الشغل ده: [الصق الشغل أو الرابط]\nقول: 1) إيه اللي شغال 2) إيه الغلط بالظبط ومكانه 3) إيه يتصلح الأول. بالأدلة، من غير مجاملة.',
+ problem:'عندي مشكلة: [اشرح المشكلة]\nاللي جربته: [اكتب اللي جربته]\nعاوز: السبب الأقرب، وحل خطوة خطوة، وإزاي أتأكد إنه اتحل.',
+ compare:'قارن بين الاختيارات دي: [اكتب الاختيارات]\nعلى أساس: [اكتب معاييرك]\nعاوز جدول مقارنة قصير، وترشيح واحد نهائي وليه.',
+ plan:'عاوز خطة تنفيذ لـ: [اكتب الهدف]\nقسّمها خطوات صغيرة بالترتيب، كل خطوة تسليمها إيه، وإيه اللي واقف على قرار مني.'
+};
+$('template').onchange=()=>{
+  const t=TEMPLATES[$('template').value];if(!t)return;
+  if($('text').value.trim()&&!confirm('هيتبدل اللي كتبته بالقالب. تكمل؟')){$('template').value='';return;}
+  $('text').value=t;$('text').dispatchEvent(new Event('input'));$('text').focus();
+  toast('القالب اتحط — عدّله وابعت');
+};
+$('retryBtn').onclick=()=>{
+  const failed=lastRecords.filter(r=>r.error);
+  if(!failed.length)return toast('مفيش حاجة فشلت');
+  sendRecords(failed);
+};
+$('reviewBtn').onclick=async()=>{
+  const b=batches().find(x=>x.id===$('cmpSel').value);
+  if(!b)return toast('اختار رسالة الأول');
+  const replies=b.items.filter(x=>x.reply);
+  if(!replies.length)return toast('لسه مفيش ردود تتراجع');
+  if(!selected.size)return toast('اختار مين يراجع من فوق الأول');
+  const targets=MEMBERS.filter(m=>selected.has(m.id));
+  const text='دي ردود الأعضاء على الرسالة دي:\n«'+b.text+'»\n\n'+
+    replies.map(x=>'— '+((member(x.to)||{}).name||x.to)+':\n'+x.reply).join('\n\n')+
+    '\n\nراجع الردود دي وقول في سطور قصيرة:\n1) متفق مع مين وليه\n2) مختلف مع مين وفي إيه\n3) أحسن رد وليه\n4) قرارك النهائي في سطر واحد\nمن غير مجاملة ومن غير إعادة الردود.';
+  const full=buildText(targets,'متابعة','عالية',text,'');
+  const stamp=Date.now();
+  const created=targets.map(m=>{
+    const rec={id:stamp+'-'+m.id,batch:String(stamp),to:m.id,kind:'مراجعة',prio:'عالية',text:'جولة مراجعة: '+b.text.slice(0,80),full:full,ts:stamp,reply:'',replyTs:0,sent:false,error:''};
+    msgs.unshift(rec);return rec;
+  });
+  $('reviewBtn').disabled=true;
+  await sendRecords(created);
+  $('reviewBtn').disabled=false;
+  $('cmpSel').value=String(stamp);renderCompare();
 };
 $('filter').onchange=render;
 $('search').oninput=render;
