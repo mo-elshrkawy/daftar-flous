@@ -87,6 +87,11 @@ details.card summary{cursor:pointer;font-weight:600;padding:2px 0}
 .dot.stale{background:var(--danger);box-shadow:0 0 8px rgba(255,122,144,.7)}
 details.group{margin:8px 0}
 details.group summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6px 2px;font-size:15px}
+#tab-gold details.sec{padding:0 14px}
+#tab-gold details.sec>summary{font-weight:700;color:var(--gold);font-size:15.5px;padding:6px 0;letter-spacing:.02em}
+#tab-gold details.sec[open]>summary{border-bottom:1px solid rgba(15,160,140,.18);margin-bottom:8px}
+#tab-gold details.sec>summary::marker{color:var(--gold)}
+#tab-gold details.sec>*:last-child{margin-bottom:12px}
 .pl-pos{color:var(--green)} .pl-neg{color:var(--danger)}
 #msg button{margin-inline-start:10px;min-height:36px;padding:4px 14px;color:var(--gold);font-weight:700}
 .hero .balance{font-size:46px}
@@ -364,27 +369,22 @@ a{color:var(--gold)}
       <p class="small" id="amtMeta" style="text-align:center"></p>
       <button class="primary" id="amtCopy" type="button">انسخ ملخص للمحل</button>
     </div>
-    <h2>الفضة</h2>
+    <details class="card sec"><summary>الفضة</summary>
     <div class="card" id="silverCard"><p class="small">بنحدّث سعر الفضة لحظيًا…</p></div>
     <p class="small">عيارات الفضة من سعر آي صاغة المحلي لو متاح، وإلا محسوبة من الأونصة العالمية وسعر الدولار، ومن غير مصنعية. كل مصدر فضة مكتوب لوحده بسعره ووقته، ومفيش متوسط.</p>
-    <h2>حاسبة شراء الدهب</h2>
-    <div class="card">
-      <label for="buyAmount">المبلغ اللي معاك (ج.م)</label>
-      <input id="buyAmount" class="amount-input" type="number" inputmode="decimal" min="0" value="50000">
-      <label for="buyKarat">العيار</label>
-      <select id="buyKarat"><option value="21">عيار 21</option><option value="18">عيار 18</option><option value="24">عيار 24</option><option value="btc">سبائك BTC للدهب (أقرب تشكيلة بالمبلغ)</option></select>
-      <div class="result" id="buyResult">…</div>
-      <p class="small" id="buyDetail" style="text-align:center"></p>
-      <p class="small" id="buyCompare" style="text-align:center"></p>
-      <button class="primary" id="copySummary" type="button">انسخ ملخص للمحل</button>
-    </div>
-    <h2>سبائك BTC للدهب</h2>
+    </details>
+
+    <details class="card sec"><summary>سبائك BTC للدهب</summary>
     <div class="status-line" data-status="btc"><span class="dot stale"></span><span>سبائك BTC للدهب: بنحدّث…</span></div>
     <div class="card" id="btcProducts"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
     <p class="small">سبائك BTC للدهب عيار 24 وجنيهاتها عيار 21. سعر الشراء من الشركة شامل المصنعية حسب قائمة BTC الرسمية، وسعر البيع للشركة بسعر شراء الصاغة مع الكاش باك المعلن في السوق بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
-    <h2>البيع والشراء والفرق</h2>
+    </details>
+
+    <details class="card sec"><summary>البيع والشراء والفرق</summary>
     <div class="card" id="spreads"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
-    <h2>الجنيه الدهب والعملات الدهب: المصنعية والضريبة والبيع والشراء</h2>
+    </details>
+
+    <details class="card sec"><summary>الجنيه الدهب والعملات الدهب: المصنعية والضريبة والبيع والشراء</summary>
     <div class="card">
       <div id="coinTax"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
       <label for="coinMaking">مصنعية جنيه الصاغة (ج.م/جرام) — عدّلها حسب محلك</label>
@@ -392,7 +392,9 @@ a{color:var(--gold)}
       <p class="small">المصنعية الرسمية المعتمدة ضريبيًا لعيار 21: 64.41 ج.م/جرام، وضريبتها 14% = 9.02 ج.م/جرام، سارية من يوليو 2026 حتى يونيو 2027. المصدر: مصلحة الضرائب المصرية بالاتفاق مع شعبة الذهب. دي قيمة افتراضية موثقة وقابلة للتعديل، ومصنعية المحل الفعلية ممكن تختلف. الضريبة على المصنعية بس، مش على قيمة الدهب.</p>
       <p class="small">عملات BTC: المصنعية من قائمة BTC الرسمية المعلنة (قائمة يوليو 2026، وقائمة 2027 من 1 يناير 2027)، وسعر الشراء شامل المصنعية المعلنة النهائية فالضريبة الرسمية ظاهرة كرقم مرجعي ومش بتتزود فوقها تاني. سعر البيع للشركة بسعر شراء الصاغة + الكاش باك المعلن بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
     </div>
-    <h2>المصنعية الرسمية</h2>
+    </details>
+
+    <details class="card sec"><summary>المصنعية الرسمية</summary>
     <div class="card">
       <div class="row"><span>عيار 21</span><span class="num">64.41 ج.م/جرام</span></div>
       <div class="row"><span>عيار 18</span><span class="num">96.64 ج.م/جرام</span></div>
@@ -406,7 +408,9 @@ a{color:var(--gold)}
       <input id="premium" readonly type="number" inputmode="decimal" step="0.1" min="-20" max="50">
       <p class="small" id="premiumInfo">بيتحسب تلقائيًا من مصدر صاغة واحد مكتوب اسمه مقارنة بسعر الأونصة والدولار من مصدر واحد لكل واحد.</p>
     </div>
-    <h2>كل العيارات وأوزان الدهب</h2>
+    </details>
+
+    <details class="card sec"><summary>كل العيارات وأوزان الدهب</summary>
     <div class="card">
       <div id="allKarats"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
       <label for="weightKarat">أوزان من ربع جرام لحد الكيلو — العيار</label>
@@ -414,7 +418,9 @@ a{color:var(--gold)}
       <div id="weightTable"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
       <p class="small">قيمة الدهب بس من غير مصنعية ولا ضريبة. البيع هو سعر الصاغة، والشراء هو اللي المحل يشتري بيه منك، من مصدر الصاغة الأساسي المكتوب اسمه فوق، ومفيش متوسط.</p>
     </div>
-    <h2>حاسبة زكاة الدهب</h2>
+    </details>
+
+    <details class="card sec"><summary>حاسبة زكاة الدهب</summary>
     <div class="card">
       <div class="hold-grid">
         <div><label for="zakat24">جرامات عيار 24</label><input id="zakat24" type="number" inputmode="decimal" min="0" placeholder="0"></div>
@@ -426,7 +432,9 @@ a{color:var(--gold)}
       <p class="small" id="zakatDetail" style="text-align:center"></p>
       <p class="small">النصاب 85 جرام عيار 21 بسعر شراء الصاغة النهاردة، والزكاة ربع العشر 2.5% لو بلغ النصاب وعدّى عليه حول هجري. دي مساعدة في الحساب بس، وحالتك الخاصة اسأل فيها دار الإفتاء.</p>
     </div>
-    <h2>لو كنت اشتريت دهب</h2>
+    </details>
+
+    <details class="card sec"><summary>لو كنت اشتريت دهب</summary>
     <div class="card">
       <label for="returnAmount">المبلغ اللي كنت هتشتري بيه (ج.م)</label>
       <input id="returnAmount" class="amount-input" type="number" inputmode="decimal" min="0" value="100000">
@@ -435,26 +443,15 @@ a{color:var(--gold)}
       <div class="result" id="returnResult">…</div>
       <p class="small" id="returnDetail" style="text-align:center"></p>
     </div>
-    <h2>حاسبة الشبكة والهدية</h2>
-    <div class="card">
-      <label for="shabkaBudget">الميزانية (ج.م) — اختياري</label>
-      <input id="shabkaBudget" class="amount-input" type="number" inputmode="decimal" min="0" placeholder="معاك كام للشبكة؟">
-      <div class="hold-grid">
-        <div><label for="shabkaKarat">العيار</label><select id="shabkaKarat"><option value="21">عيار 21</option><option value="18">عيار 18</option><option value="24">عيار 24</option></select></div>
-        <div><label for="shabkaMaking">المصنعية (ج.م/جرام)</label><input id="shabkaMaking" type="number" inputmode="decimal" min="0" value="150"></div>
-        <div><label for="shabkaGrams">أو عاوز كام جرام؟ — اختياري</label><input id="shabkaGrams" type="number" inputmode="decimal" min="0" placeholder="عدد الجرامات"></div>
-      </div>
-      <div class="result" id="shabkaResult">…</div>
-      <p class="small" id="shabkaDetail" style="text-align:center"></p>
-      <p class="small">الحساب بسعر بيع الصاغة + المصنعية اللي كتبتها + ضريبة 14% على المصنعية بس.</p>
-    </div>
-    <h2>سجل الأسعار على جهازك</h2>
+    </details>
+
+        <details class="card sec"><summary>سجل الأسعار على جهازك</summary>
     <div class="card">
       <div id="priceHistory"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
       <p class="small">آخر سعر عيار 21 والدولار والأونصة بيتسجل على جهازك كل يوم تفتح فيه التطبيق، لحد 30 يوم. ده سجل جهازك، مش أرشيف سوق رسمي.</p>
     </div>
-
-  </section>
+    </details>
+</section>
 
   <section id="tab-currency" class="hidden">
     <h2>العملات مقابل الجنيه</h2>
@@ -721,7 +718,10 @@ function render(){
   $('btcProducts').innerHTML=BTC_PRODUCTS.map(function(x){
     return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+(btcSell(x)?fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>';
   }).join('');
-  var _ch=CUR.map(function(c){
+  var _curSrc=prices.curSource||'مصادر العملات';
+  var _curAt=prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'—';
+  var _ch='<div class="cur-head small">المصدر: '+_curSrc+(prices.curFallback?' (بديل)':'')+' · آخر قراءة '+_curAt+' ('+ageStr(prices.curAt)+')</div>'
+   +CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
     return '<div class="row"><span><span class="cur-name">'+c[1]+'</span><br><span class="cur-code">'+c[0]+(per>1?' · لكل 100':'')+'</span></span><span class="num">'+fmt(v*per,2)+' <span class="small">ج.م</span></span></div>';
   }).join('');
@@ -993,6 +993,7 @@ function renderSpreads(){
   $('spreads').innerHTML=rows.join('');
 }
 function buyCalc(){
+  if(!$('buyAmount')||!$('buyKarat')||!$('buyResult'))return;
   if(!prices)return;
   var amt=parseFloat($('buyAmount').value)||0;
   if($('buyKarat').value==='btc'){
@@ -1497,8 +1498,8 @@ $('premium').addEventListener('input',function(){
   if(isFinite(v))localStorage.setItem('dahab-premium',String(v));
   render();
 });
-['buyAmount','buyKarat'].forEach(function(id){$(id).addEventListener('input',buyCalc);$(id).addEventListener('change',buyCalc);});
-$('copySummary').addEventListener('click',function(){
+['buyAmount','buyKarat'].forEach(function(id){if($(id)){$(id).addEventListener('input',buyCalc);$(id).addEventListener('change',buyCalc);}});
+if($('copySummary'))$('copySummary').addEventListener('click',function(){
   var t=window._buySummary||'';
   if(navigator.clipboard&&navigator.clipboard.writeText)
     navigator.clipboard.writeText(t).then(function(){msg('اتنسخ الملخص، الصقه وابعه للمحل.');},
@@ -1848,11 +1849,13 @@ function renderEgyTools(){
     $('returnResult').style.color=diff>=0?'var(--green)':'var(--danger)';
     $('returnDetail').textContent='كنت هتجيب '+fmt(grams,2)+' جرام عيار 21، قيمتهم النهاردة بسعر شراء الصاغة '+fmt(now)+' ج.م، يعني '+(diff>=0?'+':'')+fmt(diff/rAmt*100,1)+'% عن الكاش من غير مصنعية';
   }else{$('returnResult').textContent='…';$('returnDetail').textContent='اكتب سعر جرام عيار 21 يوم ما كنت هتشتري وهنحسبها بسعر النهاردة';}
-  var sBudget=parseFloat($('shabkaBudget').value)||0,sK=parseFloat($('shabkaKarat').value)||21,sMaking=parseFloat($('shabkaMaking').value)||0,sGrams=parseFloat($('shabkaGrams').value)||0;
-  var perGram=sellGram(sK)+sMaking*1.14;
-  if(sGrams>0){$('shabkaResult').textContent=fmt(sGrams*perGram)+' ج.م';$('shabkaDetail').textContent=fmt(sGrams,2)+' جرام عيار '+sK+' بسعر الجرام الشامل '+fmt(perGram)+' ج.م (دهب '+fmt(sellGram(sK))+' + مصنعية وضريبتها '+fmt(sMaking*1.14)+')';}
-  else if(sBudget>0){$('shabkaResult').textContent=fmt(sBudget/perGram,2)+' جرام';$('shabkaDetail').textContent='ميزانيتك تجيب '+fmt(sBudget/perGram,2)+' جرام عيار '+sK+' بسعر الجرام الشامل '+fmt(perGram)+' ج.م';}
-  else{$('shabkaResult').textContent='…';$('shabkaDetail').textContent='اكتب الميزانية أو عدد الجرامات';}
+  if($('shabkaBudget')&&$('shabkaResult')&&$('shabkaDetail')){
+    var sBudget=parseFloat($('shabkaBudget').value)||0,sK=parseFloat($('shabkaKarat').value)||21,sMaking=parseFloat($('shabkaMaking').value)||0,sGrams=parseFloat($('shabkaGrams').value)||0;
+    var perGram=sellGram(sK)+sMaking*1.14;
+    if(sGrams>0){$('shabkaResult').textContent=fmt(sGrams*perGram)+' ج.م';$('shabkaDetail').textContent=fmt(sGrams,2)+' جرام عيار '+sK+' بسعر الجرام الشامل '+fmt(perGram)+' ج.م (دهب '+fmt(sellGram(sK))+' + مصنعية وضريبتها '+fmt(sMaking*1.14)+')';}
+    else if(sBudget>0){$('shabkaResult').textContent=fmt(sBudget/perGram,2)+' جرام';$('shabkaDetail').textContent='ميزانيتك تجيب '+fmt(sBudget/perGram,2)+' جرام عيار '+sK+' بسعر الجرام الشامل '+fmt(perGram)+' ج.م';}
+    else{$('shabkaResult').textContent='…';$('shabkaDetail').textContent='اكتب الميزانية أو عدد الجرامات';}
+  }
   recordHistory();renderHistory();
 }
 function recordHistory(){
