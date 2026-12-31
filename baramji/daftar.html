@@ -677,6 +677,8 @@ h3{font-size:16px;font-weight:600}
           <input class="search" id="search" type="search" placeholder="دوّر في العمليات أو المبلغ">
         </div>
         <div class="filters" id="type-filters"></div>
+        <div class="filters" id="date-filters" aria-label="فلاتر سريعة بالتاريخ"></div>
+        <button type="button" class="filter" id="repeat-last" style="margin-bottom:10px">↻ كرّر آخر عملية</button>
         <div class="result-strip"><span id="ops-count">—</span><span>الصافي <b id="ops-total">—</b></span></div>
         <div class="card"><div id="ops-list"><div class="empty">بنحمّل العمليات…</div></div></div>
       </div>
@@ -805,7 +807,7 @@ const TITLES = {
   nuqta:["جاتلك كام وطلعت كام؟","النقطة"], gold:["سعر الدهب النهاردة","الدهب"], more:["ميزانيات وحاجات تانية","المزيد"]
 };
 let S = null, addType = "expense", addCategory = "مرتب", addBudgetId = "";
-let opType = "all", opCategory = "all", debtFilter = "all";
+let opType = "all", opCategory = "all", debtFilter = "all", opDate = "all";
 const openPlans = new Set();
 const openNuqtaPeople = new Set();
 let nuqtaGroups = [];
@@ -1128,6 +1130,19 @@ function renderOpFilters(){
   $("type-filters").querySelectorAll("[data-op-type]").forEach(b=>b.onclick=()=>{
     setOpsPane(b.dataset.opType==="house"?"house":"all");
     opType=b.dataset.opType;renderOps();});
+  $("date-filters").innerHTML = [["all","كل الوقت"],["today","النهاردة"],["week","آخر ٧ أيام"],["month","الشهر ده"]].map(([v,label])=>
+    `<button class="filter ${opDate===v?"on":""}" data-op-date="${v}">${label}</button>`).join("");
+  $("date-filters").querySelectorAll("[data-op-date]").forEach(b=>b.onclick=()=>{
+    opDate=b.dataset.opDate;renderOps();});
+}
+function opDateMatch(ts){
+  if(opDate==="all") return true;
+  const d = new Date(ts), now = new Date();
+  if(isNaN(d)) return false;
+  if(opDate==="today") return d.toDateString()===now.toDateString();
+  if(opDate==="week") return now-d >= 0 && now-d <= 7*24*60*60*1000;
+  if(opDate==="month") return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth();
+  return true;
 }
 function renderOps(){
   if(!S) return;
@@ -1136,6 +1151,7 @@ function renderOps(){
   let entries = [...(S.entries || S.recent || [])];
   if(opType === "house") entries = entries.filter(e=>e.type==="expense"&&e.category==="بيت");
   else if(opType !== "all") entries = entries.filter(e=>e.type===opType);
+  entries = entries.filter(e=>opDateMatch(e.ts));
   if(query) entries = entries.filter(e=>[e.note,e.budget_name,e.amount,e.type==="income"?"دخل":"مصروف"]
     .join(" ").toLowerCase().includes(query));
   const net = entries.reduce((sum,e)=>sum+(e.type==="income"?Number(e.amount):-Number(e.amount)),0);
@@ -1154,6 +1170,19 @@ function renderOps(){
   bindEntryEdits($("ops-list"));
 }
 $("search").addEventListener("input",renderOps);
+$("repeat-last").onclick=()=>{
+  const entries = (S && (S.entries || S.recent)) || [];
+  const last = [...entries].sort((a,b)=>new Date(b.ts)-new Date(a.ts))[0];
+  if(!last){ toast("لسه مفيش عملية تتكرر"); return; }
+  setAddType(last.type==="income"?"income":"expense");
+  if(last.type==="income" && last.category) addCategory = last.category;
+  if(last.budget_id) addBudgetId = String(last.budget_id);
+  if(S) renderCategories();
+  $("amount").value = last.amount;
+  $("note").value = last.note || "";
+  openSheet();
+  toast("اتجهزت زي آخر عملية، راجع واحفظ ↻");
+};
 
 function renderInstallments(){
   const q = S.qershnat || {}, list = [...(q.installments || [])].sort((a,b)=>String(a.due).localeCompare(String(b.due)) || a.n-b.n);
