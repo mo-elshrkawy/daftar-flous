@@ -75,12 +75,38 @@ textarea{min-height:110px;resize:vertical}
 .lockbox .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .lockbox button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer}
 .lockbox button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}
+
+.ghead{display:flex;align-items:center;gap:10px}.ghead h2{flex:1;margin:0}
+.btn2.small{width:auto;margin:0;padding:10px 14px;min-height:44px;font-size:14px}
+.gmembers{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}
+.gmem{flex:0 0 auto;text-align:center;width:64px}
+.gmem .av{width:44px;height:44px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#0A1626}
+.gmem span{display:block;font-size:12px;color:var(--mut);margin-top:4px;line-height:1.4}
+.gtasks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.task{font-size:13px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 12px}
+.task.doing{border-color:var(--pink);color:var(--pink)}.task.done{border-color:var(--teal);color:var(--teal)}.task.failed{border-color:var(--red);color:var(--pink)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:64vh;overflow:auto;padding:12px 2px;background:#0d1d30;border:1px solid var(--line);border-radius:14px}
+.bubble{max-width:88%;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;align-self:flex-start}
+.bubble.owner{align-self:flex-end;background:#0b2e29;border-color:var(--teal)}
+.bubble.system{align-self:center;background:transparent;border:0;color:var(--mut);font-size:13px;text-align:center;padding:2px 8px}
+.bubble .who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:6px}
+.bubble .av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#0A1626;flex:0 0 auto}
+.bubble .role{color:var(--mut);font-size:12px;font-weight:400}
+.bubble .txt{white-space:pre-wrap;line-height:1.8;font-size:15px}
+.bubble .meta{color:var(--mut);font-size:12px;margin-top:6px}
+.bubble.err{border-color:var(--red)}
+.decision{background:#0b2e29;border:1px solid var(--teal);border-radius:14px;padding:14px;margin-top:12px}
+.decision h3{margin:0 0 8px;font-size:16px}.decision .txt{white-space:pre-wrap;line-height:1.8;font-size:15px}
+.decision .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.decision button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;min-height:48px;cursor:pointer}
+.decision button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}
+.examples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Ai</h1><p>اختار الكل ودوس إرسال — الرسالة توصل والرد ييجي هنا، من غير فتح صفحات</p></div>
+  <div><h1>Ai</h1><p>جروب شات الفريق: يقسموا الشغل، يراجعوا بعض، وإنت تقرر</p></div>
 </header>
 
 <button id="installBtn" class="btn" style="display:none;margin:0 0 14px">ثبّت Ai على الشاشة الرئيسية</button>
@@ -90,6 +116,38 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 document.getElementById('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('installBtn').style.display='none';};
 window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';});
 </script>
+
+<section class="card" id="groupCard">
+  <div class="ghead"><h2>جروب الفريق</h2><button class="btn2 small" id="newGroupBtn">جروب جديد</button></div>
+  <label for="groupSel">الجروب</label>
+  <select id="groupSel"></select>
+  <div class="gmembers" id="groupMembers"></div>
+  <div class="gtasks" id="groupTasks"></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div id="decisionBar"></div>
+  <label>مين في الجروب؟</label>
+  <div class="members" id="gMembers"></div>
+  <div class="row">
+    <div><label for="gMode">طريقة الشغل</label>
+      <select id="gMode">
+        <option value="lead">قائد يوزع ويراجعوا بعض</option>
+        <option value="all">الكل يرد وبعدين قرار</option>
+        <option value="pair">واحد يشتغل وواحد يراجع</option>
+        <option value="mention">منشن بس (@الاسم)</option>
+      </select></div>
+    <div><label for="gLead">القائد</label><select id="gLead"></select></div>
+  </div>
+  <label for="gText">الشغل المطلوب من الجروب</label>
+  <textarea id="gText" placeholder="اكتب الشغل بوضوح. مثال: راجعوا خطة حلقة بكرة وقسموها بينكم. ولو عاوز واحد بس اكتب @Claude"></textarea>
+  <p class="note" id="gCost"></p>
+  <button class="btn" id="gSendBtn">ابعت للجروب</button>
+  <div class="row" style="margin-top:10px">
+    <button class="btn2" id="gExportBtn" style="margin:0;border-radius:12px">صدّر الجروب</button>
+    <button class="btn2" id="gRecapBtn" style="margin:0;border-radius:12px">انسخ الملخص والقرارات</button>
+  </div>
+  <p class="note">الشغل بيتم على مراحل باينة في الشات: توزيع، تنفيذ، مراجعة لبعض، وبعدها اقتراح قرار وإنت تعتمد أو تطلب جولة كمان (بحد أقصى 3 جولات، مفيش لفات). حد صريح: الأعضاء هنا بيشتغلوا بـAPI رسمي بمفاتيحك على جهازك، مش بحسابات شاتهم وذاكرتهم وأدواتهم. اللي مالوش مفتاح مش هيتبعتله وهيتقال كده في الجروب.</p>
+</section>
+
 <section class="stats" aria-label="حالة المتابعة">
   <div class="stat wait"><b id="stWait">0</b><span>منتظر رد</span></div>
   <div class="stat done"><b id="stDone">0</b><span>ردّوا</span></div>
@@ -283,6 +341,7 @@ function renderKeys(){
     (ready?'<button data-testkey="'+m.id+'">جرّب الاتصال</button>':'')+'<a href="'+m.keyUrl+'" target="_blank" rel="noopener">هات مفتاح</a></div>'+
     '<div class="st">'+(ready?'جاهز — الإرسال والرد من هنا على طول':'لسه محتاج مفتاح مرة واحدة')+'</div></div>';
   }).join('');
+  if(typeof renderGroup==='function')renderGroup();
   $('keyList').querySelectorAll('[data-savekey]').forEach(b=>b.onclick=()=>{
     const m=member(b.dataset.savekey);const row=b.closest('.keyrow');
     const key=row.querySelector('[data-key]').value.trim();
@@ -538,6 +597,237 @@ $('importFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{try{const d=JSON.parse(t);if(Array.isArray(d)){msgs=d;save();render();toast('السجل اتستورد');}}catch(_){toast('الملف مش سجل صالح');}});
 };
+
+/* ===== جروب الفريق: شات واحد، توزيع، مراجعة، قرار صاحب الشغل ===== */
+const COLORS={instinct:'#FF7A90',claude:'#EAC87F',helium:'#0FA08C',chatgpt:'#7FD1C0',qwen:'#9FB3C8',kimi:'#C9A7EB',deepseek:'#6AB3F3',perplexity:'#F2B880'};
+const GKEY='ai-groups-v1';
+let groups=[];try{groups=JSON.parse(localStorage.getItem(GKEY)||'[]')}catch(e){groups=[]}
+let curGroupId=groups.length?groups[0].id:'';
+let gSelected=new Set(MEMBERS.map(m=>m.id));
+let gBusy=false;
+function saveGroups(){try{localStorage.setItem(GKEY,JSON.stringify(groups))}catch(e){}}
+function curGroup(){return groups.find(g=>g.id===curGroupId)}
+function ensureGroup(){
+  if(!groups.length){
+    const g={id:'g'+Date.now(),title:'جروب الفريق',ts:Date.now(),messages:[],tasks:[],decision:null,decisions:[]};
+    groups.unshift(g);curGroupId=g.id;saveGroups();
+  }
+  if(!curGroup())curGroupId=groups[0].id;
+  return curGroup();
+}
+function clip(s,n){s=String(s||'');return s.length>n?s.slice(0,n)+'\n…(اتقص للاختصار)':s}
+function gBubble(g,from,phase,text,status){
+  const msg={id:'m'+Date.now()+'-'+Math.random().toString(36).slice(2,7),from:from,phase:phase||'',text:text||'',ts:Date.now(),status:status||''};
+  g.messages.push(msg);saveGroups();renderGroup();return msg;
+}
+function gUpdate(g,msg,text,status){msg.text=text;msg.status=status||'';msg.ts=Date.now();saveGroups();renderGroup();}
+function readyMembers(list){return list.filter(m=>hasKey(m))}
+function mentioned(text){
+  const found=MEMBERS.filter(m=>new RegExp('@'+m.name,'i').test(text));
+  return found;
+}
+function gCostText(){
+  const parts=MEMBERS.filter(m=>gSelected.has(m.id));
+  const ready=readyMembers(parts).length;
+  const mode=$('gMode').value;let n=0;
+  if(mode==='lead')n=ready?2*ready+2:0;
+  else if(mode==='all')n=ready?ready+1:0;
+  else if(mode==='pair')n=Math.min(ready,2)?4:0;
+  else n=ready;
+  return 'جاهز بمفتاح: '+ready+' من '+parts.length+' مختارين. الإرسال ده هيعمل حوالي '+n+' رسالة API على حساباتك، فاختار اللي محتاجهم بس لو عاوز توفر.';
+}
+function renderGroup(){
+  const sel=$('groupSel');if(!sel)return;
+  const g=ensureGroup();
+  const cur=sel.value;
+  sel.innerHTML=groups.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' — '+esc(fmtTime(x.ts))+'</option>').join('');
+  sel.value=groups.some(x=>x.id===cur)?cur:g.id;curGroupId=sel.value;
+  const gg=curGroup();
+  $('groupMembers').innerHTML=MEMBERS.filter(m=>gSelected.has(m.id)).map(m=>
+    '<div class="gmem"><div class="av" style="background:'+COLORS[m.id]+'">'+esc(m.name[0])+'</div><span>'+esc(m.name)+'<br>'+esc(m.role)+'<br>'+(hasKey(m)?'جاهز':'محتاج مفتاح')+'</span></div>').join('')
+    ||'<div class="empty">اختار أعضاء الجروب من تحت</div>';
+  $('groupTasks').innerHTML=(gg.tasks||[]).map(t=>
+    '<span class="task '+esc(t.status)+'">'+esc((member(t.memberId)||{}).name||t.memberId)+': '+esc(t.title)+' — '+(t.status==='done'?'خلص':t.status==='failed'?'وقف':'شغال')+'</span>').join('');
+  const chat=$('chat');
+  chat.innerHTML=gg.messages.length?gg.messages.map(msg=>{
+    if(msg.from==='system')return '<div class="bubble system">'+esc(msg.text)+'</div>';
+    if(msg.from==='owner')return '<div class="bubble owner"><div class="who">إنت <span class="role">صاحب القرار</span></div><div class="txt">'+esc(msg.text)+'</div><div class="meta">'+esc(fmtTime(msg.ts))+'</div></div>';
+    const m=member(msg.from)||{name:msg.from,role:''};
+    return '<div class="bubble'+(msg.status==='error'?' err':'')+'"><div class="who"><span class="av" style="background:'+(COLORS[m.id]||'#9FB3C8')+'">'+esc(m.name[0])+'</span>'+esc(m.name)+' <span class="role">'+esc(m.role)+(msg.phase?' · '+esc(msg.phase):'')+'</span></div><div class="txt">'+esc(msg.text||'بيكتب…')+'</div><div class="meta">'+esc(fmtTime(msg.ts))+(msg.status==='waiting'?' · منتظر رد':'')+'</div></div>';
+  }).join('')
+  :'<div class="empty">ده جروب فريقك. اكتب الشغل تحت، والقائد هيوزعه، وكل واحد ينفذ جزئه، وبعدها يراجعوا بعض والقرار يرجعلك.<div class="examples" style="margin-top:12px"><button class="chip" data-ex="راجعوا خطة شغل بكرة وقسموها بينكم، وكل واحد يقول تسليمه إيه">خطة بكرة</button><button class="chip" data-ex="عاوز رأيكم في فكرة جديدة، كل واحد من تخصصه، وبعدها قرار واحد">رأي في فكرة</button><button class="chip" data-ex="@Claude راجع شكل واجهة التطبيق وقول أهم 3 تعديلات">منشن المصمم</button></div></div>';
+  chat.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('gText').value=b.dataset.ex;$('gText').focus();});
+  chat.scrollTop=chat.scrollHeight;
+  const d=gg.decision;
+  $('decisionBar').innerHTML=d?'<div class="decision"><h3>'+(d.state==='agreed'?'القرار اتعتمد':'القرار عندك — جولة '+d.round+' من 3')+'</h3><div class="txt">'+esc(d.text)+'</div>'+
+    (d.state==='agreed'?'':'<div class="acts"><button class="primary" id="decApprove">اعتمد القرار</button><button id="decMore">لسه — جولة كمان</button><button id="decCopy">انسخ القرار</button></div>')+'</div>':'';
+  if(d&&d.state!=='agreed'){
+    $('decApprove').onclick=()=>{
+      d.state='agreed';d.ts=Date.now();gg.decisions=gg.decisions||[];gg.decisions.push({text:d.text,ts:d.ts});
+      gBubble(gg,'system','','القرار اتعتمد من صاحب الشغل واتسجل في ذاكرة الجروب.');
+      saveGroups();renderGroup();toast('القرار اتعتمد واتسجل');
+    };
+    $('decCopy').onclick=()=>navigator.clipboard.writeText(d.text).then(()=>toast('القرار اتنسخ'));
+    $('decMore').onclick=()=>moreRound(gg);
+  }
+  $('gMembers').innerHTML='<button type="button" class="chip'+(gSelected.size===MEMBERS.length?' on':'')+'" data-gall="1">الكل</button>'+
+    MEMBERS.map(m=>'<button type="button" class="chip'+(gSelected.has(m.id)?' on':'')+'" data-gid="'+m.id+'">'+esc(m.name)+'</button>').join('');
+  $('gMembers').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    if(c.dataset.gall){gSelected=gSelected.size===MEMBERS.length?new Set():new Set(MEMBERS.map(m=>m.id));}
+    else{gSelected.has(c.dataset.gid)?gSelected.delete(c.dataset.gid):gSelected.add(c.dataset.gid);}
+    renderGroup();
+  });
+  const leadSel=$('gLead');const leadCur=leadSel.value;
+  const parts=MEMBERS.filter(m=>gSelected.has(m.id));
+  leadSel.innerHTML=parts.map(m=>'<option value="'+m.id+'">'+esc(m.name)+' — '+esc(m.role)+'</option>').join('');
+  if(parts.some(m=>m.id===leadCur))leadSel.value=leadCur;
+  else if(parts.some(m=>m.id==='claude'))leadSel.value='claude';
+  $('gCost').textContent=gCostText();
+  $('gSendBtn').disabled=gBusy;
+}
+function groupContext(g){
+  const dec=(g.decisions||[]).slice(-3).map(d=>'- '+clip(d.text,300)).join('\n');
+  return dec?'\nقرارات معتمدة قبل كده في الجروب:\n'+dec+'\n':'';
+}
+function frame(g,m,job,extra){
+  return 'إنت '+m.name+'، عضو في جروب فريق Ai، دورك: '+m.role+'.\n'+
+   'صاحب الشغل هو اللي يقرر في الآخر. رد بالعربي المصري في سطور قصيرة وواضحة، ووقّع شغلك باسمك. ما تخترعش أدلة أو أرقام، ولو واقف على حاجة قول واقف على إيه بالظبط.'+
+   groupContext(g)+'\nالشغل المطلوب من الجروب:\n'+job+'\n'+extra;
+}
+function mirror(batch,to,text,reply,error,kind){
+  const rec={id:Date.now()+'-'+to+'-'+Math.random().toString(36).slice(2,6),batch:String(batch),to:to,kind:kind||'جروب',prio:'عالية',text:text,full:text,ts:Date.now(),reply:reply||'',replyTs:reply?Date.now():0,sent:!error,error:error||''};
+  msgs.unshift(rec);save();return rec;
+}
+async function ask(g,m,phase,prompt,batch){
+  const bubble=gBubble(g,m.id,phase,'بيكتب…','waiting');
+  try{
+    const reply=await sendDirect({to:m.id,full:prompt});
+    if(reply){gUpdate(g,bubble,reply,'');mirror(batch,m.id,phase,reply,'','جروب');return reply;}
+    gUpdate(g,bubble,'الرسالة وصلت، والرد هييجي بزر «شيّك رد تيليجرام» تحت.','waiting');
+    mirror(batch,m.id,phase,'','','جروب');return '';
+  }catch(e){
+    gUpdate(g,bubble,'ما وصلتش: '+e.message,'error');
+    mirror(batch,m.id,phase,'',e.message,'جروب');return null;
+  }
+}
+async function decisionProposal(g,lead,job,work,reviews,batch,round){
+  const prompt=frame(g,lead,job,'\nإنت القائد. ده شغل الأعضاء:\n'+clip(work,5000)+'\n\nودي مراجعاتهم لبعض:\n'+clip(reviews,5000)+
+   '\n\nاكتب اقتراح القرار لصاحب الشغل في الشكل ده بالظبط:\nالقرار: متفق / لسه\nالخلاصة: سطرين\nالخطوة الجاية: مين يعمل إيه\nالخطر الباقي: سطر واحد أو «مفيش»');
+  const text=await ask(g,lead,'اقتراح القرار',prompt,batch);
+  if(text){g.decision={text:text,state:'pending',round:round||1,ts:Date.now()};saveGroups();renderGroup();}
+  return text;
+}
+async function moreRound(g){
+  if(gBusy)return;
+  const d=g.decision;if(!d)return;
+  if(d.round>=3)return toast('وصلنا حد 3 جولات — اعتمد أو ابدأ شغل جديد');
+  const note=prompt('إيه اللي لسه مش مقنعك؟ (اختياري)')||'';
+  const parts=readyMembers(MEMBERS.filter(m=>gSelected.has(m.id)));
+  if(!parts.length)return toast('مفيش عضو جاهز بمفتاح');
+  const lead=member($('gLead').value)||parts[0];
+  gBusy=true;renderGroup();
+  const batch=Date.now();
+  gBubble(g,'owner','',note?('لسه، جولة كمان: '+note):'لسه، جولة كمان');
+  gBubble(g,'system','','جولة '+(d.round+1)+' من 3: مراجعة القرار والخلافات بس');
+  const reviews=await Promise.all(parts.map(m=>ask(g,m,'مراجعة جولة '+(d.round+1),
+    frame(g,m,'مراجعة اقتراح القرار ده وحسم الخلافات:\n'+clip(d.text,3000)+(note?'\nملحوظة صاحب الشغل: '+note:''),
+    '\nقول: متفق مع القرار ولا لأ وليه، وإيه التعديل الواحد اللي يحسمه. قصير.'),batch)));
+  await decisionProposal(g,lead,'حسم القرار بعد جولة إضافية','',reviews.filter(Boolean).map((r,i)=>parts[i].name+': '+r).join('\n\n'),batch,d.round+1);
+  gBusy=false;renderGroup();render();
+}
+async function sendGroup(){
+  if(gBusy)return;
+  const g=ensureGroup();const job=$('gText').value.trim();
+  if(!job)return toast('اكتب الشغل الأول');
+  const mode=$('gMode').value;
+  let parts=MEMBERS.filter(m=>gSelected.has(m.id));
+  const ment=mentioned(job);
+  if(mode==='mention'||ment.length)parts=ment.length?ment:parts;
+  if(!parts.length)return toast('اختار أعضاء الجروب أو اكتب @الاسم');
+  if(keysLocked)return toast('المفاتيح مقفولة — افتحها بكلمة السر من تحت');
+  const ready=readyMembers(parts),notReady=parts.filter(m=>!hasKey(m));
+  gBusy=true;g.decision=null;g.tasks=[];
+  gBubble(g,'owner','',job);
+  if(notReady.length)gBubble(g,'system','',notReady.map(m=>m.name).join('، ')+' مش هيتبعتلهم: محتاجين مفتاح إرسال مباشر مرة واحدة من قسم المفاتيح تحت.');
+  if(!ready.length){gBusy=false;renderGroup();return toast('مفيش عضو جاهز بمفتاح لسه');}
+  const lead=ready.find(m=>m.id===$('gLead').value)||ready[0];
+  const batch=Date.now();
+  try{
+    if(mode==='mention'||ment.length){
+      gBubble(g,'system','','منشن بس: '+ready.map(m=>m.name).join('، '));
+      await Promise.all(ready.map(m=>ask(g,m,'رد',frame(g,m,job,'\nإنت المقصود بالمنشن، رد على طول.'),batch)));
+    }else if(mode==='pair'){
+      const worker=ready[0],reviewer=ready.find(m=>m.id!==worker.id)||worker;
+      g.tasks=[{memberId:worker.id,title:'تنفيذ',status:'doing'},{memberId:reviewer.id,title:'مراجعة',status:'doing'}];renderGroup();
+      gBubble(g,'system','',worker.name+' يشتغل و'+reviewer.name+' يراجع');
+      const work=await ask(g,worker,'تنفيذ',frame(g,worker,job,'\nنفذ الشغل كله بنفسك وقدم النتيجة.'),batch);
+      g.tasks[0].status=work?'done':'failed';renderGroup();
+      let review='';
+      if(work){
+        review=await ask(g,reviewer,'مراجعة',frame(g,reviewer,job,'\nده شغل '+worker.name+':\n'+clip(work,5000)+'\n\nراجعه وقول أول سطر: الحكم: تمام / محتاج تعديل. وبعده الغلط بالظبط ومكانه، من غير مجاملة.'),batch)||'';
+        if(/محتاج تعديل/.test(review)){
+          gBubble(g,'system','','جولة إصلاح واحدة بس');
+          const fixed=await ask(g,worker,'إصلاح',frame(g,worker,job,'\nشغلك كان:\n'+clip(work,4000)+'\n\nومراجعة '+reviewer.name+':\n'+clip(review,3000)+'\n\nصلح اللي اتقال وقدم النسخة الأخيرة.'),batch);
+          if(fixed)review+='\n\nالنسخة بعد الإصلاح من '+worker.name+':\n'+fixed;
+        }
+      }
+      g.tasks[1].status=review?'done':'failed';renderGroup();
+      if(work)await decisionProposal(g,reviewer,job,worker.name+': '+work,reviewer.name+': '+review,batch,1);
+    }else if(mode==='all'){
+      g.tasks=ready.map(m=>({memberId:m.id,title:'رد من تخصصه',status:'doing'}));renderGroup();
+      gBubble(g,'system','','الكل بيرد من تخصصه في نفس الوقت');
+      const answers=await Promise.all(ready.map(m=>ask(g,m,'رد',frame(g,m,job,'\nرد من تخصصك بس، وما تكررش كلام عام.'),batch)));
+      ready.forEach((m,i)=>g.tasks[i].status=answers[i]?'done':'failed');renderGroup();
+      const work=ready.map((m,i)=>answers[i]?m.name+': '+answers[i]:'').filter(Boolean).join('\n\n');
+      if(work)await decisionProposal(g,lead,job,work,'',batch,1);
+    }else{
+      gBubble(g,'system','',lead.name+' القائد وبيوزع الشغل');
+      const plan=await ask(g,lead,'توزيع الشغل',frame(g,lead,job,
+        '\nإنت القائد. وزع الشغل على الأعضاء دول حسب أدوارهم: '+ready.map(m=>m.name+' ('+m.role+')').join('، ')+
+        '.\nكل واحد جزء واحد واضح وتسليمه إيه، في سطور قصيرة. ما تنفذش الشغل نفسه، التوزيع بس.'),batch);
+      g.tasks=ready.map(m=>({memberId:m.id,title:'جزئه من الشغل',status:'doing'}));renderGroup();
+      gBubble(g,'system','','كل واحد بينفذ جزئه');
+      const works=await Promise.all(ready.map(m=>ask(g,m,'تنفيذ جزئه',frame(g,m,job,
+        '\nخطة التوزيع من القائد '+lead.name+':\n'+clip(plan||'مفيش خطة وصلت، نفذ من تخصصك',3000)+
+        '\n\nنفذ جزئك إنت بس حسب دورك، وقدم النتيجة بالأدلة لو فيه.'),batch)));
+      ready.forEach((m,i)=>g.tasks[i].status=works[i]?'done':'failed');renderGroup();
+      const workText=ready.map((m,i)=>works[i]?m.name+': '+works[i]:'').filter(Boolean).join('\n\n');
+      if(workText){
+        gBubble(g,'system','','بيراجعوا شغل بعض');
+        const reviews=await Promise.all(ready.map(m=>ask(g,m,'مراجعة لبعض',frame(g,m,job,
+          '\nده شغل الجروب كله:\n'+clip(workText,6000)+
+          '\n\nراجع شغل غيرك: متفق مع مين وليه، مختلف في إيه، أي غلط بالظبط، وأحسن جزء. قصير ومن غير مجاملة.'),batch)));
+        const reviewText=ready.map((m,i)=>reviews[i]?m.name+': '+reviews[i]:'').filter(Boolean).join('\n\n');
+        await decisionProposal(g,lead,job,workText,reviewText,batch,1);
+      }
+    }
+    gBubble(g,'system','','خلصت الجولة. القرار عندك فوق الشات.');
+    $('gText').value='';
+  }finally{gBusy=false;saveGroups();renderGroup();render();}
+}
+$('gSendBtn').onclick=sendGroup;
+$('gMode').onchange=renderGroup;
+$('groupSel').onchange=()=>{curGroupId=$('groupSel').value;renderGroup();};
+$('newGroupBtn').onclick=()=>{
+  const title=prompt('اسم الجروب الجديد:','جروب شغل جديد');if(title===null)return;
+  const g={id:'g'+Date.now(),title:title.trim()||'جروب جديد',ts:Date.now(),messages:[],tasks:[],decision:null,decisions:[]};
+  groups.unshift(g);curGroupId=g.id;saveGroups();renderGroup();toast('جروب جديد جاهز');
+};
+function groupMd(g){
+  return '# '+g.title+'\n\n'+g.messages.map(msg=>{
+    const who=msg.from==='owner'?'إنت':msg.from==='system'?'النظام':((member(msg.from)||{}).name||msg.from);
+    return '## '+who+(msg.phase?' — '+msg.phase:'')+' ('+fmtTime(msg.ts)+')\n'+msg.text+'\n';
+  }).join('\n')+((g.decisions||[]).length?'\n# قرارات معتمدة\n'+g.decisions.map(d=>'- '+d.text).join('\n')+'\n':'');
+}
+$('gExportBtn').onclick=()=>{download('ai-group.md',groupMd(ensureGroup()),'text/markdown');toast('الجروب اتصدر Markdown');};
+$('gRecapBtn').onclick=()=>{
+  const g=ensureGroup();
+  const s='ملخص جروب «'+g.title+'»\nقرارات معتمدة:\n'+((g.decisions||[]).map(d=>'- '+clip(d.text,300)).join('\n')||'مفيش لسه')+
+   '\n\nآخر رسايل:\n'+g.messages.slice(-8).map(msg=>'- '+((member(msg.from)||{}).name||msg.from)+': '+clip(msg.text,160)).join('\n');
+  navigator.clipboard.writeText(s).then(()=>toast('الملخص اتنسخ'));
+};
+renderGroup();
+
 renderKeys();renderMembers();render();
 setInterval(render,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

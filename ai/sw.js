@@ -1,5 +1,5 @@
 // Ai — الفتح ما يستناش الشبكة أبدًا: أي نسخة محفوظة تفتح فورًا، والتحديث في الخلفية.
-const C='ai-v4',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='ai-v5',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
