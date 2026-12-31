@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ai</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0A1626">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A1626;--card:#16283D;--card2:#1D334D;--teal:#0FA08C;--red:#E63950;--pink:#FF7A90;--txt:#fff;--mut:#9FB3C8;--line:#24405e;--r:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;padding:16px 14px 40px;max-width:640px;margin-inline:auto}
+a{color:var(--teal);text-decoration:none}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header h1{font-size:24px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.back{margin-inline-start:auto;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;min-height:44px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;text-align:center}
+.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:13px}
+.stat.wait b{color:var(--pink)}.stat.done b{color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:18px}
+label{display:block;color:var(--mut);font-size:14px;margin:12px 0 6px}
+textarea,select,input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--txt);font:inherit;padding:12px;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.members{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;min-height:44px;cursor:pointer}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#04231d}
+.btn{display:block;width:100%;background:var(--teal);border:0;color:#04231d;border-radius:14px;padding:16px;font:inherit;font-size:18px;font-weight:700;min-height:56px;cursor:pointer;margin-top:16px}
+.btn2{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-size:16px;padding:13px;min-height:50px}
+.note{color:var(--mut);font-size:13px;line-height:1.7;margin-top:12px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.msg .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg .who{font-weight:700;font-size:17px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.badge.wait{background:#3a1622;color:var(--pink)}.badge.done{background:#0b2e29;color:var(--teal)}
+.badge.type{background:var(--card2);color:var(--mut)}
+.msg .body{white-space:pre-wrap;line-height:1.8;margin:10px 0;font-size:15px}
+.msg .meta{color:var(--mut);font-size:13px}
+.reply{background:var(--card2);border-radius:12px;padding:12px;margin-top:10px;white-space:pre-wrap;line-height:1.8;font-size:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button,.actions a{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer;display:inline-flex;align-items:center}
+.actions .primary{background:var(--teal);border-color:var(--teal);color:#04231d}
+.actions .danger{color:var(--pink)}
+.empty{color:var(--mut);text-align:center;padding:28px 10px;line-height:1.8}
+.result .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.result .item:last-child{border-bottom:0}
+.result .nm{font-weight:700;flex:1}
+.result .st{color:var(--mut);font-size:13px}
+.result .ok{color:var(--teal);font-weight:700}.result .blocked{color:var(--pink);font-weight:700}
+.loginrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.loginrow:last-child{border-bottom:0}.loginrow .nm{font-weight:700;flex:1;min-width:110px}
+.loginrow .st{color:var(--mut);font-size:13px;width:100%}
+.loginrow button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer}
+.loginrow button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pink);margin-inline-end:6px}.dot.on{background:var(--teal)}
+.keyrow{padding:12px 0;border-bottom:1px solid var(--line)}.keyrow:last-child{border-bottom:0}.keyrow .nm{font-weight:700}.keyrow input{margin-top:8px}.keyrow .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.keyrow button,.keyrow a{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;min-height:46px;cursor:pointer;display:inline-flex;align-items:center}.keyrow button.primary{background:var(--teal);border-color:var(--teal);color:#04231d}.keyrow .st{color:var(--mut);font-size:13px;margin-top:6px}
+.toast{position:fixed;bottom:20px;inset-inline:16px;max-width:560px;margin:auto;background:var(--card2);border:1px solid var(--teal);border-radius:14px;padding:14px 18px;text-align:center;font-weight:700;display:none;z-index:9}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Ai</h1><p>اختار الكل ودوس إرسال — الرسالة توصل والرد ييجي هنا، من غير فتح صفحات</p></div>
+</header>
+
+<section class="stats" aria-label="حالة المتابعة">
+  <div class="stat wait"><b id="stWait">0</b><span>منتظر رد</span></div>
+  <div class="stat done"><b id="stDone">0</b><span>ردّوا</span></div>
+  <div class="stat"><b id="stAll">0</b><span>كل الرسايل</span></div>
+</section>
+
+<section class="card">
+  <h2>مفاتيح الإرسال المباشر</h2>
+  <p class="note" style="margin-top:0">الإرسال المباشر بيتم بـAPI رسمي لكل عضو، عشان الرسالة توصل والرد ييجي هنا من غير ما تفتح صفحة حد. حط مفتاح كل عضو مرة واحدة، بيتحفظ على جهازك ده بس ومش بيتبعت لأي مكان غير API العضو نفسه. اللي مالوش مفتاح مش هيتبعتله، والبرنامج هيقول كده بصراحة. تكلفة API من حسابك عند كل مزود.</p>
+  <div id="keyList"></div>
+  <p class="note" id="keySummary"></p>
+</section>
+
+<section class="card">
+  <h2>رسالة جديدة</h2>
+  <label>ابعت لمين؟</label>
+  <div class="members" id="members"></div>
+  <div class="row">
+    <div><label for="kind">نوع الرسالة</label>
+      <select id="kind"><option>تكليف</option><option>سؤال</option><option>متابعة</option><option>تسليم</option></select></div>
+    <div><label for="prio">الأولوية</label>
+      <select id="prio"><option>عادية</option><option>عالية</option><option>عاجلة</option></select></div>
+  </div>
+  <label for="text">المطلوب</label>
+  <textarea id="text" placeholder="اكتب المطلوب بوضوح: إيه يتعمل، وإيه التسليم المطلوب"></textarea>
+  <label for="due">الرد مطلوب إمتى؟ (اختياري)</label>
+  <input id="due" placeholder="مثال: النهاردة قبل 6 ونص">
+  <button class="btn" id="sendBtn">إرسال</button>
+  <p class="note">دوسة إرسال واحدة تبعت لكل المختارين مباشرة من هنا، وكل رد يظهر في المتابعة تحت. مفيش صفحة هتتفتح. اللي مالوش مفتاح أو حصل غلط، هيظهر سببه ومش هنقول وصلت.</p>
+</section>
+
+<section class="card result" id="resultCard" hidden>
+  <h2>نتيجة الإرسال</h2>
+  <div id="result"></div>
+  <p class="note">«وصل ورد» معناها الرسالة وصلت والرد اتسجل تحت. «ما وصلتش» معاها السبب بالظبط.</p>
+</section>
+
+<section>
+  <div class="card" style="padding-bottom:6px">
+    <h2>المتابعة</h2>
+    <div class="row">
+      <select id="filter" aria-label="تصفية">
+        <option value="all">كل الرسايل</option><option value="wait">منتظر رد بس</option><option value="done">اللي ردّوا بس</option>
+      </select>
+      <button class="btn2" id="tgBtn" style="margin:0;border-radius:12px">شيّك رد تيليجرام</button>
+      <button class="btn2" id="summaryBtn" style="margin:0;border-radius:12px">انسخ ملخص لموز</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn2" id="exportBtn" style="margin:0;border-radius:12px">تصدير السجل</button>
+      <button class="btn2" id="importBtn" style="margin:0;border-radius:12px">استيراد سجل</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+  <div id="list"></div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const MEMBERS=[
+ {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',api:'telegram',keyLabel:'توكن بوت تيليجرام',keyUrl:'https://t.me/BotFather'},
+ {id:'claude',name:'Claude',role:'عضو التصميم',api:'anthropic',model:'claude-sonnet-4-5',keyLabel:'مفتاح Claude API',keyUrl:'https://console.anthropic.com/settings/keys'},
+ {id:'helium',name:'Helium',role:'مراجعة الحلقات',api:'gemini',model:'gemini-2.5-flash',keyLabel:'مفتاح Gemini API',keyUrl:'https://aistudio.google.com/apikey'},
+ {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',api:'openai',model:'gpt-4o-mini',keyLabel:'مفتاح OpenAI API',keyUrl:'https://platform.openai.com/api-keys'},
+ {id:'qwen',name:'Qwen',role:'عضو فريق',api:'qwen',model:'qwen-plus',keyLabel:'مفتاح Qwen API',keyUrl:'https://bailian.console.alibabacloud.com/'},
+ {id:'kimi',name:'Kimi',role:'عضو فريق',api:'kimi',model:'moonshot-v1-8k',keyLabel:'مفتاح Kimi API',keyUrl:'https://platform.moonshot.ai/console/api-keys'},
+ {id:'deepseek',name:'DeepSeek',role:'عضو فريق',api:'deepseek',model:'deepseek-chat',keyLabel:'مفتاح DeepSeek API',keyUrl:'https://platform.deepseek.com/api_keys'},
+ {id:'perplexity',name:'Perplexity',role:'بحث',api:'perplexity',model:'sonar',keyLabel:'مفتاح Perplexity API',keyUrl:'https://www.perplexity.ai/settings/api'}
+];
+const KEY='baramji-comm-v1';
+const KEYS_KEY='baramji-comm-keys-v1';
+let keyState={};try{keyState=JSON.parse(localStorage.getItem(KEYS_KEY)||'{}')}catch(e){keyState={}}
+function saveKeys(){localStorage.setItem(KEYS_KEY,JSON.stringify(keyState))}
+function hasKey(m){const k=keyState[m.id]||{};return m.api==='telegram'?!!(k.key&&k.chatId):!!k.key}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+let selected=new Set(['instinct']);
+let msgs=[];try{msgs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){msgs=[]}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(msgs))}
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',3200)}
+function fmtTime(ts){return new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function waited(ts){const m=Math.floor((Date.now()-ts)/60000);if(m<1)return'لسه مبعوتة';if(m<60)return'منتظر من '+m+' دقيقة';const h=Math.floor(m/60);if(h<24)return'منتظر من '+h+' ساعة';return'منتظر من '+Math.floor(h/24)+' يوم'}
+function member(id){return MEMBERS.find(m=>m.id===id)}
+function buildText(targets,kind,prio,text,due){
+  let t='['+kind+' — أولوية '+prio+'] إلى '+targets.map(m=>m.name).join('، ')+'\n\n'+text.trim()+'\n\nالمطلوب في الرد: «استلمت وبدأت» أول ما توصلك، وبعدها النتيجة بالأدلة. لو واقف على حاجة قول واقف على إيه بالظبط.';
+  if(due.trim())t+='\nالرد مطلوب: '+due.trim();
+  t+='\n— من تطبيق Ai';
+  return t;
+}
+function renderKeys(){
+  const done=MEMBERS.filter(hasKey).length;
+  $('keySummary').textContent='جاهز للإرسال المباشر: '+done+' من '+MEMBERS.length+'. المفاتيح محفوظة على الجهاز ده بس.';
+  $('keyList').innerHTML=MEMBERS.map(m=>{
+    const k=keyState[m.id]||{};const ready=hasKey(m);
+    return '<div class="keyrow"><span class="nm"><span class="dot'+(ready?' on':'')+'"></span>'+esc(m.name)+'</span>'+
+    '<input type="password" autocomplete="off" data-key="'+m.id+'" placeholder="'+esc(m.keyLabel)+(ready?' — محفوظ، اكتب جديد للتغيير':'')+'">'+
+    (m.api==='telegram'
+      ?'<input inputmode="numeric" data-chat="'+m.id+'" placeholder="Chat ID اللي الرسالة تروحله" value="'+esc(k.chatId||'')+'">'
+      :'<input data-model="'+m.id+'" placeholder="الموديل" value="'+esc(k.model||m.model)+'">')+
+    '<div class="acts"><button class="primary" data-savekey="'+m.id+'">احفظ</button>'+
+    (ready?'<button data-delkey="'+m.id+'">امسح المفتاح</button>':'')+
+    '<a href="'+m.keyUrl+'" target="_blank" rel="noopener">هات مفتاح</a></div>'+
+    '<div class="st">'+(ready?'جاهز — الإرسال والرد من هنا على طول':'لسه محتاج مفتاح مرة واحدة')+'</div></div>';
+  }).join('');
+  $('keyList').querySelectorAll('[data-savekey]').forEach(b=>b.onclick=()=>{
+    const m=member(b.dataset.savekey);const row=b.closest('.keyrow');
+    const key=row.querySelector('[data-key]').value.trim();
+    const cur=keyState[m.id]||{};
+    if(key)cur.key=key;
+    if(m.api==='telegram'){cur.chatId=row.querySelector('[data-chat]').value.trim();}
+    else{cur.model=row.querySelector('[data-model]').value.trim()||m.model;}
+    keyState[m.id]=cur;saveKeys();renderKeys();
+    toast(hasKey(m)?'مفتاح '+m.name+' اتحفظ على الجهاز':'لسه ناقص بيانات '+m.name);
+  });
+  $('keyList').querySelectorAll('[data-delkey]').forEach(b=>b.onclick=()=>{
+    delete keyState[b.dataset.delkey];saveKeys();renderKeys();toast('المفتاح اتمسح من الجهاز');
+  });
+}
+function renderMembers(){
+  $('members').innerHTML='<button type="button" class="chip'+(selected.size===MEMBERS.length?' on':'')+'" data-all="1">الكل</button>'+
+   MEMBERS.map(m=>'<button type="button" class="chip'+(selected.has(m.id)?' on':'')+'" data-id="'+m.id+'">'+esc(m.name)+'</button>').join('');
+  $('members').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    if(c.dataset.all){selected=selected.size===MEMBERS.length?new Set():new Set(MEMBERS.map(m=>m.id));}
+    else{selected.has(c.dataset.id)?selected.delete(c.dataset.id):selected.add(c.dataset.id);}
+    renderMembers();
+  });
+}
+function render(){
+  const wait=msgs.filter(m=>!m.reply).length;
+  $('stWait').textContent=wait;$('stDone').textContent=msgs.length-wait;$('stAll').textContent=msgs.length;
+  const f=$('filter').value;
+  const list=msgs.filter(m=>f==='all'||(f==='wait'?!m.reply:!!m.reply));
+  $('list').innerHTML=list.length?list.map(m=>{
+    const mem=member(m.to)||{name:m.to};
+    return '<article class="msg"><div class="top"><span class="who">'+esc(mem.name)+'</span>'+
+    '<span class="badge type">'+esc(m.kind)+' · '+esc(m.prio)+'</span>'+
+    (m.reply?'<span class="badge done">رد</span>':(m.error?'<span class="badge wait">ما وصلتش</span>':(m.sending?'<span class="badge wait">بيبعت</span>':'<span class="badge wait">منتظر رد</span>')))+'</div>'+
+    '<div class="body">'+esc(m.text)+'</div>'+
+     '<div class="meta">'+(m.error?'ما وصلتش: '+esc(m.error)+' · ':'اتبعتت ')+fmtTime(m.ts)+(m.reply?' · الرد '+fmtTime(m.replyTs):' · '+waited(m.ts))+'</div>'+
+    (m.reply?'<div class="reply">'+esc(m.reply)+'</div>':'')+
+    '<div class="actions">'+
+    (m.reply?'':'<button class="primary" data-act="reply" data-id="'+m.id+'">الصق الرد</button>')+
+    '<button data-act="resend" data-id="'+m.id+'">ابعت تاني</button>'+
+    '<button data-act="copy" data-id="'+m.id+'">انسخ الرسالة</button>'+
+    '<button class="danger" data-act="del" data-id="'+m.id+'">احذف</button></div></article>';
+  }).join(''):'<div class="card empty">مفيش رسايل هنا لسه.<br>اكتب أول رسالة فوق وابعتها.</div>';
+  $('list').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const m=msgs.find(x=>x.id===b.dataset.id);if(!m)return;
+    if(b.dataset.act==='del'){if(confirm('تحذف الرسالة دي من السجل؟')){msgs=msgs.filter(x=>x.id!==m.id);save();render();}}
+    if(b.dataset.act==='copy'){navigator.clipboard.writeText(m.full).then(()=>toast('الرسالة اتنسخت'));}
+    if(b.dataset.act==='resend'){sendRecords([m]);}
+    if(b.dataset.act==='reply'){
+      const r=prompt('الصق رد '+ (member(m.to)||{}).name +' هنا:');
+      if(r&&r.trim()){m.reply=r.trim();m.replyTs=Date.now();save();render();toast('الرد اتسجل');}
+    }
+  });
+}
+async function apiError(res){
+  let t='';try{t=await res.text()}catch(e){}
+  let msg=t.slice(0,180);
+  try{const j=JSON.parse(t);msg=(j.error&&(j.error.message||j.error))||j.message||msg}catch(e){}
+  return 'غلط '+res.status+(msg?': '+msg:'');
+}
+async function sendDirect(rec){
+  const m=member(rec.to);const k=keyState[m.id]||{};
+  if(!hasKey(m))throw new Error('محتاج مفتاح إرسال مباشر مرة واحدة من فوق');
+  const model=k.model||m.model;
+  let res,data,reply='';
+  try{
+    if(m.api==='telegram'){
+      res=await fetch('https://api.telegram.org/bot'+k.key+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:k.chatId,text:rec.full})});
+      data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok)throw new Error('تيليجرام رفض: '+((data&&data.description)||res.status));
+      return ''; // الرد ييجي بزر شيّك الردود
+    }
+    if(m.api==='anthropic'){
+      res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:2048,messages:[{role:'user',content:rec.full}]})});
+      if(!res.ok)throw new Error(await apiError(res));
+      data=await res.json();reply=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
+    }else if(m.api==='gemini'){
+      res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(k.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:rec.full}]}]})});
+      if(!res.ok)throw new Error(await apiError(res));
+      data=await res.json();reply=(((data.candidates||[])[0]||{}).content||{}).parts?.map(p=>p.text||'').join('\n')||'';
+    }else{
+      const urls={openai:'https://api.openai.com/v1/chat/completions',deepseek:'https://api.deepseek.com/chat/completions',kimi:'https://api.moonshot.ai/v1/chat/completions',qwen:'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',perplexity:'https://api.perplexity.ai/chat/completions'};
+      res=await fetch(urls[m.api],{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k.key},body:JSON.stringify({model:model,messages:[{role:'user',content:rec.full}]})});
+      if(!res.ok)throw new Error(await apiError(res));
+      data=await res.json();reply=(((data.choices||[])[0]||{}).message||{}).content||'';
+    }
+  }catch(e){
+    if(e instanceof TypeError)throw new Error('الشبكة أو المتصفح منع الاتصال بـAPI '+m.name+' — شيّك النت والمفتاح');
+    throw e;
+  }
+  if(!reply.trim())throw new Error(m.name+' رد من غير نص');
+  return reply.trim();
+}
+async function checkTelegramReplies(){
+  const k=keyState.instinct||{};if(!hasKey(member('instinct')))return toast('حط توكن البوت والـChat ID الأول');
+  try{
+    const res=await fetch('https://api.telegram.org/bot'+k.key+'/getUpdates?offset='+(k.offset||0));
+    const data=await res.json();
+    if(!data.ok)throw new Error(data.description||res.status);
+    let found=0;
+    (data.result||[]).forEach(u=>{
+      k.offset=u.update_id+1;
+      const msg=u.message;if(!msg||!msg.text||String(msg.chat.id)!==String(k.chatId))return;
+      const rec=msgs.find(x=>x.to==='instinct'&&!x.reply&&x.sent);
+      if(rec){rec.reply=msg.text;rec.replyTs=(msg.date||Date.now()/1000)*1000;found++;}
+    });
+    keyState.instinct=k;saveKeys();save();render();
+    toast(found?'وصل '+found+' رد من تيليجرام':'مفيش رد جديد من تيليجرام لسه');
+  }catch(e){toast('ما قدرناش نشيّك تيليجرام: '+e.message)}
+}
+function renderResult(records){
+  $('resultCard').hidden=false;
+  $('result').innerHTML=records.map(rec=>{
+    const m=member(rec.to);
+    const st=rec.reply?'<span class="ok">وصل ورد</span>':(rec.error?'<span class="blocked">ما وصلتش</span>':(rec.sent?'<span class="ok">وصل — منتظر رد</span>':'<span class="st">بيبعت…</span>'));
+    return '<div class="item"><span class="nm">'+esc(m.name)+'</span><span class="st">'+(rec.error?esc(rec.error):'إرسال مباشر')+'</span>'+st+'</div>';
+  }).join('');
+  $('resultCard').scrollIntoView({behavior:'smooth'});
+}
+async function sendRecords(records){
+  records.forEach(r=>{r.sending=true;r.error='';});
+  save();render();renderResult(records);
+  await Promise.all(records.map(async rec=>{
+    try{
+      const reply=await sendDirect(rec);
+      rec.sent=true;rec.ts=Date.now();
+      if(reply){rec.reply=reply;rec.replyTs=Date.now();}
+    }catch(e){rec.sent=false;rec.error=e.message;}
+    rec.sending=false;save();render();renderResult(records);
+  }));
+  const ok=records.filter(r=>r.sent).length;
+  toast(ok===records.length?'وصلت للكل ('+ok+'/'+records.length+')':'وصلت '+ok+' من '+records.length+' — شوف سبب اللي ما وصلش');
+  return ok;
+}
+$('sendBtn').onclick=async()=>{
+  const text=$('text').value.trim();
+  if(!selected.size)return toast('اختار عضو الأول');
+  if(!text)return toast('اكتب المطلوب الأول');
+  const targets=MEMBERS.filter(m=>selected.has(m.id));
+  const full=buildText(targets,$('kind').value,$('prio').value,text,$('due').value);
+  const stamp=Date.now();
+  const created=targets.map(m=>{
+    const rec={id:stamp+'-'+m.id,to:m.id,kind:$('kind').value,prio:$('prio').value,text:text,full:full,ts:stamp,reply:'',replyTs:0,sent:false,error:''};
+    msgs.unshift(rec);return rec;
+  });
+  $('sendBtn').disabled=true;
+  const ok=await sendRecords(created);
+  $('sendBtn').disabled=false;
+  if(ok){$('text').value='';$('due').value='';}
+};
+$('filter').onchange=render;
+$('tgBtn').onclick=checkTelegramReplies;
+$('summaryBtn').onclick=()=>{
+  const wait=msgs.filter(m=>!m.reply),done=msgs.filter(m=>m.reply);
+  let s='ملخص غرفة التواصل\nمنتظر رد ('+wait.length+'):\n'+(wait.map(m=>'- '+(member(m.to)||{}).name+': '+m.text.slice(0,80)+' ('+waited(m.ts)+')').join('\n')||'مفيش')+
+  '\n\nردّوا ('+done.length+'):\n'+(done.map(m=>'- '+(member(m.to)||{}).name+': '+m.reply.slice(0,80)).join('\n')||'مفيش');
+  navigator.clipboard.writeText(s).then(()=>toast('الملخص اتنسخ، الصقه لموز'));
+};
+$('exportBtn').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(msgs,null,2)],{type:'application/json'}));
+  a.download='ghorfat-eltawasol.json';a.click();
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{const d=JSON.parse(t);if(Array.isArray(d)){msgs=d;save();render();toast('السجل اتستورد');}}catch(_){toast('الملف مش سجل صالح');}});
+};
+renderKeys();renderMembers();render();
+setInterval(render,60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
