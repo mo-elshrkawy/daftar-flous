@@ -1,6 +1,6 @@
 // برامجي — الفتح ما يستناش الشبكة أبدًا: أي نسخة محفوظة تفتح فورًا،
 // والتحديث في الخلفية. الكاش القديم ما بيتمسحش عشان يفضل بديل جاهز.
-const C='baramji-v47',Q='noor-quran-v1',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html','./icon-mushaf.svg'];
+const C='baramji-v48',Q='noor-quran-v1',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html','./icon-mushaf.svg'];
 self.addEventListener('install',e=>e.waitUntil(
   Promise.all([caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))),caches.open(Q).then(c=>c.add('./mushaf.html').catch(()=>{}))]).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
