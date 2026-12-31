@@ -11,10 +11,9 @@
 <meta name="application-name" content="Ai">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A1626">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://js.puter.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https:; img-src 'self' data:; manifest-src 'self'; frame-src https://*.puter.com; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https:; img-src 'self' data:; manifest-src 'self'; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
-<script src="https://js.puter.com/v2/"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -264,7 +263,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   <div class="row">
     <div><label for="gMode">طريقة الشغل</label>
       <select id="gMode">
-        <option value="lead">قائد يوزع ويراجعوا بعض</option>
+        <option value="instinct">Instinct ينفذ الكل (تيليجرام، بدل Puter)</option>
+        <option value="lead">قائد يوزع ويراجعوا بعض (بديل مجاني)</option>
         <option value="all">الكل يرد وبعدين قرار</option>
         <option value="pair">واحد يشتغل وواحد يراجع</option>
         <option value="mention">منشن بس (@الاسم)</option>
@@ -288,14 +288,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     <button class="btn2" id="gExportBtn" style="margin:0;border-radius:12px">صدّر الجروب</button>
     <button class="btn2" id="gRecapBtn" style="margin:0;border-radius:12px">انسخ الملخص والقرارات</button>
   </div>
-  <p class="note">توزيع ← تنفيذ ← مراجعة ← قرارك (بحد أقصى 3 جولات). سجّل دخول مرة واحدة من تبويب «الاتصال» والكل يشتغل من غير مفاتيح. Instinct من زرار تيليجرام فوق، من غير توكن.</p>
+  <p class="note">توزيع ← تنفيذ ← مراجعة ← قرارك (بحد أقصى 3 جولات). الوضع الأساسي: Instinct ينفذ الجولة كلها برسالة تيليجرام واحدة بدل Puter. باقي الأوضاع: الأعضاء يردوا من بديل مجاني.</p>
   </details>
 </section>
 
 <section class="card" data-panel="keys">
-  <h2>الاتصال من غير مفاتيح</h2>
-  <div class="lockbox" id="puterBox"></div>
-  <p class="note">دي موديلات الأعضاء (Claude وGemini وChatGPT وQwen وKimi وDeepSeek وPerplexity) مش حسابات شاتهم ولا ذاكرتها.<br><b>رصيد Puter:</b> كل حساب له رصيد مجاني شهري، بيتصفر أول كل شهر ومبيترحلش. كل رسالة بتخصم منه على قد الموديل وطول الرد، وجولة الجروب الكاملة رسايل كتير فبتستهلك أسرع. لو الرصيد خلص الردود بتقف لحد ما يتجدد الشهر اللي بعده، أو تشحن/ترقّي حساب Puter. مفيش خصم منك من غير ما تشحن بنفسك.<br><b>Instinct:</b> مالوش موديل في Puter، فبيتضم من زرار «كلّف Instinct بتيليجرام» في الجروب: التكليف بيتنسخ ويفتح تيليجرام تختاره وتبعت، ورده تلصقه فيرجع في الجروب. من غير توكن ولا مفاتيح.</p>
+  <h2>الاتصال: Instinct بدل Puter</h2>
+  <div class="lockbox" id="instinctBox"></div>
+  <div class="lockbox" id="freeBox"></div>
+  <p class="note"><b>Instinct هو المحرك الأساسي بدل Puter:</b> الجولة كلها (توزيع + تنفيذ + مراجعة + قرار) بتتجهز في رسالة واحدة لانستنكت على تيليجرام، فمفيش رصيد Puter بيخلص. دوستين منك: تختار Instinct وتدوس إرسال في تيليجرام، وبعدين تلصق رده هنا فيرجع في الجروب. مفيش ربط تلقائي مباشر بانستنكت من صفحة ويب، وحدّه المجاني مش متأكدين منه من عندنا.<br><b>باقي الأعضاء:</b> بيردوا من بديل مجاني (OpenRouter المجاني لو سجلت دخول، وبعده LLM7 وPollinations من غير تسجيل). دي موديلات مفتوحة بديلة مش حساباتهم ولا موديلاتهم الأصلية، وجودتها أقل وحدها أضيق، ومصدر كل رد مكتوب تحته.</p>
   <details class="fold"><summary>الطريقة القديمة بالمفاتيح (احتياطي، اختياري)</summary>
   <div class="lockbox" id="lockBox"></div>
   <div id="keyList"></div>
@@ -372,13 +373,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script>
 const MEMBERS=[
  {id:'instinct',name:'Instinct',role:'تنفيذ وفحص',api:'telegram',keyLabel:'توكن بوت تيليجرام',keyUrl:'https://t.me/BotFather'},
- {id:'claude',name:'Claude',role:'عضو التصميم',api:'anthropic',model:'claude-sonnet-4-5',puterModel:'anthropic/claude-opus-5-5',keyLabel:'مفتاح Claude API',keyUrl:'https://console.anthropic.com/settings/keys'},
- {id:'helium',name:'Helium',role:'مراجعة الحلقات',api:'gemini',model:'gemini-2.5-flash',puterModel:'google/gemini-3.8-flash',keyLabel:'مفتاح Gemini API',keyUrl:'https://aistudio.google.com/apikey'},
- {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',api:'openai',model:'gpt-4o-mini',puterModel:'openai/gpt-5.5',keyLabel:'مفتاح OpenAI API',keyUrl:'https://platform.openai.com/api-keys'},
- {id:'qwen',name:'Qwen',role:'عضو فريق',api:'qwen',model:'qwen-plus',puterModel:'qwen/qwen4-max',keyLabel:'مفتاح Qwen API',keyUrl:'https://bailian.console.alibabacloud.com/'},
- {id:'kimi',name:'Kimi',role:'عضو فريق',api:'kimi',model:'moonshot-v1-8k',puterModel:'moonshotai/kimi-k3',keyLabel:'مفتاح Kimi API',keyUrl:'https://platform.moonshot.ai/console/api-keys'},
- {id:'deepseek',name:'DeepSeek',role:'عضو فريق',api:'deepseek',model:'deepseek-chat',puterModel:'deepseek/deepseek-v4-pro',keyLabel:'مفتاح DeepSeek API',keyUrl:'https://platform.deepseek.com/api_keys'},
- {id:'perplexity',name:'Perplexity',role:'بحث',api:'perplexity',model:'sonar',puterModel:'perplexity/sonar',keyLabel:'مفتاح Perplexity API',keyUrl:'https://www.perplexity.ai/settings/api'}
+ {id:'claude',name:'Claude',role:'عضو التصميم',api:'anthropic',model:'claude-sonnet-4-5',keyLabel:'مفتاح Claude API',keyUrl:'https://console.anthropic.com/settings/keys'},
+ {id:'helium',name:'Helium',role:'مراجعة الحلقات',api:'gemini',model:'gemini-2.5-flash',keyLabel:'مفتاح Gemini API',keyUrl:'https://aistudio.google.com/apikey'},
+ {id:'chatgpt',name:'ChatGPT',role:'عضو فريق',api:'openai',model:'gpt-4o-mini',keyLabel:'مفتاح OpenAI API',keyUrl:'https://platform.openai.com/api-keys'},
+ {id:'qwen',name:'Qwen',role:'عضو فريق',api:'qwen',model:'qwen-plus',keyLabel:'مفتاح Qwen API',keyUrl:'https://bailian.console.alibabacloud.com/'},
+ {id:'kimi',name:'Kimi',role:'عضو فريق',api:'kimi',model:'moonshot-v1-8k',keyLabel:'مفتاح Kimi API',keyUrl:'https://platform.moonshot.ai/console/api-keys'},
+ {id:'deepseek',name:'DeepSeek',role:'عضو فريق',api:'deepseek',model:'deepseek-chat',keyLabel:'مفتاح DeepSeek API',keyUrl:'https://platform.deepseek.com/api_keys'},
+ {id:'perplexity',name:'Perplexity',role:'بحث',api:'perplexity',model:'sonar',keyLabel:'مفتاح Perplexity API',keyUrl:'https://www.perplexity.ai/settings/api'}
 ];
 const KEY='baramji-comm-v1';
 const KEYS_KEY='baramji-comm-keys-v1';
@@ -401,35 +402,192 @@ async function saveKeys(){
   }else if(!keysLocked){localStorage.setItem(KEYS_KEY,JSON.stringify(keyState));}
 }
 function hasKey(m){const k=keyState[m.id]||{};return m.api==='telegram'?!!(k.key&&k.chatId):!!k.key}
-let puterIn=false;
-function puterReady(){try{return !!(window.puter&&puter.auth&&puter.auth.isSignedIn())}catch(e){return false}}
-function isReady(m){return m.api==='telegram'?hasKey(m):(puterIn||hasKey(m))}
-function renderPuter(){
-  const box=$('puterBox');if(!box)return;
-  puterIn=puterReady();
-  if(!window.puter){box.innerHTML='<b>الاتصال لسه بيحمّل</b><div class="note">شيّك النت وافتح الصفحة تاني.</div>';return;}
-  box.innerHTML=puterIn
-   ?'<b><span class="dot on"></span>متصل — الكل جاهز من غير مفاتيح</b><div class="note">Claude وHelium وChatGPT وQwen وKimi وDeepSeek وPerplexity بيردوا من هنا على طول.</div><div class="note" id="puterUsage">بنجيب رصيد الشهر…</div><div class="acts"><button id="puterOutBtn">سجّل خروج</button></div>'
-   :'<b><span class="dot"></span>سجّل دخول مرة واحدة بس</b><div class="note">حساب Puter واحد يشغّل كل الأعضاء، من غير ما تكتب أو تحفظ أي مفتاح.</div><div class="acts"><button class="primary" id="puterInBtn">سجّل دخول ووصّل الكل</button></div>';
-  if(puterIn)loadPuterUsage();
-  const inBtn=$('puterInBtn'),outBtn=$('puterOutBtn');
-  if(inBtn)inBtn.onclick=async()=>{try{await puter.auth.signIn();puterIn=puterReady();renderKeys();toast(puterIn?'اتصلت — الكل جاهز من غير مفاتيح':'تسجيل الدخول ما كملش');}catch(e){toast('تسجيل الدخول ما كملش — حاول تاني');}};
-  if(outBtn)outBtn.onclick=async()=>{try{await puter.auth.signOut();}catch(e){}puterIn=false;renderKeys();toast('سجلت خروج');};
-}
-async function loadPuterUsage(){
-  const el=$('puterUsage');if(!el||!window.puter||!puter.auth.getMonthlyUsage)return;
+function isReady(m){return true}
+
+/* ===== المحرك: Instinct أساسي (تيليجرام) + بديل مجاني لباقي الأعضاء، من غير Puter =====
+   Instinct: الجولة كلها رسالة واحدة على تيليجرام ولصق الرد، دوستين من صاحب الشغل.
+   مفيش ربط تلقائي مباشر بانستنكت من صفحة ويب.
+   باقي الأعضاء: OpenRouter المجاني (تسجيل دخول مرة واحدة، موديلات :free بس)
+   ← LLM7 من غير تسجيل ← Pollinations من غير تسجيل (طابور حد 45 ثانية).
+   البديل موديلات مفتوحة بديلة مش موديلات الأعضاء الأصلية، والمصدر بيتكتب تحت الرد. */
+const OR_KEY='ai-openrouter-key';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchJson(url,opts,timeoutMs){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),timeoutMs||60000);
   try{
-    const u=await puter.auth.getMonthlyUsage();
-    const a=(u&&u.allowanceInfo)||{};
-    const num=(...ks)=>{for(const k of ks){const v=a[k]??(u&&u[k]);if(typeof v==='number'&&isFinite(v))return v;}return null;};
-    const rem=num('remaining','remainingAllowance','creditsRemaining','balance');
-    const tot=num('allowance','totalAllowance','monthlyAllowance','limit');
-    const used=num('used','usage','spent','totalUsed');
-    if(rem!==null&&tot){const pct=Math.max(0,Math.min(100,Math.round(rem/tot*100)));el.textContent='رصيد Puter الشهر ده: فاضل حوالي '+pct+'% من الرصيد المجاني، وبيتجدد أول الشهر الجاي.';}
-    else if(rem!==null)el.textContent='رصيد Puter المتبقي الشهر ده: '+rem.toFixed(2)+' — وبيتجدد أول الشهر الجاي.';
-    else if(used!==null)el.textContent='استهلاك Puter الشهر ده لحد دلوقتي: '+used.toFixed(2)+' — الرصيد المجاني بيتجدد أول الشهر الجاي.';
-    else el.textContent='الرصيد المجاني شهري وبيتجدد أول الشهر الجاي. الرقم بالظبط بيبان في حساب Puter نفسه.';
-  }catch(e){el.textContent='الرصيد المجاني شهري وبيتجدد أول الشهر الجاي. الرقم بالظبط بيبان في حساب Puter نفسه.';}
+    const res=await fetch(url,Object.assign({},opts,{signal:ctl.signal}));
+    const data=await res.json().catch(()=>null);
+    if(!res.ok){
+      const msg=(data&&data.error&&(data.error.message||data.error))||(data&&data.message)||res.status;
+      throw new Error('غلط '+res.status+': '+String(msg).slice(0,140));
+    }
+    return data;
+  }finally{clearTimeout(t);}
+}
+function chatText(data){
+  const c=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+  if(Array.isArray(c))return c.map(x=>x.text||x.content||'').join('\n').trim();
+  return String(c||'').trim();
+}
+function memberIndex(m){return Math.max(0,MEMBERS.findIndex(x=>x.id===m.id));}
+let orModelsCache=null,llm7ModelsCache=null;
+async function openRouterFreeModels(){
+  if(orModelsCache)return orModelsCache;
+  const data=await fetchJson('https://openrouter.ai/api/v1/models',{},30000);
+  const list=(data&&data.data)||[];
+  const free=list.filter(x=>{
+    const pr=x.pricing||{};
+    return /:free$/.test(x.id||'')||(Number(pr.prompt)===0&&Number(pr.completion)===0);
+  }).map(x=>x.id).filter(Boolean);
+  orModelsCache=free.length?free:['openrouter/free'];
+  return orModelsCache;
+}
+async function sendOpenRouter(m,prompt){
+  let key='';try{key=localStorage.getItem(OR_KEY)||''}catch(e){}
+  if(!key)throw new Error('OpenRouter مش مسجل دخول');
+  const models=await openRouterFreeModels();
+  const prefs={claude:['gemma','llama'],helium:['gemma','gemini'],chatgpt:['gpt-oss','nemotron'],qwen:['qwen'],kimi:['kimi','glm'],deepseek:['deepseek'],perplexity:['nemotron','gemma']}[m.id]||[];
+  const ranked=[...models].sort((a,b)=>{
+    const sa=prefs.findIndex(k=>a.toLowerCase().includes(k)),sb=prefs.findIndex(k=>b.toLowerCase().includes(k));
+    return (sa<0?99:sa)-(sb<0?99:sb);
+  });
+  const start=memberIndex(m)%ranked.length;
+  const tries=[ranked[start],ranked[(start+1)%ranked.length]].filter((v,i,a)=>v&&a.indexOf(v)===i);
+  let lastErr=null;
+  for(const model of tries){
+    try{
+      const data=await fetchJson('https://openrouter.ai/api/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'HTTP-Referer':location.origin,'X-Title':'Ai'},
+        body:JSON.stringify({model:model,messages:[{role:'user',content:prompt}],max_tokens:900})
+      },90000);
+      const text=chatText(data);
+      if(text)return{text:text,via:'OpenRouter المجاني · '+model};
+      lastErr=new Error('رد من غير نص');
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error('OpenRouter المجاني ما ردش');
+}
+async function llm7FreeModels(){
+  if(llm7ModelsCache)return llm7ModelsCache;
+  try{
+    const data=await fetchJson('https://api.llm7.io/v1/models',{},30000);
+    const list=(data&&data.data)||data||[];
+    const free=list.filter(x=>x&&x.id&&!x.usage_based_only&&x.tier!=='pro').map(x=>x.id);
+    if(free.length){llm7ModelsCache=free;return free;}
+  }catch(e){}
+  llm7ModelsCache=['gpt-oss:20b','gemma4:31b','mistral-Nemo-Instruct-2407','default'];
+  return llm7ModelsCache;
+}
+let llm7Active=0;const llm7Queue=[];
+function llm7Queued(fn){
+  return new Promise((resolve,reject)=>{
+    const run=async()=>{
+      llm7Active++;
+      try{resolve(await fn());}catch(e){reject(e);}
+      llm7Active--;await sleep(700);
+      const next=llm7Queue.shift();if(next)next();
+    };
+    if(llm7Active<2)run();else llm7Queue.push(run);
+  });
+}
+async function sendLlm7(m,prompt){
+  const models=await llm7FreeModels();
+  const start=memberIndex(m)%models.length;
+  const tries=[models[start],models[(start+1)%models.length],'default'].filter((v,i,a)=>v&&a.indexOf(v)===i);
+  let lastErr=null;
+  for(const model of tries){
+    try{
+      const data=await llm7Queued(()=>fetchJson('https://api.llm7.io/v1/chat/completions',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:model,messages:[{role:'user',content:prompt}],max_tokens:900})
+      },90000));
+      const text=chatText(data);
+      if(text)return{text:text,via:'LLM7 المجاني · '+model};
+      lastErr=new Error('رد من غير نص');
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error('LLM7 ما ردش');
+}
+let pollChain=Promise.resolve(),pollLast=0;
+function pollQueued(fn){
+  const run=pollChain.then(async()=>{
+    const wait=Math.max(0,pollLast+46000-Date.now());
+    if(wait)await sleep(wait);
+    pollLast=Date.now();
+    return fn();
+  });
+  pollChain=run.catch(()=>{});
+  return run;
+}
+async function sendPollinations(m,prompt){
+  const data=await pollQueued(()=>fetchJson('https://text.pollinations.ai/openai',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'openai-fast',messages:[{role:'user',content:prompt}],max_tokens:900})
+  },90000));
+  const text=chatText(data)||String((data&&data.text)||'').trim();
+  if(!text)throw new Error('Pollinations رد من غير نص');
+  return{text:text,via:'Pollinations المجاني · openai-fast'};
+}
+async function sendFree(m,prompt){
+  const errors=[];
+  for(const fn of [sendOpenRouter,sendLlm7,sendPollinations]){
+    try{return await fn(m,prompt);}catch(e){errors.push(e.message||String(e));}
+  }
+  throw new Error('البديل المجاني كله وقف دلوقتي ('+errors.join(' | ').slice(0,220)+') — حاول بعد شوية، أو كلّف Instinct من الجروب');
+}
+function renderInstinct(){
+  const box=$('instinctBox');if(!box)return;
+  box.innerHTML='<b><span class="dot on"></span>Instinct هو المحرك الأساسي — بدل Puter</b>'+
+   '<div class="note">الجولة كلها بتتجهز في رسالة واحدة لانستنكت على تيليجرام: يوزع وينفذ ويراجع ويقترح القرار، فمفيش رصيد بيخلص. دوستين منك: تختاره وتدوس إرسال في تيليجرام، وبعدين تلصق رده في الجروب. مفيش ربط تلقائي مباشر بانستنكت من صفحة ويب.</div>'+
+   '<div class="acts"><button class="primary" id="instinctBoxBtn">كلّف Instinct من الجروب</button></div>';
+  const b=$('instinctBoxBtn');
+  if(b)b.onclick=()=>{const t=document.querySelector('[data-tab="group"]');if(t)t.click();const g=$('gText');if(g)g.focus();toast('اكتب الشغل ودوس إرسال — هيتجهز لانستنكت');};
+  renderFree();
+}
+function renderFree(){
+  const box=$('freeBox');if(!box)return;
+  let hasOr=false;try{hasOr=!!localStorage.getItem(OR_KEY)}catch(e){}
+  box.innerHTML='<b><span class="dot on"></span>بديل مجاني لباقي الأعضاء جاهز</b>'+
+   '<div class="note">Claude وHelium وChatGPT وQwen وKimi وDeepSeek وPerplexity بيردوا من بديل مجاني: '+(hasOr?'OpenRouter المجاني مسجل دخول، وبعده ':'')+'LLM7 وPollinations من غير تسجيل ولا مفاتيح. دي موديلات مفتوحة بديلة، جودتها أقل وحدها أضيق، ومصدر كل رد مكتوب تحته.</div>'+
+   '<div class="acts">'+(hasOr
+     ?'<button id="orOutBtn">اخرج من OpenRouter</button>'
+     :'<button class="primary" id="orInBtn">سجّل دخول OpenRouter المجاني مرة واحدة</button>')+'</div>'+
+   (hasOr?'':'<div class="note">تسجيل OpenRouter اختياري وبيقوّي البديل (موديلات مجانية بس، حوالي 50 طلب في اليوم) — من غير ما تكتب أو تنسخ أي مفتاح.</div>');
+  const inBtn=$('orInBtn'),outBtn=$('orOutBtn');
+  if(inBtn)inBtn.onclick=startOpenRouterLogin;
+  if(outBtn)outBtn.onclick=()=>{try{localStorage.removeItem(OR_KEY)}catch(e){}renderFree();toast('خرجت من OpenRouter — البديل اللي من غير تسجيل لسه شغال');};
+}
+function b64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function startOpenRouterLogin(){
+  try{
+    const verifier=b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+    const challenge=b64url(new Uint8Array(digest));
+    sessionStorage.setItem('ai-or-verifier',verifier);
+    const cb=location.origin+location.pathname;
+    location.href='https://openrouter.ai/auth?callback_url='+encodeURIComponent(cb)+
+      '&code_challenge='+encodeURIComponent(challenge)+'&code_challenge_method=S256&key_label=Ai&limit=0';
+  }catch(e){toast('تسجيل OpenRouter ما بدأش — حاول تاني');}
+}
+async function finishOpenRouterLogin(){
+  const params=new URLSearchParams(location.search);
+  const code=params.get('code');
+  if(!code)return;
+  let verifier='';try{verifier=sessionStorage.getItem('ai-or-verifier')||''}catch(e){}
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(!verifier)return;
+  try{sessionStorage.removeItem('ai-or-verifier')}catch(e){}
+  try{
+    const data=await fetchJson('https://openrouter.ai/api/v1/auth/keys',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({code:code,code_verifier:verifier,code_challenge_method:'S256'})
+    },30000);
+    if(data&&data.key){
+      try{localStorage.setItem(OR_KEY,data.key)}catch(e){}
+      renderFree();toast('اتصلت بـOpenRouter المجاني — البديل بقى أقوى');
+    }
+  }catch(e){toast('تسجيل OpenRouter ما كملش — البديل اللي من غير تسجيل شغال');}
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let selected=new Set(['instinct']);
@@ -494,7 +652,7 @@ async function testKey(m){
   }catch(e){toast('ما قدرناش نوصل لـ'+m.name+' — شيّك النت');}
 }
 function renderKeys(){
-  renderPuter();
+  renderInstinct();
   renderLock();
   const done=MEMBERS.filter(hasKey).length;
   $('keySummary').textContent='جاهز للإرسال المباشر: '+done+' من '+MEMBERS.length+'. المفاتيح محفوظة على الجهاز ده بس.';
@@ -606,24 +764,21 @@ async function apiError(res){
   return 'غلط '+res.status+(msg?': '+msg:'');
 }
 async function sendDirect(rec){
-  const m=member(rec.to);const k=keyState[m.id]||{};
-  if(m.puterModel&&puterReady()){
-    puterIn=true;
-    try{
-      const r=await puter.ai.chat(rec.full,{model:m.puterModel});
-      let reply='';
-      if(typeof r==='string')reply=r;
-      else if(r&&r.message){const c=r.message.content;reply=Array.isArray(c)?c.map(x=>x.text||x.content||'').join('\n'):String(c||'');}
-      else if(r&&r.text)reply=r.text;
-      if(!reply.trim())throw new Error(m.name+' رد من غير نص');
-      return reply.trim();
-    }catch(e){
-      if(!hasKey(m))throw new Error('ما وصلتش لـ'+m.name+' عن طريق Puter: '+(e.message||e)+' — شيّك رصيد حساب Puter أو سجل دخول تاني من تبويب الاتصال');
-      /* لو فيه مفتاح قديم، كمّل بيه تحت */
-    }
+  const m=member(rec.to);
+  if(m.api==='telegram'){
+    if(hasKey(m))return sendWithKey(m,rec);
+    throw new Error('Instinct بيشتغل من زرار تيليجرام في الجروب: الرسالة بتتجهز، تختاره وتدوس إرسال، وبعدين تلصق رده');
   }
-  if(keysLocked&&!m.puterModel)throw new Error('المفاتيح مقفولة — افتحها بكلمة السر من تبويب الاتصال');
-  if(!hasKey(m))throw new Error(m.api==='telegram'?'Instinct محتاج توكن بوت تيليجرام والـChat ID من تبويب الاتصال':'سجّل دخول مرة واحدة من تبويب «الاتصال» و'+m.name+' هيشتغل من غير مفتاح');
+  if(hasKey(m)){
+    try{return await sendWithKey(m,rec);}catch(e){/* المفتاح القديم وقف: البديل المجاني يكمل */}
+  }
+  const free=await sendFree(m,rec.full);
+  return free.text+'\n\n— رد بديل مجاني ('+free.via+')';
+}
+async function sendWithKey(m,rec){
+  const k=keyState[m.id]||{};
+  if(keysLocked)throw new Error('المفاتيح مقفولة — افتحها بكلمة السر من تبويب الاتصال');
+  if(!hasKey(m))throw new Error('محتاج مفتاح قديم أو بديل مجاني');
   const model=k.model||m.model;
   let res,data,reply='';
   try{
@@ -631,10 +786,10 @@ async function sendDirect(rec){
       res=await fetch('https://api.telegram.org/bot'+k.key+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:k.chatId,text:rec.full})});
       data=await res.json().catch(()=>({}));
       if(!res.ok||!data.ok)throw new Error('تيليجرام رفض: '+((data&&data.description)||res.status));
-      return ''; // الرد ييجي بزر شيّك الردود
+      return '';
     }
     if(m.api==='anthropic'){
-      res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:2048,messages:[{role:'user',content:rec.full}]})});
+      res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:900,messages:[{role:'user',content:rec.full}]})});
       if(!res.ok)throw new Error(await apiError(res));
       data=await res.json();reply=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
     }else if(m.api==='gemini'){
@@ -643,12 +798,12 @@ async function sendDirect(rec){
       data=await res.json();reply=(((data.candidates||[])[0]||{}).content||{}).parts?.map(p=>p.text||'').join('\n')||'';
     }else{
       const urls={openai:'https://api.openai.com/v1/chat/completions',deepseek:'https://api.deepseek.com/chat/completions',kimi:'https://api.moonshot.ai/v1/chat/completions',qwen:'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',perplexity:'https://api.perplexity.ai/chat/completions'};
-      res=await fetch(urls[m.api],{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k.key},body:JSON.stringify({model:model,messages:[{role:'user',content:rec.full}]})});
+      res=await fetch(urls[m.api],{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k.key},body:JSON.stringify({model:model,messages:[{role:'user',content:rec.full}],max_tokens:900})});
       if(!res.ok)throw new Error(await apiError(res));
       data=await res.json();reply=(((data.choices||[])[0]||{}).message||{}).content||'';
     }
   }catch(e){
-    if(e instanceof TypeError)throw new Error('الشبكة أو المتصفح منع الاتصال بـAPI '+m.name+' — شيّك النت والمفتاح');
+    if(e instanceof TypeError)throw new Error('الشبكة أو المتصفح منع الاتصال بـAPI '+m.name);
     throw e;
   }
   if(!reply.trim())throw new Error(m.name+' رد من غير نص');
@@ -814,11 +969,12 @@ function gCostText(){
   const parts=MEMBERS.filter(m=>gSelected.has(m.id));
   const ready=readyMembers(parts).length;
   const mode=$('gMode').value;let n=0;
+  if(mode==='instinct')return 'رسالة واحدة لانستنكت على تيليجرام بدل Puter — مفيش رصيد بيخلص. دوستين: إرسال في تيليجرام ولصق الرد هنا.';
   if(mode==='lead')n=ready?2*ready+2:0;
   else if(mode==='all')n=ready?ready+1:0;
   else if(mode==='pair')n=Math.min(ready,2)?4:0;
   else n=ready;
-  return 'جاهز '+ready+' من '+parts.length+' · الجولة دي حوالي '+n+' رسالة من رصيد Puter الشهري.';
+  return 'جاهز '+ready+' من '+parts.length+' · الجولة دي حوالي '+n+' رسالة من البديل المجاني.';
 }
 function renderGroup(){
   const sel=$('groupSel');if(!sel)return;
@@ -828,7 +984,7 @@ function renderGroup(){
   sel.value=groups.some(x=>x.id===cur)?cur:g.id;curGroupId=sel.value;
   const gg=curGroup();
   $('groupMembers').innerHTML=MEMBERS.filter(m=>gSelected.has(m.id)).map(m=>
-    '<div class="gmem" title="'+esc(m.role)+'"><div class="av" style="background:'+COLORS[m.id]+'">'+esc(m.name[0])+'</div><span>'+esc(m.name)+'<small><i class="pdot'+(isReady(m)?' on':'')+'"></i>'+(isReady(m)?'جاهز':(m.id==='instinct'?'تيليجرام':'مش متصل'))+'</small></span></div>').join('')
+    '<div class="gmem" title="'+esc(m.role)+'"><div class="av" style="background:'+COLORS[m.id]+'">'+esc(m.name[0])+'</div><span>'+esc(m.name)+'<small><i class="pdot'+(isReady(m)?' on':'')+'"></i>'+(m.id==='instinct'?'تيليجرام':(isReady(m)?'جاهز':'مش متصل'))+'</small></span></div>').join('')
     ||'<div class="empty">اختار أعضاء الجروب من تحت</div>';
   $('groupTasks').innerHTML=(gg.tasks||[]).map(t=>
     '<span class="task '+esc(t.status)+'">'+esc((member(t.memberId)||{}).name||t.memberId)+': '+esc(t.title)+' — '+(t.status==='done'?'خلص':t.status==='failed'?'وقف':'شغال')+'</span>').join('');
@@ -914,8 +1070,8 @@ async function moreRound(g){
   const d=g.decision;if(!d)return;
   if(d.round>=3)return toast('وصلنا حد 3 جولات — اعتمد أو ابدأ شغل جديد');
   const note=prompt('إيه اللي لسه مش مقنعك؟ (اختياري)')||'';
-  const parts=readyMembers(MEMBERS.filter(m=>gSelected.has(m.id)));
-  if(!parts.length)return toast('مفيش عضو متصل — سجّل دخول من تبويب الاتصال');
+  const parts=readyMembers(MEMBERS.filter(m=>gSelected.has(m.id)&&m.id!=='instinct'));
+  if(!parts.length)return toast('اختار أعضاء الجروب الأول');
   const lead=member($('gLead').value)||parts[0];
   gBusy=true;renderGroup();
   const batch=Date.now();
@@ -932,15 +1088,21 @@ async function sendGroup(){
   const g=ensureGroup();const job=$('gText').value.trim();
   if(!job)return toast('اكتب الشغل الأول');
   const mode=$('gMode').value;
-  let parts=MEMBERS.filter(m=>gSelected.has(m.id));
-  const ment=mentioned(job);
+  if(mode==='instinct'&&!mentioned(job).length){
+    g.decision=null;g.tasks=[{memberId:'instinct',title:'الجولة كلها',status:'doing'}];
+    instinctRound(g,job);
+    $('gText').value='';renderGroup();
+    return;
+  }
+  let parts=MEMBERS.filter(m=>gSelected.has(m.id)&&m.id!=='instinct');
+  const ment=mentioned(job).filter(m=>m.id!=='instinct');
   if(mode==='mention'||ment.length)parts=ment.length?ment:parts;
-  if(!parts.length)return toast('اختار أعضاء الجروب أو اكتب @الاسم');
-    const ready=readyMembers(parts),notReady=parts.filter(m=>!isReady(m));
+  if(!parts.length)return toast('اختار أعضاء الجروب أو اكتب @الاسم — وInstinct من وضعه الأساسي');
+  const ready=readyMembers(parts),notReady=parts.filter(m=>!isReady(m));
   gBusy=true;g.decision=null;g.tasks=[];
   gBubble(g,'owner','',job);
-  if(notReady.length)gBubble(g,'system','',notReady.map(m=>m.name).join('، ')+' مش هيتبعتلهم في الجولة دي: سجّل دخول مرة واحدة من تبويب «الاتصال»، وInstinct كلّفه من زرار تيليجرام تحت الشات.');
-  if(!ready.length){gBusy=false;renderGroup();return toast('مفيش عضو متصل لسه — سجّل دخول من تبويب الاتصال');}
+  if(notReady.length)gBubble(g,'system','',notReady.map(m=>m.name).join('، ')+' مش هيتبعتلهم في الجولة دي.');
+  if(!ready.length){gBusy=false;renderGroup();return toast('اختار عضو الأول');}
   const lead=ready.find(m=>m.id===$('gLead').value)||ready[0];
   const batch=Date.now();
   try{
@@ -1018,11 +1180,34 @@ $('gRecapBtn').onclick=()=>{
   navigator.clipboard.writeText(s).then(()=>toast('الملخص اتنسخ'));
 };
 /* ===== جسر Instinct: تيليجرام يدوي من غير توكن ===== */
+function instinctPrompt(g,job){
+  const team=MEMBERS.filter(m=>gSelected.has(m.id)).map(m=>m.name+' ('+m.role+')').join('، ');
+  return '[جولة جروب Ai كاملة — Instinct المحرك الأساسي بدل Puter]\n\n'+
+   'إنت Instinct، عضو فريق التنفيذ والفحص. صاحب الشغل هو اللي يقرر في الآخر.\n'+
+   'أعضاء الجروب وأدوارهم: '+team+'.'+groupContext(g)+'\n'+
+   'الشغل المطلوب:\n'+job+'\n\n'+
+   'اعمل الجولة كلها في رد واحد مرتب:\n'+
+   '1) التوزيع: كل عضو جزء واحد واضح وتسليمه إيه.\n'+
+   '2) التنفيذ: نفذ كل جزء بنفسك ووقّع كل جزء باسم العضو صاحب الدور، بالأدلة لو فيه، ومن غير اختراع أرقام أو أدلة.\n'+
+   '3) المراجعة: راجع الشغل بعين ناقدة، وقول الغلط بالظبط ومكانه لو فيه.\n'+
+   '4) اقتراح القرار لصاحب الشغل بالشكل ده بالظبط:\nالقرار: متفق / لسه\nالخلاصة: سطرين\nالخطوة الجاية: مين يعمل إيه\nالخطر الباقي: سطر واحد أو «مفيش»\n\n'+
+   'رد بالعربي المصري في سطور قصيرة. لو واقف على حاجة قول واقف على إيه بالظبط. تخصصك المثبت: مونتاج وفحص فريمات وكابشن وتسمية وتسليم — لو جزء بره تخصصك قوله صراحة بدل ما تخمن.';
+}
+function instinctRound(g,job){
+  const full=instinctPrompt(g,job);
+  gBubble(g,'owner','',job);
+  gBubble(g,'system','','الجولة اتجهزت لانستنكت في رسالة واحدة بدل Puter. اختاره في تيليجرام ودوس إرسال، وبعدين الصق رده هنا.');
+  const bubble=gBubble(g,'instinct','الجولة كلها','منتظر رد Instinct على تيليجرام…','waiting');
+  try{localStorage.setItem('ai-instinct-pending',JSON.stringify({groupId:g.id,msgId:bubble.id,job:job,round:1,ts:Date.now()}))}catch(e){}
+  if(navigator.clipboard)navigator.clipboard.writeText(full).catch(()=>{});
+  window.open('https://t.me/share/url?url='+encodeURIComponent('https://mo-elshrkawy.github.io/daftar-flous/ai/')+'&text='+encodeURIComponent(full),'_blank','noopener');
+  toast('اختار Instinct في تيليجرام ودوس إرسال، وبعدين الصق رده هنا');
+}
 function instinctTask(){
   const g=ensureGroup();
   let job=$('gText').value.trim();
   if(!job){job=(prompt('اكتب التكليف لـInstinct:')||'').trim();if(!job)return;}
-  const full='[تكليف من جروب Ai — Instinct: تنفيذ وفحص]\n\n'+job+'\n\nالمطلوب: «استلمت وبدأت» أول ما توصلك، وبعدها النتيجة بالأدلة. إنت بتشتغل في اللي أثبتّه بس: مونتاج وفحص فريمات وكابشن وتسمية وتسليم. لو واقف على حاجة قول واقف على إيه بالظبط.';
+  const full=instinctPrompt(g,job);
   gBubble(g,'owner','',job);
   const bubble=gBubble(g,'instinct','تكليف تيليجرام','منتظر رد Instinct على تيليجرام…','waiting');
   try{localStorage.setItem('ai-instinct-pending',JSON.stringify({groupId:g.id,msgId:bubble.id,job:job,ts:Date.now()}))}catch(e){}
@@ -1036,7 +1221,8 @@ function instinctPaste(){
   const r=(prompt('الصق رد Instinct هنا:')||'').trim();if(!r)return;
   let pend=null;try{pend=JSON.parse(localStorage.getItem('ai-instinct-pending')||'null')}catch(e){}
   const target=pend&&pend.groupId===g.id?g.messages.find(m=>m.id===pend.msgId):null;
-  if(target){gUpdate(g,target,r,'');mirror(Date.now(),'instinct',pend.job||'تكليف Instinct',r,'','جروب');}
+  if(target){gUpdate(g,target,r,'');mirror(Date.now(),'instinct',pend.job||'تكليف Instinct',r,'','جروب');
+    if(pend.round){g.decision={text:r,state:'pending',round:1,ts:Date.now()};g.tasks=[{memberId:'instinct',title:'الجولة كلها',status:'done'}];saveGroups();}}
   else{const b=gBubble(g,'instinct','رد تيليجرام',r,'');mirror(Date.now(),'instinct','رد Instinct',r,'','جروب');}
   try{localStorage.removeItem('ai-instinct-pending')}catch(e){}
   render();toast('رد Instinct اتسجل في الجروب');
@@ -1064,7 +1250,7 @@ gta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDef
 })();
 renderGroup();
 
-renderKeys();renderMembers();render();
+renderKeys();renderMembers();render();finishOpenRouterLogin();
 setInterval(render,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
