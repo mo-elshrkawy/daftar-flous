@@ -714,7 +714,7 @@ html.eco *,html.eco *:before,html.eco *:after{animation:none!important;transitio
     </section>
     <section class="screen" id="screen-nuqta"><div id="nuqta-content"></div></section>
     <section class="screen" id="screen-gold"><div id="gold-content"></div></section>
-    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٥</div></section>
+    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٦</div></section>
   </main>
 </div>
 
@@ -1002,7 +1002,7 @@ function allSummary(q,debts,instT){
   const bTotal=budgets.reduce((a,b)=>a+Number(b.amount||0),0);
   const bSpent=budgets.reduce((a,b)=>a+budgetSpent(b),0);
   const g=q.nuqta||{}, nNet=(g.receivedTotal||0)-(g.givenTotal||0);
-  const people=new Set(((g.items)||[]).map(x=>x.person).filter(Boolean)).size;
+  const people=g.people||new Set(((g.items)||[]).map(x=>x.person).filter(Boolean)).size;
   const house=(S.entries||[]).filter(e=>e.type==="expense"&&e.category==="بيت");
   const now=new Date(), day=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const month=new Date(now.getFullYear(),now.getMonth(),1);
@@ -1525,13 +1525,14 @@ function renderNuqta(){
   $("nuqta-content").innerHTML=`
     <section class="hero"><div class="label">صافي النقطة</div>
       <div class="balance">${net>=0?"+":"−"}${fmt(Math.abs(net))} <small>جنيه</small></div>
-      <div class="hero-note">${net>=0?"الصافي لصالحك":"الصافي عليك"} • ${fmt(nuqtaGroups.length)} شخص</div>
+      <div class="hero-note">${net>=0?"الصافي لصالحك":"الصافي عليك"} • ${fmt(g.people||nuqtaGroups.length)} شخص</div>
       <div class="hero-grid">
         <div class="hero-stat"><span>جاتلك</span><b>${money(received)}</b></div>
         <div class="hero-stat"><span>طلعت منك</span><b>${money(given)}</b></div>
       </div>
     </section>
     <div class="section-head"><div><h2>كل شخص لوحده</h2><p>دوس على الاسم عشان تشوف معاملاته</p></div><button class="add-btn" data-add="gifts">+ نقطة</button></div>
+    ${(g.baselineReceived||g.baselineGiven) ? `<section class="card"><p class="plain-note" style="margin:0">المجاميع اللي فوق شاملة نقطة مستوردة: جاتلك ${fmt(g.baselineReceived)} مرة وطلعت ${fmt(g.baselineGiven)} مرة مع ${fmt(g.baselinePeople)} شخص، من غير سجلات فردية بالأسماء. أي نقطة جديدة تضيفها هتظهر تحت باسم صاحبها وتتجمع على المجاميع.</p></section>` : ""}
     ${nuqtaGroups.length ? nuqtaGroups.map((grp,idx)=>{
       const open=openNuqtaPeople.has(grp.person);
       return `<section class="card plan-card ${open?"open":""}">
@@ -1554,7 +1555,7 @@ function renderNuqta(){
           <button class="secondary" data-add-gift-person="${idx}" style="margin:12px 0 8px">+ نقطة مع ${esc(grp.person)}</button>
         </div>
       </section>`;
-    }).join("") : `<section class="card">${empty("🎁","مفيش سجل نقطة")}</section>`}`;
+     }).join("") : (g.baselineReceived||g.baselineGiven) ? "" : `<section class="card">${empty("🎁","مفيش سجل نقطة")}</section>`}`;
   bindAddButtons($("nuqta-content"));
   $("nuqta-content").querySelectorAll("[data-nuqta-person]").forEach(btn=>btn.onclick=()=>{
     const person=nuqtaGroups[Number(btn.dataset.nuqtaPerson)]?.person; if(!person)return;
@@ -2455,8 +2456,14 @@ function recompute(){
   q.debts_i_owe_remaining=(q.debts||[]).filter(d=>d.kind==="i_owe").reduce((a,d)=>a+Math.max(Number(d.amount||0)-Number(d.paid||0),0),0);
   const g=q.nuqta=q.nuqta||{items:[]}, items=g.items||[];
   const rec=items.filter(x=>x.direction==="received"), giv=items.filter(x=>x.direction==="given");
-  Object.assign(g,{received:rec.length,given:giv.length,receivedTotal:rec.reduce((a,x)=>a+Number(x.amount||0),0),
-    givenTotal:giv.reduce((a,x)=>a+Number(x.amount||0),0),people:new Set(rec.map(x=>x.person)).size});
+  // مجاميع مستوردة من غير سجلات فردية: أساس محفوظ في extras، يتجمع مع السجلات الحقيقية ومش بيتصفر.
+  const base=((q.extras||{}).nuqtaBaseline||[])[0]||{};
+  const itemPeople=new Set(items.map(x=>x.person).filter(Boolean)).size;
+  Object.assign(g,{received:(Number(base.received)||0)+rec.length,given:(Number(base.given)||0)+giv.length,
+    receivedTotal:(Number(base.receivedTotal)||0)+rec.reduce((a,x)=>a+Number(x.amount||0),0),
+    givenTotal:(Number(base.givenTotal)||0)+giv.reduce((a,x)=>a+Number(x.amount||0),0),
+    people:Math.max(Number(base.people)||0,itemPeople),
+    baselinePeople:Number(base.people)||0,baselineReceived:Number(base.received)||0,baselineGiven:Number(base.given)||0});
 }
 function entityList(entity){
   const q=S.qershnat||{};
