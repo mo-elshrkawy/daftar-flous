@@ -1,5 +1,5 @@
 {
-  "background_color": "#0A0B0E",
+  "background_color": "#F7F3EE",
   "dir": "rtl",
   "display": "standalone",
   "icons": [
@@ -33,5 +33,5 @@
   "scope": "./",
   "short_name": "الدهب والعملة",
   "start_url": "./",
-  "theme_color": "#0A0B0E"
+  "theme_color": "#74213F"
 }

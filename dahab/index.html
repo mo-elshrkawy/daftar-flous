@@ -429,6 +429,14 @@ section,details.card,.klist,.pcards,.strip3,.srcline{max-width:100%}
 .s3,.pcard{min-width:0}
 .srcline .src{max-width:100%}
 </style>
+<style>
+.install-bar{display:none;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(150deg,#8C2A4E,#74213F 60%,#5A1830);color:#fff;box-shadow:0 8px 20px rgba(116,33,63,.22)}
+.install-bar.show{display:flex}
+.install-bar .ib-text{flex:1;min-width:0;font-size:13.5px;line-height:1.5}
+.install-bar .ib-text b{display:block;font-size:15px}
+#installBtn{flex:0 0 auto;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:#74213F;font-weight:700;font-size:14px;cursor:pointer}
+#installClose{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:16px;cursor:pointer}
+</style>
 </head>
 <body>
 <main>
@@ -438,6 +446,11 @@ section,details.card,.klist,.pcards,.strip3,.srcline{max-width:100%}
     <button id="refresh" type="button" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span id="refreshLabel">تحديث</span></button></div>
   </div>
   <p class="small" id="updated" style="display:none">بنحدّث لحظيًا…</p>
+  <div class="install-bar" id="installBar" role="region" aria-label="تثبيت التطبيق">
+    <div class="ib-text"><b>ثبّت دهب لحظي على موبايلك</b><span id="installHint">افتحه بضغطة واحدة من الشاشة الرئيسية، من غير ما تدور على اللينك.</span></div>
+    <button id="installBtn" type="button">تثبيت</button>
+    <button id="installClose" type="button" aria-label="إخفاء">✕</button>
+  </div>
 
   <section id="tab-prices">
   <span class="stale-chip hidden" id="heroStale">آخر سعر محفوظ</span>
@@ -600,7 +613,7 @@ section,details.card,.klist,.pcards,.strip3,.srcline{max-width:100%}
     </div>
     </details>
 
-    <details class="card sec"><summary>حاسبة زكاة الدهب</summary>
+    <details class="card sec" id="zakatSec" open><summary>حاسبة زكاة الدهب — ظاهرة على طول</summary>
     <div class="card">
       <div class="hold-grid">
         <div><label for="zakat24">جرامات عيار 24</label><input id="zakat24" type="number" inputmode="decimal" min="0" placeholder="0"></div>
@@ -2479,7 +2492,7 @@ function renderEgyTools(){
   }).join('');
   var z24=parseFloat($('zakat24').value)||0,z21=parseFloat($('zakat21').value)||0,z18=parseFloat($('zakat18').value)||0,zCash=parseFloat($('zakatCash').value)||0;
   if(buyGram(21)==null){
-    $('zakatResult').textContent='—';
+    $('zakatResult').textContent='غير متاح';
     $('zakatResult').style.color='var(--danger)';
     $('zakatDetail').textContent='الشراء مش متاح من المصدر دلوقتي، فالنصاب والزكاة مش هيتحسبوا من غير سعر شراء الصاغة.';
   }else{
@@ -2530,6 +2543,44 @@ function renderHistory(){
 ['weightKarat','zakat24','zakat21','zakat18','zakatCash','returnAmount','returnPrice','shabkaBudget','shabkaKarat','shabkaMaking','shabkaGrams'].forEach(function(id){
   var el=document.getElementById(id);if(el)el.addEventListener('input',renderEgyTools);
 });
+</script>
+<script>
+/* زر تثبيت صريح: يظهر لما المتصفح يسمح بالتثبيت، وعلى آيفون يعرض خطوات سفاري.
+   بيختفي لو التطبيق مثبّت أصلًا أو المستخدم قفله قبل كده. */
+(function(){
+  var bar=document.getElementById('installBar'),btn=document.getElementById('installBtn'),
+      hint=document.getElementById('installHint'),close=document.getElementById('installClose');
+  if(!bar||!btn)return;
+  var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  var dismissed=false;try{dismissed=localStorage.getItem('dahab-install-dismissed')==='1';}catch(e){}
+  if(standalone||dismissed)return;
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();deferred=e;bar.classList.add('show');
+  });
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
+  if(isIOS){
+    hint.textContent='من سفاري: دوس زر المشاركة وبعدين «إضافة إلى الشاشة الرئيسية».';
+    btn.textContent='تمام';
+    bar.classList.add('show');
+  }
+  btn.addEventListener('click',function(){
+    if(deferred){
+      deferred.prompt();
+      deferred.userChoice.then(function(r){
+        if(r&&r.outcome==='accepted')bar.classList.remove('show');
+        deferred=null;
+      }).catch(function(){deferred=null;});
+    }else{
+      bar.classList.remove('show');
+    }
+  });
+  close.addEventListener('click',function(){
+    bar.classList.remove('show');
+    try{localStorage.setItem('dahab-install-dismissed','1');}catch(e){}
+  });
+  window.addEventListener('appinstalled',function(){bar.classList.remove('show');deferred=null;});
+})();
 </script>
 </body>
 </html>

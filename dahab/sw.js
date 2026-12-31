@@ -2,7 +2,7 @@
 // والمحفوظة بديل لو النت ضعيف. الكاش القديم بيتمسح عند تفعيل الجديد.
 // مهم: ارفع رقم C مع كل نسخة جديدة — ده اللي بيخلّي المتصفح يلاقي سيرفس وركر جديد
 // ويشغّل التحديث التلقائي عند المستخدم.
-const C='dahab-v63',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='dahab-v64',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(
  caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{cache:'reload'}).then(r=>{if(r&&r.ok)return c.put(u,r);}))))
  .then(()=>self.skipWaiting())));
