@@ -1,6 +1,6 @@
 // برامجي — الفتح ما يستناش الشبكة أبدًا: أي نسخة محفوظة تفتح فورًا،
 // والتحديث في الخلفية. الكاش القديم ما بيتمسحش عشان يفضل بديل جاهز.
-const C='baramji-v43',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html'];
+const C='baramji-v44',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
@@ -16,9 +16,11 @@ self.addEventListener('fetch',e=>{
       if(r&&r.ok)cache.put(e.request,r.clone()).catch(()=>{});
       return r;
     }).catch(()=>null);
-    if(cached)return cached;
+    const isHtml=e.request.mode==='navigate'||url.pathname.endsWith('.html');
+    if(cached&&!isHtml)return cached;
     const fresh=await Promise.race([network,new Promise(res=>setTimeout(()=>res(null),2500))]);
     if(fresh)return fresh;
+    if(cached)return cached;
     if(e.request.mode==='navigate'){
       const home=await caches.match('./index.html',{ignoreSearch:true});
       if(home)return home;

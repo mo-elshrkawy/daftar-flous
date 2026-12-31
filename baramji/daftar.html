@@ -714,7 +714,7 @@ html.eco *,html.eco *:before,html.eco *:after{animation:none!important;transitio
     </section>
     <section class="screen" id="screen-nuqta"><div id="nuqta-content"></div></section>
     <section class="screen" id="screen-gold"><div id="gold-content"></div></section>
-    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٣</div></section>
+    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٤</div></section>
   </main>
 </div>
 
@@ -2029,6 +2029,30 @@ function recoveryLocal(){
   if(best&&items.length)recoveryApplyQueue(best,items);
   return {state:best,score:best?recoveryScore(best):0,source,queueCount:items.length};
 }
+function mergeStates(server,localState){
+  // دمج بالمعرّف: السيرفر يكسب التعارض، والمحلي الفريد يفضل موجود.
+  // كده بيانات مستوردة على السيرفر تظهر حتى لو نسخة الجهاز أغنى ظاهريًا.
+  if(!server||typeof server!=="object")return localState;
+  if(!localState||typeof localState!=="object")return server;
+  const out=JSON.parse(JSON.stringify(server));
+  out.qershnat=out.qershnat||{};
+  const lq=localState.qershnat||{};
+  const union=(srv,loc)=>{
+    const seen=new Set((srv||[]).map(x=>String(x&&x.id)));
+    return [...(srv||[]),...(loc||[]).filter(x=>x&&!seen.has(String(x.id)))];
+  };
+  out.entries=union(out.entries,localState.entries)
+    .sort((a,b)=>new Date(b.ts||0)-new Date(a.ts||0));
+  ["debts","installments","budgets"].forEach(k=>{out.qershnat[k]=union(out.qershnat[k],lq[k]);});
+  out.qershnat.nuqta=out.qershnat.nuqta||{items:[]};
+  out.qershnat.nuqta.items=union(out.qershnat.nuqta.items,(lq.nuqta||{}).items);
+  out.qershnat.extras=out.qershnat.extras||{};
+  Object.keys(lq.extras||{}).forEach(k=>{
+    if(Array.isArray(lq.extras[k]))
+      out.qershnat.extras[k]=union(out.qershnat.extras[k],lq.extras[k]);
+  });
+  return out;
+}
 function recoveryChoose(server,local){
   const serverScore=recoveryScore(server);
   const localScore=local?Number(local.score||0):0;
@@ -2090,9 +2114,18 @@ async function load(){
   const local=recoveryLocal();
   if(local.state&&local.score>0){S=local.state;recompute();renderAll();restorePlace();}
   try{
-    const server=await api("/api/state");
+    let server=await api("/api/state").catch(()=>null);
+    if(!server||recoveryScore(server)===0){
+      const forced=await cloudState().catch(()=>null);
+      if(forced&&recoveryScore(forced)>recoveryScore(server))server=forced;
+    }
+    if(!server)throw new Error("server-unreachable");
     const choice=recoveryChoose(server,local);
-    S=choice.state;
+    S=mergeStates(server,local.state);
+    // فلتر «البيت» المحفوظ ممكن يخفي كل العمليات لو تصنيفها مش بيت.
+    if(opsPane==="house"&&!(S.entries||[]).some(e=>e.type==="expense"&&e.category==="بيت")
+       &&(S.entries||[]).length){setOpsPane("all");opType="all";}
+    opDate="all";
     if(choice.recovered){
       recoveryBackup(S,choice.source);
       recompute();cacheState();renderAll();restorePlace();
@@ -2102,6 +2135,8 @@ async function load(){
       recoveryUpload(S).then(()=>flushQueue());
     }else{
       recompute();cacheState();renderAll();restorePlace();
+      const cc=recoveryCounts(S);
+      setSave("saved","اتزامن ✓ "+cc.entries+" عملية و"+cc.debts+" دين و"+cc.installments+" قسط");
       netStatus();flushQueue();
       try{syncBoot(S);}catch(e){}
       scheduleServerBackup("load-check");
@@ -2260,8 +2295,9 @@ function pushSync(now){
 function pullSync(){
   return cloudState().then(function(srv){
     if(!hasState(srv))return null;
-    if(recoveryScore(srv)<=recoveryScore(S))return null;
-    S=srv;recompute();cacheState();renderAll();markSyncTs(Number(srv._updated||0));return srv;
+    const merged=mergeStates(srv,S);
+    if(recoveryScore(merged)<=recoveryScore(S)&&recoveryScore(srv)<=recoveryScore(S))return null;
+    S=merged;recompute();cacheState();renderAll();markSyncTs(Number(srv._updated||0));return srv;
   }).catch(function(){return null});
 }
 function syncBoot(local){
@@ -2359,8 +2395,9 @@ $("save-retry").onclick=retrySave;
 $("save-now").onclick=async()=>{
   if(queue.length){setSave("saving","بيحفظ…");await flushQueue();return;}
   if(lastFailed){await retrySave();return;}
-  setSave("saved","اتحفظ ✓ — كل حاجة محفوظة");
-  toast("اتحفظ ✓ كل حاجة محفوظة");
+  setSave("saving","بيحدّث من السيرفر…");
+  await load();
+  toast("اتحدّث من السيرفر ✓");
 };
 window.addEventListener("beforeunload",e=>{
   if(saveState==="saving"||queue.length){e.preventDefault();e.returnValue="";}
@@ -2377,7 +2414,7 @@ window.addEventListener("online",()=>{netStatus();flushQueue();});
 window.addEventListener("offline",netStatus);
 // beforeinstallprompt is captured early in <head> (see top of file).
 if("serviceWorker" in navigator && !OFFLINE_FILE && location.protocol.startsWith("http")){
-  navigator.serviceWorker.register("/sw.js?v=84",{updateViaCache:"none"}).then(r=>{r.update();return navigator.serviceWorker.ready}).then(r=>{let k="";try{k=localStorage.getItem("daftar-key")||localStorage.getItem("daftar_k")||""}catch(e){}if(!k)k=new URLSearchParams(location.search).get("k")||"";const w=r.active||r.waiting||r.installing;if(w&&k)w.postMessage({type:"precache-all",k})}).catch(()=>{});
+  navigator.serviceWorker.register("sw.js?v=44",{updateViaCache:"none"}).then(r=>{r.update();return navigator.serviceWorker.ready}).then(r=>{let k="";try{k=localStorage.getItem("daftar-key")||localStorage.getItem("daftar_k")||""}catch(e){}if(!k)k=new URLSearchParams(location.search).get("k")||"";const w=r.active||r.waiting||r.installing;if(w&&k)w.postMessage({type:"precache-all",k})}).catch(()=>{});
   let __swReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!__swReloaded){__swReloaded=true;location.reload();}});
 }
