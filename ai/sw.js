@@ -1,5 +1,5 @@
 // Ai — التحديث يوصل لوحده: نسخة جديدة تنزل من الشبكة على طول، والقديمة تتمسح، والصفحة المفتوحة تتجدد مرة واحدة.
-const C='ai-v11',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='ai-v12',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 let hadOld=false;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
