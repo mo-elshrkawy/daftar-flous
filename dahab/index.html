@@ -1166,13 +1166,14 @@ var AMT_MAKING={24:0,22.5:96.64,22:96.64,21:64.41,18:96.64,14:80.47,12:72.47,9:4
 function amtMaking(k){var v=AMT_MAKING[k];return v==null?0:v;}
 function amtPerGram(k){return gram24()*k/24+amtMaking(k)*1.14+1.6;}
 var amtSelected={g21:true,coin:true};
+var amtOrder=['g21','coin'];
 function amtSave(){
   var shares={},qtys={};
   AMT_CHOICES.forEach(function(c){
     var el=$('amt-share-'+c[0]);if(el)shares[c[0]]=parseFloat(el.value)||0;
     var q=$('amt-qty-'+c[0]);if(q)qtys[c[0]]=parseFloat(q.value)||0;});
   try{localStorage.setItem('dahab-amount-calc',JSON.stringify({amount:$('amtCalcAmount').value,
-    selected:Object.keys(amtSelected).filter(function(k){return amtSelected[k];}),shares:shares,qtys:qtys}));}catch(e){}
+    selected:Object.keys(amtSelected).filter(function(k){return amtSelected[k];}),order:amtOrder,shares:shares,qtys:qtys}));}catch(e){}
 }
 function amtBuild(shares,qtys){
   $('amtChoices').innerHTML=AMT_CHOICES.map(function(c){
@@ -1189,6 +1190,55 @@ function amtBuild(shares,qtys){
         +'<input id="amt-share-'+c[0]+'" type="number" inputmode="decimal" min="0" max="100" value="'+v+'" aria-label="نسبة '+c[1]+' بالمئة"></div>';
     }).join('')):'';
   amtCalc();
+}
+function amtUnit(c){
+  if(c[2]){return{p:amtPerGram(c[2]),u:'جرام',d:'الجرام شامل المصنعية '+fmt(amtMaking(c[2]),2)+' + ضريبة 14% + دمغة 1.6'};}
+  if(c[0]==='silver'){var sv=silverGram999(),spv=primarySilver();return sv>0?{p:sv,u:'جرام',d:'الجرام الخام من '+(spv?spv.name:'مصدر الفضة')}:null;}
+  if(c[0]==='coin'){return{p:gram24()*8*21/24,u:'جنيه',d:'سعر الجنيه الدهب الواحد'};}
+  if(c[0]==='btc'){var srt=BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(a)-btcBuy(b);});return{p:btcBuy(srt[0]),u:srt[0][1],d:'أصغر منتج سبائك BTC بالمصنعية'};}
+  return null;
+}
+function amtKaratLabel(k){return String(k).replace(/\.0$/,'');}
+/* العيار اللي هو مختاره = آخر عيار داس عليه ولسه مختار */
+function amtChosenKarat(sel){
+  var karats=sel.filter(function(c){return c[2];});
+  if(!karats.length)return null;
+  for(var i=amtOrder.length-1;i>=0;i--){
+    var hit=karats.filter(function(c){return c[0]===amtOrder[i];})[0];
+    if(hit)return hit;
+  }
+  return karats[0];
+}
+/* سطر لكل صنف مختار: الباقي يجيب كام منه */
+function amtRestList(restQ,sel){
+  if(!(restQ>0))return '';
+  var out='<p class="amt-suggest" style="margin:12px 0 4px">الباقي '+fmt(restQ)+' ج.م يجيب:</p>';
+  sel.forEach(function(c){
+    var u=amtUnit(c);
+    if(!u||!(u.p>0)){
+      out+='<div class="row"><span>'+c[1]+'</span><span class="num small">السعر مش متاح دلوقتي</span></div>';
+      return;
+    }
+    var n=restQ/u.p,val;
+    if(u.u==='جرام')val=fmt(n,2)+' جرام'+(c[2]?' عيار '+amtKaratLabel(c[2]):'');
+    else if(n>=1)val=fmt(Math.floor(n),0)+' '+u.u;
+    else val='مش كفاية لوحدة واحدة';
+    out+='<div class="row"><span>'+c[1]+'</span><span class="num">'+val+'</span></div>';
+  });
+  var kar=amtChosenKarat(sel);
+  if(kar){
+    var pg=amtPerGram(kar[2]);
+    if(pg>0)out+='<p class="small" style="text-align:center;margin:6px 0 0">المصنعية الرسمية '+fmt(amtMaking(kar[2]),2)+' ج.م/جرام + ضريبة 14% + دمغة 1.6 = '+fmt(pg,2)+' ج.م للجرام (عيار '+amtKaratLabel(kar[2])+')</p>';
+  }
+  var other=[];
+  [24,22.5,21,18,14].forEach(function(k){
+    if(kar&&k===kar[2])return;
+    if(sel.filter(function(c){return c[2]===k;}).length)return;
+    var g=amtPerGram(k);if(!(g>0))return;
+    other.push('عيار '+amtKaratLabel(k)+' = '+fmt(restQ/g,2)+' جم');
+  });
+  if(other.length)out+='<p class="small" style="text-align:center;margin:4px 0 0;opacity:.72">ولو حابب عيار تاني بنفس الباقي: '+other.join(' · ')+'</p>';
+  return out;
 }
 function amtCalc(){
   if(!$('amtResult'))return;
@@ -1209,17 +1259,10 @@ function amtCalc(){
   var qtyMap={},qtySum=0;
   sel.forEach(function(c){var el=$('amt-qty-'+c[0]);var v=el?parseFloat(el.value):0;if(isFinite(v)&&v>0){qtyMap[c[0]]=v;qtySum+=v;}});
   if(qtySum>0){
-    var unitOf=function(c){
-      if(c[2]){return{p:amtPerGram(c[2]),u:'جرام',d:'الجرام شامل المصنعية '+fmt(amtMaking(c[2]),2)+' + ضريبة 14% + دمغة 1.6'};}
-      if(c[0]==='silver'){var sv=silverGram999(),spv=primarySilver();return sv>0?{p:sv,u:'جرام',d:'الجرام الخام من '+(spv?spv.name:'مصدر الفضة')}:null;}
-      if(c[0]==='coin'){return{p:gram24()*8*21/24,u:'جنيه',d:'سعر الجنيه الدهب الواحد'};}
-      if(c[0]==='btc'){var srt=BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(a)-btcBuy(b);});return{p:btcBuy(srt[0]),u:srt[0][1],d:'أصغر منتج سبائك BTC بالمصنعية'};}
-      return null;
-    };
     var qrows='',qtotal=0,qlines=[],qbad=false;
     sel.forEach(function(c){
       var q=qtyMap[c[0]];if(!q)return;
-      var u=unitOf(c);
+      var u=amtUnit(c);
       if(!u||!(u.p>0)){qrows+='<div class="row"><span>'+c[1]+'<br><span class="small">السعر مش متاح دلوقتي</span></span><span class="num">—</span></div>';qbad=true;return;}
       var line=q*u.p;qtotal+=line;
       qrows+='<div class="row"><span>'+c[1]+'<br><span class="small">'+fmt(q)+' × '+fmt(u.p,2)+' ج.م لل'+u.u+' · '+u.d+'</span></span><span class="num">'+fmt(line)+' ج.م</span></div>';
@@ -1233,27 +1276,9 @@ function amtCalc(){
         ?'<div class="amt-total" style="font-size:17px">الباقي من '+fmt(amt)+' ج.م: '+fmt(restQ)+' ج.م</div>'
         :'<div class="amt-total amt-short" style="font-size:17px">ناقص '+fmt(-restQ)+' ج.م عن المبلغ</div>';
     }
-    /* الباقي يجيب كام من اللي اختاره — بالجرام وبالمصنعية الرسمية */
-    var gramsLine='';
-    if(restQ!==null&&restQ>0){
-      var kar=sel.filter(function(c){return c[2];})[0];
-      if(kar){
-        var pg=amtPerGram(kar[2]);
-        if(pg>0){
-          gramsLine='<p class="amt-suggest">الباقي '+fmt(restQ)+' ج.م = '+fmt(restQ/pg,2)+' جرام مشغولات عيار '+String(kar[2]).replace('.0','')+'</p>'
-            +'<p class="small" style="text-align:center;margin:2px 0 0">المصنعية الرسمية '+fmt(amtMaking(kar[2]),2)+' ج.م/جرام + ضريبة 14% + دمغة 1.6 = '+fmt(pg,2)+' ج.م للجرام</p>';
-        }
-      }
-    }
-    var sug='';
-    if(restQ!==null&&restQ>0){
-      var cands=AMT_CHOICES.map(function(c){var u=unitOf(c);return u&&u.p>0?{name:c[1],p:u.p,u:u.u}:null;}).filter(Boolean);
-      var fits=cands.filter(function(x){return x.p<=restQ;}).sort(function(a,b){return b.p-a.p;});
-      sug=fits.length
-        ?('<p class="amt-suggest">باقي معاك '+fmt(restQ)+' ج.م — يجيب: '+fits[0].name+' ('+fmt(fits[0].p,2)+' ج.م لل'+fits[0].u+')</p>')
-        :('<p class="amt-suggest">باقي معاك '+fmt(restQ)+' ج.م — مش كفاية لحاجة من الاختيارات</p>');
-    }
-    $('amtResult').innerHTML=qrows+totLine+restLine+gramsLine+sug;
+    /* الباقي يجيب كام من كل صنف هو مختاره — مفيش اقتراح بيغيّر اختياره */
+    var restList=amtRestList(restQ,sel);
+    $('amtResult').innerHTML=qrows+totLine+restLine+restList;
     window._amtSummary='عاوز أشتري:\n'+qlines.join('\n')+'\nالإجمالي '+fmt(qtotal)+' ج.م'
       +(restQ!==null?(restQ>=0?(' ويتبقى من '+fmt(amt)+' ج.م: '+fmt(restQ)+' ج.م'):(' وناقص '+fmt(-restQ)+' ج.م عن المبلغ')):'')
       +'\nحسابي بالأسعار آخر تحديث '+when+(stale?' (آخر سعر محفوظ)':'')+'. ممكن تأكد لي الأسعار والتوفر؟';
@@ -1807,6 +1832,8 @@ if($('copySummary'))$('copySummary').addEventListener('click',function(){
     if(saved.selected&&saved.selected.length){
       amtSelected={};saved.selected.forEach(function(k){amtSelected[k]=true;});
     }
+    if(saved.order&&saved.order.length){amtOrder=saved.order.slice();}
+    else{amtOrder=Object.keys(amtSelected).filter(function(k){return amtSelected[k];});}
   }
   amtBuild(saved?saved.shares:null,saved?saved.qtys:null);
 })();
@@ -1815,7 +1842,14 @@ $('amtShares').addEventListener('input',function(ev){
 });
 $('amtChoices').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-amt-choice]');if(!b)return;
-  var k=b.dataset.amtChoice;amtSelected[k]=!amtSelected[k];amtBuild(null,null);
+  var k=b.dataset.amtChoice;amtSelected[k]=!amtSelected[k];
+  amtOrder=amtOrder.filter(function(x){return x!==k;});if(amtSelected[k])amtOrder.push(k);
+  var curQ={},curS={};
+  AMT_CHOICES.forEach(function(c){
+    var q=$('amt-qty-'+c[0]);if(q&&q.value!=='')curQ[c[0]]=parseFloat(q.value)||0;
+    var sh=$('amt-share-'+c[0]);if(sh&&sh.value!=='')curS[c[0]]=parseFloat(sh.value)||0;
+  });
+  amtBuild(curS,curQ);
 });
 $('amtCalcAmount').addEventListener('input',amtCalc);
 $('amtShares').addEventListener('input',amtCalc);
@@ -2044,7 +2078,13 @@ if('serviceWorker' in navigator){
     وهنا بنعمل reload مرة واحدة بس بعد ما ياخد التحكم. حاجز sessionStorage بيمنع أي لوب،
     ولو المستخدم بيكتب في خانة دلوقتي بنأجّل التحديث للفتحة الجاية بدل ما نرمي كتابته. */
  var SW_RELOADED='dahab-sw-reloaded',SW_PENDING='dahab-sw-pending';
- try{if(sessionStorage.getItem(SW_PENDING))sessionStorage.removeItem(SW_PENDING);}catch(e){}
+ var swPendingNow=false;
+ try{if(sessionStorage.getItem(SW_PENDING)){sessionStorage.removeItem(SW_PENDING);swPendingNow=true;}}catch(e){}
+ if(swPendingNow&&!sessionStorage.getItem(SW_RELOADED)){
+   /* التحديث كان مستني من فتحة فاتت (كنت بتكتب) — نعمله دلوقتي مرة واحدة بس */
+   try{sessionStorage.setItem(SW_RELOADED,'1');}catch(e){}
+   window.addEventListener('load',function(){setTimeout(function(){location.reload();},200);});
+ }
  if(sessionStorage.getItem(SW_RELOADED)){
    setTimeout(function(){try{sessionStorage.removeItem(SW_RELOADED);}catch(e){}},10000);
  }
