@@ -246,6 +246,24 @@ a{color:var(--gold)}
 .cat-add button{min-height:48px;padding-inline:20px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
 </style>
+<style>
+/* برامجي — هوية موحدة مع دفتر الفلوس (31 ديسمبر 2026) عرض فقط للشاشة الرئيسية */
+body{background:radial-gradient(620px 340px at 88% -90px,rgba(20,200,168,.17),transparent 65%),radial-gradient(520px 300px at -10% 22%,rgba(227,192,120,.10),transparent 60%),linear-gradient(180deg,#0A1626,#081120 420px)}
+#home{padding-top:14px}
+#home .brand-row{gap:16px;margin-top:34px}
+#home .brand-row .logo{width:64px;height:64px;border-radius:19px;border:1px solid rgba(227,192,120,.55);box-shadow:0 16px 34px rgba(2,8,18,.45)}
+#home .brand-row h1{font-size:36px;font-weight:700;letter-spacing:-.4px}
+#home .sub{font-size:16.5px;margin:10px 0 18px;line-height:1.7}
+#home .sync-status{font-size:13px;font-weight:600}
+#programs{display:grid;gap:14px;margin-top:8px}
+#programs .program{margin-bottom:0;padding:22px;border-radius:24px;background:rgba(16,31,51,.88);border:1px solid rgba(159,179,200,.16);box-shadow:0 12px 28px rgba(2,8,18,.34);transition:border-color .18s,transform .18s}
+#programs .program:active{transform:scale(.985);border-color:rgba(20,200,168,.55)}
+#programs .program .logo{width:62px;height:62px;border-radius:18px;border:1px solid rgba(159,179,200,.18)}
+#programs .program strong{font-size:21px;font-weight:700}
+#programs .program span{font-size:14.5px;line-height:1.65}
+#home>p.small{margin-top:22px;font-size:13.5px;text-align:center;opacity:.85}
+@media (prefers-reduced-motion:reduce){#programs .program{transition:none}}
+</style>
 </head>
 <body>
 <main>
