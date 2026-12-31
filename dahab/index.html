@@ -456,7 +456,7 @@ a{color:var(--gold)}
       <div class="row"><span>الجنيه الدهب والعملات الدهب عيار 21</span><span class="num">64.41 + ضريبة 9.02</span></div>
       <div class="row"><span>عيار 24</span><span class="num">من غير مصنعية مشغولات</span></div>
       <p class="small">الأرقام دي متوسطات قيمة التشغيل الرسمية للجرام بالجنيه: المصنعية + ضريبة القيمة المضافة 14% عليها بس (مش على سعر الدهب) = الإجمالي. المصدر: الكتاب الدوري رقم 1 لسنة 2026 من مصلحة الضرائب المصرية بالاتفاق مع شعبتي الذهب والفضة، ساري من 1 يوليو 2026 حتى 30 يونيو 2027، وبيزيد 10% كل سنة. دي قيم المحاسبة الضريبية، والمصنعية الفعلية اللي المحل بياخدها ممكن تبقى أعلى.</p>
-      <p class="small"><a href="https://eta.gov.eg/ar/news/la-sht-lma-tm-tdawlh-bshan-zyadt-almsnyt-ly-almshghwlat-aldhhbyt-almtdawlt-balaswaq" target="_blank" rel="noopener">بيان مصلحة الضرائب المصرية — الموقع الرسمي</a></p>
+      <p class="small"><a href="https://eta.gov.eg/ar/news/la-sht-lma-tm-tdawlh-bshan-zyadt-almsnyt-ly-almshghwlat-aldhhbyt-almtdawlt-balaswaq" rel="noopener">بيان مصلحة الضرائب المصرية — الموقع الرسمي</a></p>
       <label style="display:flex;gap:8px;align-items:center"><input id="withMaking" type="checkbox" style="width:auto"> احسب سعر الشراء بالمصنعية والضريبة في المحول والحيازات</label>
     </div>
     <div class="card">
@@ -816,7 +816,7 @@ function renderCurrencies(){
   }
   if($('cbeLine')){
     $('cbeLine').innerHTML=cbe.ok
-      ?('البنك المركزي المصري · بيانات '+cbe.dateLabel+(cbe.updatedLabel?' · آخر تحديث للصفحة '+cbe.updatedLabel:'')+' · وقت القراءة '+timeStr(cbe.at)+' · <a href="'+cbe.url+'" target="_blank" rel="noopener">الصفحة الرسمية</a>')
+      ?('البنك المركزي المصري · بيانات '+cbe.dateLabel+(cbe.updatedLabel?' · آخر تحديث للصفحة '+cbe.updatedLabel:'')+' · وقت القراءة '+timeStr(cbe.at)+' · <a href="'+cbe.url+'" rel="noopener">الصفحة الرسمية</a>')
       :('قراءة البنك المركزي مش متاحة دلوقتي، فبيع وشراء البنك مش معروضين. آخر محاولة '+timeStr(cbe.at)+'.');
   }
   if($('cbeMkt')){
@@ -1700,7 +1700,7 @@ function renderSources(){
       :('الدولار '+fmt(s.rates.EGP,2)+' ج.م');
     var tag=s.kind==='cur'?(s.name===prices.curSource?' · المستخدم دلوقتي':' · بديل للمقارنة'):'';
     if(s.official)tag+=' · مصدر رسمي';
-    if(s.url)tag+=' · <a href="'+s.url+'" target="_blank" rel="noopener">رابطه</a>';
+    if(s.url)tag+=' · <a href="'+s.url+'" rel="noopener">رابطه</a>';
     /* مصدر الصاغة: نبين هل قراءته قديمة/متعارضة مع السوق ولا مستخدمة كأساسي،
        وتاريخ بيانات المصدر نفسه مش وقت الجلب بس. */
     var status='';
@@ -1729,14 +1729,14 @@ function renderSources(){
     +(cfx&&cfx.ok?('الدولار بيع '+fmt(cfx.bs.USD[1],2)+' · شراء '+fmt(cfx.bs.USD[0],2)+' ج.م'):'غير متاح دلوقتي')
     +'</div><div class="meta">'
     +(cfx&&cfx.ok?('بيانات '+cfx.dateLabel+' · وقت القراءة '+when(cfx.at)):'القراءة مش متاحة للتطبيق دلوقتي، ومفيش رقم تاني بياخد اسمه')
-    +'</div></div><div class="src-side"><span class="badge ok">رسمي</span><a class="src-link" href="https://www.cbe.org.eg/ar/economic-research/statistics/cbe-exchange-rates" target="_blank" rel="noopener">الرابط</a></div></div>';
+    +'</div></div><div class="src-side"><span class="badge ok">رسمي</span><a class="src-link" href="https://www.cbe.org.eg/ar/economic-research/statistics/cbe-exchange-rates" rel="noopener">الرابط</a></div></div>';
   offRows+='<div class="src-row"><div class="src-main"><div class="nm">شعبة الذهب والمجوهرات</div><div class="val">'
     +(divSrc?('عيار 21 بيع '+fmt(divSrc.sell||divSrc.g21)+' ج.م'+(divSrc.buy?' · شراء '+fmt(divSrc.buy)+' ج.م':'')):'غير متاح دلوقتي')
     +'</div><div class="meta">'
     +(divSrc?('تاريخ بيانات المصدر '+(divSrc.dataAtLabel||'مش معلن')+' · وقت القراءة '+when(divSrc.fetchedAt||divSrc.at)+divDevNote(divSrc)):'القراءة مش متاحة للتطبيق دلوقتي')
-    +'</div></div><div class="src-side"><span class="badge ok">رسمي</span><a class="src-link" href="https://egajtd.com/" target="_blank" rel="noopener">الرابط</a></div></div>';
-  offRows+='<div class="src-row"><div class="src-main"><div class="nm">الهيئة العامة للرقابة المالية</div><div class="meta">مرجع رسمي لبيانات صناديق الدهب، ومش سعر لحظي.</div></div><div class="src-side"><span class="badge">مرجع</span><a class="src-link" href="https://iinvest.org.eg/gold-data" target="_blank" rel="noopener">الرابط</a></div></div>';
-  offRows+='<div class="src-row"><div class="src-main"><div class="nm">LBMA</div><div class="meta">المرجع العالمي لسعر الأونصة، وبيحتاج ترخيص فمش مصدر لحظي هنا.</div></div><div class="src-side"><span class="badge">مرجع</span><a class="src-link" href="https://www.lbma.org.uk/prices-and-data/precious-metal-prices" target="_blank" rel="noopener">الرابط</a></div></div>';
+    +'</div></div><div class="src-side"><span class="badge ok">رسمي</span><a class="src-link" href="https://egajtd.com/" rel="noopener">الرابط</a></div></div>';
+  offRows+='<div class="src-row"><div class="src-main"><div class="nm">الهيئة العامة للرقابة المالية</div><div class="meta">مرجع رسمي لبيانات صناديق الدهب، ومش سعر لحظي.</div></div><div class="src-side"><span class="badge">مرجع</span><a class="src-link" href="https://iinvest.org.eg/gold-data" rel="noopener">الرابط</a></div></div>';
+  offRows+='<div class="src-row"><div class="src-main"><div class="nm">LBMA</div><div class="meta">المرجع العالمي لسعر الأونصة، وبيحتاج ترخيص فمش مصدر لحظي هنا.</div></div><div class="src-side"><span class="badge">مرجع</span><a class="src-link" href="https://www.lbma.org.uk/prices-and-data/precious-metal-prices" rel="noopener">الرابط</a></div></div>';
   var officialRows=orderedSources.filter(function(s){return s.official&&s.kind!=='cbe';}).map(rowHtml).join('');
   if($('officialLive'))$('officialLive').innerHTML=officialRows||'<p class="small">المصادر الرسمية اللحظية مش متاحة دلوقتي، والسعر من بديل مكتوب اسمه. المراجع الرسمية تحت بروابطها.</p>';
   if($('officialSrcLive'))$('officialSrcLive').innerHTML=offRows;
@@ -1760,7 +1760,7 @@ function renderSources(){
       :('وقت المصدر '+when(s.at)+' ('+ageStr(s.at)+')');
     var badge=s.kind==='cur'?(s.name===prices.curSource?'<span class="badge ok">مستخدم دلوقتي</span>':'<span class="badge">بديل</span>')
       :(s.kind==='sagha'?(status.indexOf('متعارضة')>=0||status.indexOf('قديمة')>=0?'<span class="badge bad">مش متوافق</span>':(s.name===prices.goldSource?'<span class="badge ok">أساسي</span>':'<span class="badge">بديل</span>')):'<span class="badge">مقارنة</span>');
-    var link=s.url?'<a class="src-link" href="'+s.url+'" target="_blank" rel="noopener">الرابط</a>':'';
+    var link=s.url?'<a class="src-link" href="'+s.url+'" rel="noopener">الرابط</a>':'';
     return '<div class="src-row"><div class="src-main"><div class="nm">'+s.name+'</div>'
       +'<div class="val">'+val+'</div>'
       +'<div class="meta">'+tag.replace(/^ · /,'')+(status?' · '+status.replace(/^ · /,''):'')+'<br>'+timeLabel+'</div></div>'
