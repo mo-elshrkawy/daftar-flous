@@ -262,19 +262,6 @@ main{max-width:480px;padding:0 18px 96px}
 .kcard-top .unit{font-size:9px;font-weight:500;color:var(--muted)}
 .kcard .num{font-size:21px;font-weight:700;line-height:1.1;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
 .kcard .chg{margin-top:4px}
-.chart-card{padding:12px 14px 9px}
-.chart-head{display:flex;align-items:center;justify-content:space-between}
-.chart-title{display:flex;align-items:center;gap:6px}
-.chart-title b{font-size:12px;font-weight:600}
-.chart-title span{font-size:9.5px;font-weight:500;color:var(--muted)}
-.seg{display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:2px;gap:2px}
-.seg button{min-height:0;padding:4px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:10px;font-weight:500;box-shadow:none}
-.seg button.active{background:#FFFFFF;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.16)}
-.chart-box{direction:ltr;margin-top:6px}
-.chart-times{direction:ltr;display:flex;justify-content:space-between;font-size:8.5px;font-weight:500;color:var(--muted);margin-top:1px}
-.chart-stats{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
-.chart-stats .st span{font-size:9px;font-weight:500;color:var(--muted)}
-.chart-stats .st b{font-size:11px;font-weight:600;margin-inline-start:4px;font-variant-numeric:tabular-nums}
 .ou-card{padding:11px 14px;display:flex;gap:14px}
 .ou-card .half{flex:1}
 .ou-card .lbl{font-size:10px;font-weight:500;color:var(--muted)}
@@ -473,20 +460,6 @@ button.cta:active{transform:scale(.985)}
   </div>
   <p class="small" id="buyNotice" style="display:none;margin:8px 2px 0"></p>
 
-  <div class="card chart-card">
-    <div class="chart-head">
-      <div class="chart-title"><b>حركة عيار 21</b><span id="chartRangeLabel">آخر 24 ساعة</span></div>
-      <div class="seg" role="group" aria-label="مدى الشارت"><button type="button" id="segDay" class="active">يوم</button><button type="button" id="segWeek">أسبوع</button></div>
-    </div>
-    <div class="chart-box" id="homeChart"></div>
-    <div class="chart-times" id="chartTimes"></div>
-    <div class="chart-stats">
-      <div class="st"><span>الافتتاح</span><b id="stOpen">…</b></div>
-      <div class="st"><span>أعلى</span><b id="stHigh" style="color:#2E7D5B">…</b></div>
-      <div class="st"><span>أدنى</span><b id="stLow" style="color:#C0392B">…</b></div>
-      <div class="st"><span>المدى</span><b id="stRange" dir="ltr">…</b></div>
-    </div>
-  </div>
 
   <div class="strip3">
     <div class="s3"><span>جنيه الدهب</span><b id="gcoin">…</b><i id="gcoinMaking"></i></div>
@@ -1058,8 +1031,7 @@ function renderBot(sagha){
     +'<div class="board-foot">المصدر: '+src+(prices.stale?' · آخر سعر محفوظ وبنحدّث…':'')+' · الأسعار استرشادية دون المصنعية والضريبة</div>';
 }
 
-/* دهب لحظي — الشكل الأول: تغير عن إغلاق أمس من سجل الجهاز، وشارت من قراءات الجهاز */
-var chartMode='day';
+/* دهب لحظي — الشكل الأول: تغير عن إغلاق أمس من سجل الجهاز */
 function chgHtml(diff,base,dec,label){
   if(!isNum(diff)||!base)return label?'<span class="cl">التغير:</span>—':'—';
   if(diff===0)return 'بدون تغير';
@@ -1073,39 +1045,10 @@ function setChg(id,diff,base,dec,label){var el=$(id);if(!el)return;
   el.className='chg '+(ok?(diff>0?'up':diff<0?'down':'flat'):'flat miss');
   el.innerHTML=chgHtml(diff,base,dec,label);}
 function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function smoothPath(pts){
-  if(pts.length<3)return 'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L');
-  var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
-  for(var i=0;i<pts.length-1;i++){
-    var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
-    var c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
-    var c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
-    d+=' C'+c1x.toFixed(1)+' '+c1y.toFixed(1)+', '+c2x.toFixed(1)+' '+c2y.toFixed(1)+', '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);
-  }
-  return d;
-}
-function drawChart(vals){
-  var box=$('homeChart');if(!box)return;
-  var w=324,h=76;
-  if(!vals||vals.length<2){vals=[vals&&vals[0]||0,vals&&vals[0]||0];}
-  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),pad=(mx-mn)*0.14||1;
-  mn-=pad;mx+=pad;
-  var pts=vals.map(function(v,i){return [4+i*(w-8)/(vals.length-1),h-4-(v-mn)/(mx-mn)*(h-8)];});
-  var line=smoothPath(pts),last=pts[pts.length-1];
-  box.innerHTML='<svg width="100%" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" style="display:block;height:76px" aria-hidden="true">'
-    +'<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A24B" stop-opacity=".32"/><stop offset="1" stop-color="#C9A24B" stop-opacity="0"/></linearGradient></defs>'
-    +'<path d="'+line+' L'+last[0].toFixed(1)+' '+h+' L'+pts[0][0].toFixed(1)+' '+h+' Z" fill="url(#hg)"/>'
-    +'<path d="'+line+'" fill="none" stroke="#C9A24B" stroke-width="2.2" stroke-linecap="round"/>'
-    +'<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="3.4" fill="#C9A24B"/>'
-    +'<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="6.5" fill="#C9A24B" fill-opacity=".22"/></svg>';
-  var open=vals[0],hi=Math.max.apply(null,vals),lo=Math.min.apply(null,vals);
-  $('stOpen').textContent=fmt(open);$('stHigh').textContent=fmt(hi);$('stLow').textContent=fmt(lo);
-  $('stRange').textContent=open?fmt((hi-lo)/open*100,2)+'%':'—';
-}
 function renderHomeA(g21v){
   var sagha=primarySagha();
   var sell21=sagha&&isNum(sagha.sell)&&sagha.sell>0?sagha.sell:(isNum(g21v)&&g21v>0?g21v:0);
-  /* قراءات اليوم على الجهاز للشارت */
+  /* قراءات اليوم على الجهاز لحساب التغير */
   var now=Date.now(),intra=[];
   try{intra=JSON.parse(localStorage.getItem('dahab-intraday')||'[]');}catch(e){}
   intra=intra.filter(function(x){return now-x.t<24*3600*1000&&x.v>0;});
@@ -1135,32 +1078,6 @@ function renderHomeA(g21v){
     try{localStorage.setItem('dahab-dayopen',JSON.stringify(openRec));}catch(e){}}
   setChg('chgOunce',ounceV-openRec.ounce,openRec.ounce,2,true);
   setChg('chgUsd',usdV-openRec.usd,openRec.usd,2,true);
-  /* الشارت */
-  if(chartMode==='week'){
-    var keys=Object.keys(hist).sort().slice(-7);
-    var vals=keys.map(function(k){return hist[k].g21;}).filter(function(v){return v>0;});
-    if(sell21>0&&(!vals.length||vals[vals.length-1]!==Math.round(sell21)))vals.push(Math.round(sell21));
-    if(vals.length>=2){
-      drawChart(vals);
-      $('chartRangeLabel').textContent='آخر أسبوع';
-      $('chartTimes').innerHTML=keys.map(function(k){return '<span>'+k.slice(5)+'</span>';}).join('')||'<span>النهاردة</span>';
-    }else{
-      $('homeChart').innerHTML='<p class="small" style="text-align:center;margin:22px 0">محتاج قراءات أكتر — الشارت الأسبوعي بيظهر بعد قراءتين على الأقل</p>';
-      $('chartRangeLabel').textContent='محتاج قراءات أكتر';$('chartTimes').innerHTML='';
-      ['stOpen','stHigh','stLow','stRange'].forEach(function(id){var el=$(id);if(el)el.textContent='…';});
-    }
-  }else if(intra.length>=2){
-    drawChart(intra.map(function(x){return x.v;}));
-    $('chartRangeLabel').textContent='آخر 24 ساعة';
-    var fmtT=function(t){return new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});};
-    var t0=intra.length?intra[0].t:now;
-    $('chartTimes').innerHTML=[0,0.25,0.5,0.75,1].map(function(f){
-      return '<span>'+fmtT(t0+(now-t0)*f)+'</span>';}).join('');
-  }else{
-    $('homeChart').innerHTML='<p class="small" style="text-align:center;margin:22px 0">محتاج قراءات أكتر — الشارت بيظهر بعد قراءتين على الأقل النهاردة</p>';
-    $('chartRangeLabel').textContent='محتاج قراءات أكتر';$('chartTimes').innerHTML='';
-    ['stOpen','stHigh','stLow','stRange'].forEach(function(id){var el=$(id);if(el)el.textContent='…';});
-  }
   $('homeUpdated').textContent='آخر تحديث '+new Date(prices.at).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})+(prices.stale?' · آخر سعر محفوظ':'');
   if(window.renderSrcStrip)renderSrcStrip();
   $('homeSource').textContent='المصدر: '+(sagha?sagha.name:((prices.ounceSource||'مصدر عالمي')+' + '+(prices.curSource||'مصدر عملة')))+' · الأسعار استرشادية بدون مصنعية';
@@ -1170,9 +1087,6 @@ function renderHomeA(g21v){
 }
 document.addEventListener('DOMContentLoaded',function(){
   var rb=$('refreshBig');if(rb)rb.addEventListener('click',function(){$('refresh').click();});
-  var sd=$('segDay'),sw=$('segWeek');
-  if(sd)sd.addEventListener('click',function(){chartMode='day';sd.classList.add('active');sw.classList.remove('active');if(prices)render();});
-  if(sw)sw.addEventListener('click',function(){chartMode='week';sw.classList.add('active');sd.classList.remove('active');if(prices)render();});
 });
 
 function renderPriceGap(){
