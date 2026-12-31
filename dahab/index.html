@@ -58,7 +58,6 @@ input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--li
 .icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #currencies,#currencies2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 #currencies .row,#currencies2 .row{border-bottom:1px solid rgba(15,160,140,.1)}
-#currencies2 .cur-head{grid-column:1/-1;border-bottom:1px solid rgba(15,160,140,.18);padding:0 2px 8px;margin-bottom:2px}
 #currencies2 .row{min-height:56px;align-items:center}
 #currencies2 .cur-name{font-weight:600}
 #currencies2 .cur-code{color:var(--muted);font-size:12px;letter-spacing:.04em}
@@ -389,18 +388,23 @@ a{color:var(--gold)}
       <div id="coinTax"><p class="small">بنحدّث الأسعار لحظيًا…</p></div>
       <label for="coinMaking">مصنعية جنيه الصاغة (ج.م/جرام) — عدّلها حسب محلك</label>
       <input id="coinMaking" type="number" inputmode="decimal" min="0" step="0.01" value="64.41">
-      <p class="small">المصنعية الرسمية المعتمدة ضريبيًا لعيار 21: 64.41 ج.م/جرام، وضريبتها 14% = 9.02 ج.م/جرام، سارية من يوليو 2026 حتى يونيو 2027. المصدر: مصلحة الضرائب المصرية بالاتفاق مع شعبة الذهب. دي قيمة افتراضية موثقة وقابلة للتعديل، ومصنعية المحل الفعلية ممكن تختلف. الضريبة على المصنعية بس، مش على قيمة الدهب.</p>
+      <p class="small">المصنعية الرسمية المعتمدة ضريبيًا لعيار 21: 64.41 ج.م/جرام، وضريبتها 14% = 9.02 ج.م/جرام، سارية من 1 يوليو 2026 حتى 30 يونيو 2027 (الكتاب الدوري رقم 1 لسنة 2026 من مصلحة الضرائب مع شعبتي الذهب والفضة). دي قيمة افتراضية موثقة وقابلة للتعديل، ومصنعية المحل الفعلية ممكن تختلف. الضريبة على المصنعية بس، مش على قيمة الدهب. باقي العيارات في قسم «المصنعية الرسمية» تحت.</p>
       <p class="small">عملات BTC: المصنعية من قائمة BTC الرسمية المعلنة (قائمة يوليو 2026، وقائمة 2027 من 1 يناير 2027)، وسعر الشراء شامل المصنعية المعلنة النهائية فالضريبة الرسمية ظاهرة كرقم مرجعي ومش بتتزود فوقها تاني. سعر البيع للشركة بسعر شراء الصاغة + الكاش باك المعلن بالتغليف الأصلي، والتأكيد النهائي من BTC على 15057.</p>
     </div>
     </details>
 
     <details class="card sec"><summary>المصنعية الرسمية</summary>
     <div class="card">
-      <div class="row"><span>عيار 21</span><span class="num">64.41 ج.م/جرام</span></div>
-      <div class="row"><span>عيار 18</span><span class="num">96.64 ج.م/جرام</span></div>
-      <div class="row"><span>الجنيه الدهب والعملات الدهب عيار 21</span><span class="num">64.41 + ضريبة 9.02 ج.م/جرام</span></div>
+      <div class="row"><span>عيار 22.5</span><span class="num">96.64 + 13.53 = 110.17</span></div>
+      <div class="row"><span>عيار 21</span><span class="num">64.41 + 9.02 = 73.43</span></div>
+      <div class="row"><span>عيار 18</span><span class="num">96.64 + 13.53 = 110.17</span></div>
+      <div class="row"><span>عيار 14</span><span class="num">80.47 + 11.27 = 91.74</span></div>
+      <div class="row"><span>عيار 12</span><span class="num">72.47 + 10.15 = 82.62</span></div>
+      <div class="row"><span>عيار 9</span><span class="num">48.31 + 6.76 = 55.07</span></div>
+      <div class="row"><span>الجنيه الدهب والعملات الدهب عيار 21</span><span class="num">64.41 + ضريبة 9.02</span></div>
       <div class="row"><span>عيار 24</span><span class="num">من غير مصنعية مشغولات</span></div>
-      <p class="small">متوسط المصنعية المعتمد من مصلحة الضرائب بالاتفاق مع شعبة الذهب لحساب ضريبة 14% على المصنعية، ساري من يوليو 2026 حتى يونيو 2027، والمصنعية الفعلية في المحل ممكن تختلف. المصدر: مصلحة الضرائب المصرية عبر شعبة الذهب.</p>
+      <p class="small">الأرقام دي متوسطات قيمة التشغيل الرسمية للجرام بالجنيه: المصنعية + ضريبة القيمة المضافة 14% عليها بس (مش على سعر الدهب) = الإجمالي. المصدر: الكتاب الدوري رقم 1 لسنة 2026 من مصلحة الضرائب المصرية بالاتفاق مع شعبتي الذهب والفضة، ساري من 1 يوليو 2026 حتى 30 يونيو 2027، وبيزيد 10% كل سنة. دي قيم المحاسبة الضريبية، والمصنعية الفعلية اللي المحل بياخدها ممكن تبقى أعلى.</p>
+      <p class="small"><a href="https://eta.gov.eg/ar/news/la-sht-lma-tm-tdawlh-bshan-zyadt-almsnyt-ly-almshghwlat-aldhhbyt-almtdawlt-balaswaq" target="_blank" rel="noopener">بيان مصلحة الضرائب المصرية — الموقع الرسمي</a></p>
       <label style="display:flex;gap:8px;align-items:center"><input id="withMaking" type="checkbox" style="width:auto"> احسب سعر الشراء بالمصنعية والضريبة في المحول والحيازات</label>
     </div>
     <div class="card">
@@ -718,10 +722,7 @@ function render(){
   $('btcProducts').innerHTML=BTC_PRODUCTS.map(function(x){
     return '<div class="row"><span>'+x[1]+'<br><span class="small">عيار '+x[3]+' · مصنعية '+fmt(btcMaking(x))+' ج.م/جرام · كاش باك '+fmt(x[6],1)+' ج.م/جرام</span></span><span class="num">شراء '+fmt(btcBuy(x))+' ج.م<br><span class="small">بيع للشركة '+(btcSell(x)?fmt(btcSell(x))+' ج.م · الفرق '+fmt(btcBuy(x)-btcSell(x))+' ج.م':'— · الشراء مش متاح من المصدر دلوقتي')+'</span></span></div>';
   }).join('');
-  var _curSrc=prices.curSource||'مصادر العملات';
-  var _curAt=prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'—';
-  var _ch='<div class="cur-head small">المصدر: '+_curSrc+(prices.curFallback?' (بديل)':'')+' · آخر قراءة '+_curAt+' ('+ageStr(prices.curAt)+')</div>'
-   +CUR.map(function(c){
+  var _ch=CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
     return '<div class="row"><span><span class="cur-name">'+c[1]+'</span><br><span class="cur-code">'+c[0]+(per>1?' · لكل 100':'')+'</span></span><span class="num">'+fmt(v*per,2)+' <span class="small">ج.م</span></span></div>';
   }).join('');
