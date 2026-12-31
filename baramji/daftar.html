@@ -714,7 +714,7 @@ html.eco *,html.eco *:before,html.eco *:after{animation:none!important;transitio
     </section>
     <section class="screen" id="screen-nuqta"><div id="nuqta-content"></div></section>
     <section class="screen" id="screen-gold"><div id="gold-content"></div></section>
-    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٤</div></section>
+    <section class="screen" id="screen-more"><div id="more-content"></div><div style="text-align:center;font-size:11.5px;opacity:.55;margin:18px 0 10px">الإصدار ٣٥</div></section>
   </main>
 </div>
 
@@ -1268,8 +1268,9 @@ function renderInstallments(){
     const next=g.items.find(i=>i.amount-i.paid>0);
     return {...g,total:gTotal,paid:gPaid,rem:gRem,paidCount:gPaidCount,next};
   }).sort((a,b)=>String(a.next?.due||"9999").localeCompare(String(b.next?.due||"9999")));
-  const plansShown=dueFilter==="all"?plans:plans.filter(g=>g.items.some(i=>
+  let plansShown=dueFilter==="all"?plans:plans.filter(g=>g.items.some(i=>
     dueBucket(i.due,Math.max(Number(i.amount||0)-Number(i.paid||0),0))===dueFilter));
+  if(!plansShown.length&&plans.length&&dueFilter!=="all"){dueFilter="all";plansShown=plans;}
   renderDueFilters();
   $("installments-content").innerHTML = `
     <div class="section-head"><div><h2>الأقساط</h2><p>اتسدد ${fmt(paidCount)} من ${fmt(list.length)} قسط • فاضل ${money(rem)} • دوس عشان تفتح الجدول</p></div><button class="add-btn" data-add-plan>+ خطة أقساط</button></div>
@@ -1477,13 +1478,18 @@ function renderDebts(){
       <span class="left">${side}</span><span class="chev">‹</span></button>`;
   };
   const group=(kind,title)=>{
-    const list=all.filter(d=>d.kind===kind&&(dueFilter==="all"||dueBucket(d.due,rem(d))===dueFilter))
+    const list=all.filter(d=>(d.kind===kind||(kind==="i_owe"&&d.kind!=="owes_me"))&&(dueFilter==="all"||dueBucket(d.due,rem(d))===dueFilter))
       .sort((a,b)=>(rem(b)-rem(a))||(over(b)-over(a)));
     if(!list.length) return "";
     return `<div class="group-title">${title}</div><section class="debt-list">${list.map(line).join("")}</section>`;
   };
-  const groups=(debtFilter==="all"||debtFilter==="owes_me"?group("owes_me","ليك عند الناس"):"")
+  let groups=(debtFilter==="all"||debtFilter==="owes_me"?group("owes_me","ليك عند الناس"):"")
              + (debtFilter==="all"||debtFilter==="i_owe"?group("i_owe","عليك للناس"):"");
+  if(!groups&&all.length&&(debtFilter!=="all"||dueFilter!=="all")){
+    debtFilter="all";dueFilter="all";
+    groups=group("owes_me","ليك عند الناس")+group("i_owe","عليك للناس");
+    renderDueFilters();
+  }
 
   $("debts-content").innerHTML=`
     <section class="summary-grid">
@@ -1491,7 +1497,7 @@ function renderDebts(){
       <div class="summary"><span>عليك كام؟</span><b class="neg">${fmt(owedTotal+instT.owed)} ج</b>
         <small>${visa?`منها ${esc(visa.name)} ${fmt(rem(visa))} ج`:"للناس"}</small></div>
     </section>
-    <div class="section-head"><div><h2>الديون — كل واحد لوحده</h2><p>دوس على الاسم عشان تزوّد أو تسدّد</p></div>
+    <div class="section-head"><div><h2>الديون — كل واحد لوحده</h2><p>${fmt(all.length)} دين متسجل • دوس على الاسم عشان تزوّد أو تسدّد</p></div>
       <button class="add-btn" data-add="debts">+ دين</button></div>
     ${groups || `<section class="card">${empty("🤝","مفيش ديون هنا")}</section>`}
     <p class="plain-note">اللي ليك شامل أقساطك اللي بتوصلك، واللي عليك شامل أي أقساط عليك. اللي اتسدد زيادة عن أصل الدين فاضله صفر.</p>`;
@@ -1938,7 +1944,9 @@ function goldApiLoad(force){
 function goldTick(){try{if(document.visibilityState!=='visible')return;if(currentTab!=='gold')return;goldApiLoad()}catch(e){}}
 try{setInterval(goldTick,60000);setTimeout(goldTick,1200)}catch(e){}
 function renderAll(){
-  renderHome(); renderOps(); renderHouse(); renderInstallments(); renderDebts(); renderNuqta(); renderGold(); renderMore(); renderCategories();
+  // عزل كل شاشة: خطأ في واحدة ما يخفيش الباقي (خصوصًا الديون والأقساط).
+  [renderHome,renderOps,renderHouse,renderInstallments,renderDebts,renderNuqta,renderGold,renderMore,renderCategories]
+    .forEach(fn=>{try{fn();}catch(e){console.error(fn.name,e);}});
 }
 /*RECOVERY-BEGIN*/
 // إصلاح استرجاع: ممنوع حالة فاضية تستبدل بيانات محلية أغنى، في أي مسار.
@@ -2125,7 +2133,7 @@ async function load(){
     // فلتر «البيت» المحفوظ ممكن يخفي كل العمليات لو تصنيفها مش بيت.
     if(opsPane==="house"&&!(S.entries||[]).some(e=>e.type==="expense"&&e.category==="بيت")
        &&(S.entries||[]).length){setOpsPane("all");opType="all";}
-    opDate="all";
+    opDate="all"; debtFilter="all"; dueFilter="all";
     if(choice.recovered){
       recoveryBackup(S,choice.source);
       recompute();cacheState();renderAll();restorePlace();
@@ -2414,7 +2422,7 @@ window.addEventListener("online",()=>{netStatus();flushQueue();});
 window.addEventListener("offline",netStatus);
 // beforeinstallprompt is captured early in <head> (see top of file).
 if("serviceWorker" in navigator && !OFFLINE_FILE && location.protocol.startsWith("http")){
-  navigator.serviceWorker.register("sw.js?v=44",{updateViaCache:"none"}).then(r=>{r.update();return navigator.serviceWorker.ready}).then(r=>{let k="";try{k=localStorage.getItem("daftar-key")||localStorage.getItem("daftar_k")||""}catch(e){}if(!k)k=new URLSearchParams(location.search).get("k")||"";const w=r.active||r.waiting||r.installing;if(w&&k)w.postMessage({type:"precache-all",k})}).catch(()=>{});
+  navigator.serviceWorker.register("sw.js?v=45",{updateViaCache:"none"}).then(r=>{r.update();return navigator.serviceWorker.ready}).then(r=>{let k="";try{k=localStorage.getItem("daftar-key")||localStorage.getItem("daftar_k")||""}catch(e){}if(!k)k=new URLSearchParams(location.search).get("k")||"";const w=r.active||r.waiting||r.installing;if(w&&k)w.postMessage({type:"precache-all",k})}).catch(()=>{});
   let __swReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!__swReloaded){__swReloaded=true;location.reload();}});
 }
