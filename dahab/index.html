@@ -2015,26 +2015,48 @@ try{var _saved=JSON.parse(localStorage.getItem('dahab-prices')||'null');
 // التطبيق تحديث لحظي تلقائي: عند الفتح + كل دقيقة والصفحة ظاهرة + عند الرجوع لها.
 // (الويدجت بس هو اللي يتحدث من زرار الريفريش فيه ذاته — طلب اللوحة 31.)
 loadPrices();
-setInterval(function(){if(!document.hidden)loadPrices();},60000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)loadPrices();});
+/* مفيش polling دوري: التحديث بس والتطبيق ظاهر، وبفاصل أدنى 5 دقايق،
+   وأي مؤقت بيقف لما الصفحة تبقى مخفية. */
+var dahabLastLoad=Date.now();
+function dahabRefreshIfDue(){
+  if(document.hidden)return;
+  if(Date.now()-dahabLastLoad<5*60000)return;
+  dahabLastLoad=Date.now();loadPrices();
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)dahabRefreshIfDue();});
 window.addEventListener('online',loadPrices);
 initGoogle();
 if('serviceWorker' in navigator){
- if(sessionStorage.getItem('dahab-updated')){sessionStorage.removeItem('dahab-updated');
-  var t=document.createElement('div');t.textContent='اتحدث التطبيق';
-  t.style.cssText='position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#0FA08C;color:#0A1626;font-weight:700;padding:10px 18px;border-radius:999px;z-index:99;font-size:15px';
-  document.body.appendChild(t);setTimeout(function(){t.remove();},4000);}
- var hadController=!!navigator.serviceWorker.controller,refreshing=false;
+ /* تحديث تلقائي صامت: السيرفس وركر الجديد بياخد التحكم فورًا (skipWaiting + claim)،
+    وهنا بنعمل reload مرة واحدة بس بعد ما ياخد التحكم. حاجز sessionStorage بيمنع أي لوب،
+    ولو المستخدم بيكتب في خانة دلوقتي بنأجّل التحديث للفتحة الجاية بدل ما نرمي كتابته. */
+ var SW_RELOADED='dahab-sw-reloaded',SW_PENDING='dahab-sw-pending';
+ try{if(sessionStorage.getItem(SW_PENDING))sessionStorage.removeItem(SW_PENDING);}catch(e){}
+ if(sessionStorage.getItem(SW_RELOADED)){
+   setTimeout(function(){try{sessionStorage.removeItem(SW_RELOADED);}catch(e){}},10000);
+ }
+ function swTyping(){
+   var el=document.activeElement;
+   if(!el)return false;
+   var tag=(el.tagName||'').toLowerCase();
+   if(tag==='input'||tag==='textarea'||tag==='select')return true;
+   return !!el.isContentEditable;
+ }
+ var swHadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){
-  if(!hadController||refreshing)return;refreshing=true;
-  var t=document.createElement('div');t.textContent='وصل تحديث، هيظهر الفتحة الجاية';
-  t.style.cssText='position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#0FA08C;color:#0A1626;font-weight:700;padding:10px 18px;border-radius:999px;z-index:99;font-size:15px';
-  document.body.appendChild(t);setTimeout(function(){t.remove();},4000);});
+   if(!swHadController)return;
+   if(sessionStorage.getItem(SW_RELOADED))return;
+   if(swTyping()){try{sessionStorage.setItem(SW_PENDING,'1');}catch(e){}return;}
+   try{sessionStorage.setItem(SW_RELOADED,'1');}catch(e){}
+   location.reload();
+ });
  window.addEventListener('load',function(){
-  navigator.serviceWorker.register('sw.js').then(function(reg){
-   function check(){reg.update().catch(function(){});}
-   check();setInterval(check,300000);
-   document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+   /* فحص تحديث واحد بس في أول فتحة في الجلسة — مفيش أي مؤقت ولا فحص متكرر. */
+   if(!sessionStorage.getItem('dahab-sw-checked')){
+     try{sessionStorage.setItem('dahab-sw-checked','1');}catch(e){}
+     reg.update().catch(function(){});
+   }
   }).catch(function(){});
  });
 }
