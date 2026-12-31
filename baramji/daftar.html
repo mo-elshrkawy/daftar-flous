@@ -1919,17 +1919,173 @@ try{setInterval(goldTick,60000);setTimeout(goldTick,1200)}catch(e){}
 function renderAll(){
   renderHome(); renderOps(); renderHouse(); renderInstallments(); renderDebts(); renderNuqta(); renderGold(); renderMore(); renderCategories();
 }
+/*RECOVERY-BEGIN*/
+// إصلاح استرجاع: ممنوع حالة فاضية تستبدل بيانات محلية أغنى، في أي مسار.
+function recoveryCounts(st){
+  const q=(st&&st.qershnat)||{};
+  const extras=q.extras||{};
+  let extrasCount=0;
+  Object.keys(extras).forEach(k=>{if(Array.isArray(extras[k]))extrasCount+=extras[k].length;});
+  return {
+    entries:Array.isArray(st&&st.entries)?st.entries.length:0,
+    debts:Array.isArray(q.debts)?q.debts.length:0,
+    installments:Array.isArray(q.installments)?q.installments.length:0,
+    budgets:Array.isArray(q.budgets)?q.budgets.length:0,
+    gifts:Array.isArray(q.nuqta&&q.nuqta.items)?q.nuqta.items.length:0,
+    extras:extrasCount
+  };
+}
+function recoveryScore(st){
+  if(!st||typeof st!=="object")return 0;
+  const c=recoveryCounts(st);
+  return c.entries+c.debts+c.installments+c.budgets+c.gifts+c.extras;
+}
+function recoveryParse(raw){
+  try{
+    let st=typeof raw==="string"?JSON.parse(raw):raw;
+    if(st&&typeof st==="object"&&!Array.isArray(st.entries)&&st.data&&typeof st.data==="object")st=st.data;
+    if(st&&typeof st==="object"&&!Array.isArray(st.entries)&&st.state&&typeof st.state==="object")st=st.state;
+    if(!st||typeof st!=="object")return null;
+    if(!Array.isArray(st.entries)&&!(st.qershnat&&typeof st.qershnat==="object"))return null;
+    if(!Array.isArray(st.entries))st.entries=[];
+    st.qershnat=st.qershnat||{};
+    return st;
+  }catch(e){return null;}
+}
+function recoveryList(st,entity){
+  st.qershnat=st.qershnat||{};
+  if(entity==="entries"){if(!Array.isArray(st.entries))st.entries=[];return st.entries;}
+  if(entity==="debts"){if(!Array.isArray(st.qershnat.debts))st.qershnat.debts=[];return st.qershnat.debts;}
+  if(entity==="installments"){if(!Array.isArray(st.qershnat.installments))st.qershnat.installments=[];return st.qershnat.installments;}
+  if(entity==="budgets"){if(!Array.isArray(st.qershnat.budgets))st.qershnat.budgets=[];return st.qershnat.budgets;}
+  if(entity==="gifts"){st.qershnat.nuqta=st.qershnat.nuqta||{};if(!Array.isArray(st.qershnat.nuqta.items))st.qershnat.nuqta.items=[];return st.qershnat.nuqta.items;}
+  return null;
+}
+function recoveryApplyQueue(st,items){
+  (Array.isArray(items)?items:[]).forEach(it=>{
+    try{
+      if(!it||!it.entity)return;
+      if(it.entity==="extras"){
+        const q=st.qershnat=st.qershnat||{};q.extras=q.extras||{};
+        const col=it.fields&&it.fields.collection;
+        if(!col||col==="_settings")return;
+        const list=Array.isArray(q.extras[col])?q.extras[col]:(q.extras[col]=[]);
+        const idx=list.findIndex(x=>String(x.id)===String(it.id));
+        if(it.action==="delete"){if(idx>=0)list.splice(idx,1);}
+        else{const item={...((it.fields&&it.fields.item)||{}),id:it.id};if(idx>=0)list[idx]=item;else list.push(item);}
+        return;
+      }
+      const list=recoveryList(st,it.entity);
+      if(!list)return;
+      const id=it.id||(it.fields&&it.fields.id);
+      const idx=id==null?-1:list.findIndex(x=>String(x.id)===String(id));
+      if(it.action==="delete"){if(idx>=0)list.splice(idx,1);return;}
+      if(it.action!=="save")return;
+      const item={...(idx>=0?list[idx]:{}),...(it.fields||{})};
+      if(id!=null&&item.id==null)item.id=id;
+      if(idx>=0)list[idx]=item;else list.push(item);
+    }catch(e){}
+  });
+  return st;
+}
+function recoveryLocal(){
+  const keys=["daftar-state-v2","daftar-offline-state-v2","baramji-daftar-cache-v1"];
+  let best=null,bestScore=-1,source="";
+  keys.forEach(k=>{
+    try{
+      const st=recoveryParse(localStorage.getItem(k));
+      if(!st)return;
+      const score=recoveryScore(st);
+      if(score>bestScore){best=st;bestScore=score;source=k;}
+    }catch(e){}
+  });
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem("daftar-queue-v2")||"[]");if(!Array.isArray(items))items=[];}catch(e){items=[];}
+  if(!best&&items.length){
+    best={entries:[],qershnat:{debts:[],installments:[],budgets:[],nuqta:{items:[]}}};
+    source="daftar-queue-v2";
+  }
+  if(best&&items.length)recoveryApplyQueue(best,items);
+  return {state:best,score:best?recoveryScore(best):0,source,queueCount:items.length};
+}
+function recoveryChoose(server,local){
+  const serverScore=recoveryScore(server);
+  const localScore=local?Number(local.score||0):0;
+  if(local&&local.state&&localScore>serverScore)
+    return {state:local.state,recovered:true,serverScore,localScore,source:local.source||""};
+  return {state:server,recovered:false,serverScore,localScore,source:"server"};
+}
+function recoveryBackup(st,source){
+  try{
+    localStorage.setItem("daftar-recovery-backup-v1",JSON.stringify({
+      at:new Date().toISOString(),source:source||"",counts:recoveryCounts(st),data:st
+    }));
+    return true;
+  }catch(e){return false;}
+}
+let recoveryUploading=false;
+async function recoveryUpload(st){
+  if(recoveryUploading||!st||recoveryScore(st)===0)return false;
+  recoveryUploading=true;
+  window.__recoveryPending=true;
+  try{
+    setSave("saving","بيسترجع البيانات المحلية ويرفعها…");
+    const jobs=[];
+    [["entries",st.entries],["debts",recoveryList(st,"debts")],["installments",recoveryList(st,"installments")],
+     ["budgets",recoveryList(st,"budgets")],["gifts",recoveryList(st,"gifts")]].forEach(([entity,list])=>{
+      (list||[]).forEach(rec=>jobs.push({entity,action:"save",id:rec&&rec.id,fields:rec}));
+    });
+    const extras=(st.qershnat&&st.qershnat.extras)||{};
+    Object.keys(extras).forEach(col=>{
+      if(Array.isArray(extras[col]))extras[col].forEach(item=>
+        jobs.push({entity:"extras",action:"save",id:item&&item.id,fields:{collection:col,item}}));
+    });
+    let ok=0;
+    for(const job of jobs){
+      const r=await cloudCrud(job);
+      if(r)ok++;
+    }
+    const cloud=await cloudState();
+    const want=recoveryCounts(st),got=recoveryCounts(cloud);
+    const verified=!!cloud&&got.entries>=want.entries&&got.debts>=want.debts&&got.installments>=want.installments;
+    window.__recoveryPending=!verified;
+    if(verified){
+      setSave("saved","اتسترجعت البيانات واترفعت ✓");
+      toast("اتسترجعت بياناتك من الجهاز واترفعت ✅");
+    }else{
+      setSave("error","البيانات على الجهاز، والرفع لسه ما اكتملش");
+      toast("بياناتك ظاهرة من الجهاز، والرفع لسه ما اكتملش ⚠️");
+    }
+    return verified;
+  }catch(e){
+    window.__recoveryPending=true;
+    setSave("error","البيانات على الجهاز، والرفع لسه ما اكتملش");
+    return false;
+  }finally{recoveryUploading=false;}
+}
+/*RECOVERY-END*/
 async function load(){
-  // Show cached/offline data instantly, then refresh from server if online.
-  try{const cached=localStorage.getItem(window.__OFFLINE_STATE__?"daftar-offline-state-v2":"daftar-state-v2")
-      ||localStorage.getItem("daftar-offline-state-v2");
-    if(cached){S=JSON.parse(cached);recompute();renderAll();restorePlace();}}catch(e){}
-  try{ S=await api("/api/state"); recompute(); cacheState(); renderAll(); restorePlace();
+  // أغنى نسخة محلية الأول، وبعدين السيرفر — والفاضي ما يمسحش المليان أبدًا.
+  const local=recoveryLocal();
+  if(local.state&&local.score>0){S=local.state;recompute();renderAll();restorePlace();}
+  try{
+    const server=await api("/api/state");
+    const choice=recoveryChoose(server,local);
+    S=choice.state;
+    if(choice.recovered){
+      recoveryBackup(S,choice.source);
+      recompute();cacheState();renderAll();restorePlace();
+      const c=recoveryCounts(S);
+      toast("لقينا بياناتك على الجهاز: "+c.entries+" عملية و"+c.debts+" دين و"+c.installments+" قسط، بنرفعها دلوقتي");
+      netStatus();
+      recoveryUpload(S).then(()=>flushQueue());
+    }else{
+      recompute();cacheState();renderAll();restorePlace();
+      netStatus();flushQueue();
+      try{syncBoot(S);}catch(e){}
+    }
     if(restoredY>0&&!userMoved)setTimeout(()=>scrollInstant(restoredY),60);
-    netStatus(); flushQueue();
-    // مزامنة السحابة: لو السيرفر فيه عمليات أكتر ناخدها، ولو فاضي وعلينا بيانات نرفعها
-    try{ syncBoot(S); }catch(e){} }
-  catch(e){
+  }catch(e){
     netStatus();
     if(!S){$("home-content").innerHTML=`<section class="card">${empty("⚠️","مش قادر أوصل للدفتر","اقفل الواجهة وافتحها تاني من البوت")}</section>`;
       toast("مش قادر أوصل للدفتر، جرب تاني");}
@@ -2044,9 +2200,9 @@ async function seedOp(payload){
   return false;
 }
 function needSeed(cloud,local){
-  if(!local||!local.entries||!local.entries.length)return false;
+  if(recoveryScore(local)===0)return false;
   if(!cloud)return true;
-  return !(cloud.entries&&cloud.entries.length);
+  return recoveryScore(cloud)===0;
 }
 async function seedCloud(){
   if(seedRunning)return; seedRunning=true; seedFailed=0;
@@ -2082,8 +2238,7 @@ function pushSync(now){
 function pullSync(){
   return cloudState().then(function(srv){
     if(!hasState(srv))return null;
-    var sN=(srv.entries||[]).length, lN=((S&&S.entries)||[]).length;
-    if(sN<=lN)return null;
+    if(recoveryScore(srv)<=recoveryScore(S))return null;
     S=srv;recompute();cacheState();renderAll();markSyncTs(Number(srv._updated||0));return srv;
   }).catch(function(){return null});
 }
@@ -2151,7 +2306,16 @@ async function flushQueue(){
   else { setSave("queued","مستني مزامنة ("+queue.length+")"); }
   netStatus();
 }
-function cacheState(){try{localStorage.setItem(OFFLINE_FILE?LOCAL_KEY:CACHE_KEY,JSON.stringify(S))}catch(e){}}
+function cacheState(){
+  try{
+    // ممنوع كتابة حالة فاضية فوق كاش مليان، إلا حذف صريح من المستخدم.
+    if(recoveryScore(S)===0&&!window.__allowEmptyCache){
+      const existing=recoveryLocal();
+      if(existing.score>0)return;
+    }
+    localStorage.setItem(OFFLINE_FILE?LOCAL_KEY:CACHE_KEY,JSON.stringify(S));
+  }catch(e){}
+}
 let saveState="saved", lastFailed=null, flushing=false;
 function setSave(state,msg){
   saveState=state;
@@ -2304,8 +2468,10 @@ function localCrud(payload){
 async function crud(payload){
   setSave("saving","بيحفظ…");
   enqueue(payload);
+  if(payload.action==="delete")window.__allowEmptyCache=true;
   S=localCrud({entity:payload.entity,action:payload.action,id:payload.id,fields:payload.fields});
   try{recompute(); cacheState(); renderAll();}catch(e){}
+  window.__allowEmptyCache=false;
   setSave("saved","اتحفظ على الجهاز ✓");
   flushQueue();
   return "saved";
@@ -2634,11 +2800,20 @@ function bindEntryEdits(root){root.querySelectorAll("[data-edit-entry]").forEach
 async function serverDrive(restore){
   const status=$("google-drive-status");
   const btn=$(restore?"google-drive-restore":"google-drive-save");
+  if(!restore&&recoveryScore(S)===0){toast("مفيش بيانات تتحفظ، والحفظ موقوف عشان ما يكتبش فوق نسخة درايف ⚠️");return;}
+  if(!restore&&window.__recoveryPending){toast("استنى اكتمال رفع البيانات المسترجعة قبل الحفظ على درايف ⚠️");return;}
   if(restore&&!confirm("استرجاع نسخة درايف هيستبدل البيانات الحالية. أكمل؟"))return;
   if(btn)btn.disabled=true;
   if(status)status.textContent=restore?"بيسترجع من جوجل درايف…":"بيحفظ على جوجل درايف…";
   try{
     const r=await api(restore?"/api/drive-restore":"/api/drive-save",{});
+    if(recoveryScore(r)===0&&recoveryScore(S)>0){
+      const st=$("google-drive-status");
+      if(st)st.textContent="النسخة الراجعة فاضية، فما استبدلناش بياناتك";
+      toast("النسخة الراجعة فاضية، بياناتك زي ما هي ✅");
+      return;
+    }
+    if(restore&&recoveryScore(S)>0)recoveryBackup(S,"before-drive-restore");
     S=r;cacheState();renderAll();
     const when=new Date().toLocaleString("ar-EG-u-nu-latn");
     if(!restore)localStorage.setItem("daftar-google-last-save",when);
@@ -2688,6 +2863,8 @@ $("import-file").addEventListener("change",async ev=>{
     if(data&&data.data&&data.data.entries)data=data.data;
     if(!data.entries||!data.qershnat)throw new Error("bad");
     if(!OFFLINE_FILE){toast("الاستيراد الكامل من النسخة الأوفلاين المستقلة بس");return;}
+    if(recoveryScore(data)===0&&recoveryScore(S)>0){toast("الملف فاضي، فما استبدلناش بياناتك ⚠️");return;}
+    if(recoveryScore(S)>0)recoveryBackup(S,"before-import");
     S=data;recompute();cacheState();renderAll();toast("اتستوردت البيانات ✅");
   }catch(e){toast("الملف ده مش ملف دفتر صح");}
   ev.target.value="";
