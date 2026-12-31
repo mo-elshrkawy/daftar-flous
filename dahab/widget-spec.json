@@ -1,14 +1,15 @@
 {
-  "version": 2,
+  "version": 3,
+  "name": "مؤشر",
   "base": {
     "w": 313,
     "h": 145
   },
   "background": {
-    "from": "#14161A",
-    "to": "#101216",
-    "corner": 12,
-    "borderColor": "#2AF5F1EA",
+    "from": "#82264A",
+    "to": "#5C1830",
+    "corner": 18,
+    "borderColor": "#33F7F3EE",
     "borderWidth": 1
   },
   "variants": [
@@ -18,153 +19,148 @@
       "elements": [
         {
           "type": "text",
-          "text": "الدهب والعملة",
-          "x": 13,
-          "y": 7,
-          "size": 13.5,
-          "color": "#F5F1EA",
+          "text": "ذهب لحظي",
+          "y": 6,
+          "size": 13,
+          "color": "#F7F3EE",
+          "x": 14,
           "bold": true,
           "align": "start"
-        },
-        {
-          "type": "text",
-          "text": "أسعار الذهب اليوم · ج.م",
-          "x": 13,
-          "y": 22,
-          "size": 8.5,
-          "color": "#A79E95",
-          "align": "start"
-        },
-        {
-          "type": "rect",
-          "x": 8,
-          "y": 3,
-          "w": 56,
-          "h": 21,
-          "color": "#74213F",
-          "align": "end"
-        },
-        {
-          "type": "icon",
-          "name": "refresh",
-          "x": 13,
-          "y": 9,
-          "size": 11,
-          "color": "#F5F1EA",
-          "align": "end"
-        },
-        {
-          "type": "text",
-          "text": "تحديث",
-          "x": 28,
-          "y": 7.5,
-          "size": 10,
-          "color": "#F5F1EA",
-          "align": "end"
-        },
-        {
-          "type": "rect",
-          "x": 10,
-          "y": 33,
-          "w": 293,
-          "h": 58,
-          "color": "#E8CE93",
-          "to": "#BE9647"
         },
         {
           "type": "text",
           "text": "عيار 21",
-          "x": 20,
-          "y": 37,
-          "size": 9.5,
-          "color": "#5A1830",
-          "bold": true,
+          "y": 21,
+          "size": 9,
+          "color": "#E8CE93",
+          "x": 14,
           "align": "start"
         },
         {
           "type": "text",
-          "text": "بيع",
-          "x": 20,
-          "y": 49,
+          "text": "{updated}",
+          "y": 9,
           "size": 8.5,
-          "color": "#5A1830",
-          "align": "start"
+          "color": "#EFD9E0",
+          "x": 14,
+          "align": "end"
         },
         {
-          "type": "text",
-          "text": "{sell21}",
-          "x": 20,
-          "y": 56,
-          "size": 24,
-          "color": "#74213F",
-          "bold": true,
-          "align": "start"
+          "type": "rect",
+          "x": 14,
+          "y": 31,
+          "w": 62,
+          "h": 38,
+          "color": "#2EF7F3EE",
+          "strokeColor": "#66E8CE93",
+          "strokeWidth": 1,
+          "align": "end"
         },
         {
           "type": "text",
           "text": "شراء",
-          "x": 20,
-          "y": 49,
+          "y": 34.5,
           "size": 8.5,
-          "color": "#5A1830",
+          "color": "#E8CE93",
+          "x": 24,
           "align": "end"
         },
         {
           "type": "text",
           "text": "{buy21}",
-          "x": 20,
-          "y": 56,
-          "size": 24,
-          "color": "#5A1830",
+          "y": 47,
+          "size": 15.5,
+          "color": "#F7F3EE",
+          "x": 24,
           "bold": true,
           "align": "end"
         },
         {
           "type": "text",
-          "text": "جنيه الدهب",
-          "x": 13,
+          "text": "بيع",
+          "y": 35,
+          "size": 9.5,
+          "color": "#E8CE93",
+          "x": 14,
+          "align": "start"
+        },
+        {
+          "type": "text",
+          "text": "{sell21}",
+          "y": 43,
+          "size": 30,
+          "color": "#F7F3EE",
+          "x": 14,
+          "bold": true,
+          "align": "start"
+        },
+        {
+          "type": "text",
+          "text": "سعر البيع · ج.م / جرام",
+          "y": 83,
+          "size": 8,
+          "color": "#EFD9E0",
+          "x": 14,
+          "align": "start"
+        },
+        {
+          "type": "spark",
+          "x": 14,
           "y": 96,
+          "w": 285,
+          "h": 17,
+          "color": "#E8CE93",
+          "to": "#F7F3EE",
+          "size": 2.0,
+          "dot": 2.8,
+          "align": "start"
+        },
+        {
+          "type": "rect",
+          "x": 14,
+          "y": 116.5,
+          "w": 285,
+          "h": 0.7,
+          "color": "#33F7F3EE",
+          "align": "start"
+        },
+        {
+          "type": "text",
+          "text": "جنيه الدهب",
+          "y": 121,
           "size": 8.5,
-          "color": "#A79E95",
+          "color": "#EFD9E0",
+          "x": 14,
           "align": "start"
         },
         {
           "type": "text",
           "text": "{coin}",
-          "x": 13,
-          "y": 104,
+          "y": 118.5,
           "size": 12.5,
-          "color": "#F5F1EA",
+          "color": "#F7F3EE",
+          "x": 54,
           "bold": true,
           "align": "start"
         },
         {
           "type": "text",
           "text": "الدولار",
-          "x": 13,
-          "y": 96,
+          "y": 121,
           "size": 8.5,
-          "color": "#8B8078",
+          "color": "#EFD9E0",
+          "x": 14,
           "align": "end"
         },
         {
           "type": "text",
           "text": "{usd}",
-          "x": 13,
-          "y": 104,
+          "y": 118.5,
           "size": 12.5,
-          "color": "#F5F1EA",
+          "color": "#F7F3EE",
+          "x": 46,
           "bold": true,
           "align": "end"
-        },
-        {
-          "type": "text",
-          "text": "{updated}",
-          "x": 13,
-          "y": 131,
-          "size": 8.5,
-          "color": "#A79E95",
-          "align": "start"
         }
       ]
     },
@@ -173,107 +169,128 @@
       "maxHeight": 105,
       "elements": [
         {
-          "type": "text",
-          "text": "الدهب والعملة",
+          "type": "spark",
           "x": 12,
-          "y": 5,
-          "size": 11,
-          "color": "#F5F1EA",
-          "bold": true,
+          "y": 13,
+          "w": 46,
+          "h": 24,
+          "color": "#E8CE93",
+          "to": "#F7F3EE",
+          "size": 1.8,
+          "dot": 2.4,
           "align": "start"
         },
         {
-          "type": "rect",
-          "x": 7,
-          "y": 2,
-          "w": 50,
-          "h": 18,
-          "color": "#74213F",
-          "align": "end"
-        },
-        {
-          "type": "icon",
-          "name": "refresh",
-          "x": 12,
-          "y": 6,
-          "size": 10,
-          "color": "#F5F1EA",
-          "align": "end"
-        },
-        {
           "type": "text",
-          "text": "تحديث",
-          "x": 25,
-          "y": 4.5,
-          "size": 9,
-          "color": "#F5F1EA",
-          "align": "end"
-        },
-        {
-          "type": "text",
-          "text": "بيع",
-          "x": 12,
-          "y": 20,
+          "text": "{time}",
+          "y": 44,
           "size": 8,
-          "color": "#A79E95",
+          "color": "#EFD9E0",
+          "x": 12,
           "align": "start"
+        },
+        {
+          "type": "text",
+          "text": "بيع · 21",
+          "y": 17,
+          "size": 8,
+          "color": "#E8CE93",
+          "xfrac": 0.68,
+          "align": "center"
         },
         {
           "type": "text",
           "text": "{sell21}",
-          "x": 12,
           "y": 28,
-          "size": 18,
-          "color": "#E8CE93",
+          "size": 19,
+          "color": "#F7F3EE",
+          "xfrac": 0.68,
           "bold": true,
-          "align": "start"
+          "align": "center"
+        },
+        {
+          "type": "rect",
+          "xfrac": 0.575,
+          "y": 16,
+          "w": 0.7,
+          "h": 32,
+          "color": "#33F7F3EE",
+          "align": "center"
         },
         {
           "type": "text",
           "text": "شراء",
-          "xfrac": 0.47,
-          "y": 20,
+          "y": 17,
           "size": 8,
-          "color": "#A79E95",
+          "color": "#EFD9E0",
+          "xfrac": 0.48,
           "align": "center"
         },
         {
           "type": "text",
           "text": "{buy21}",
-          "xfrac": 0.47,
-          "y": 31,
-          "size": 14,
-          "color": "#F5F1EA",
+          "y": 30,
+          "size": 13.5,
+          "color": "#F7F3EE",
+          "xfrac": 0.48,
           "bold": true,
+          "align": "center"
+        },
+        {
+          "type": "rect",
+          "xfrac": 0.4,
+          "y": 16,
+          "w": 0.7,
+          "h": 32,
+          "color": "#33F7F3EE",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "text": "جنيه الدهب",
+          "y": 17,
+          "size": 8,
+          "color": "#EFD9E0",
+          "xfrac": 0.3,
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "text": "{coin}",
+          "y": 30,
+          "size": 13.5,
+          "color": "#F7F3EE",
+          "xfrac": 0.3,
+          "bold": true,
+          "align": "center"
+        },
+        {
+          "type": "rect",
+          "xfrac": 0.215,
+          "y": 16,
+          "w": 0.7,
+          "h": 32,
+          "color": "#33F7F3EE",
           "align": "center"
         },
         {
           "type": "text",
           "text": "الدولار",
-          "x": 12,
-          "y": 20,
+          "y": 17,
           "size": 8,
-          "color": "#A79E95",
-          "align": "end"
+          "color": "#EFD9E0",
+          "xfrac": 0.105,
+          "align": "center"
         },
         {
           "type": "text",
           "text": "{usd}",
-          "x": 12,
-          "y": 30,
-          "size": 12,
-          "color": "#F5F1EA",
+          "y": 31,
+          "size": 12.5,
+          "color": "#F7F3EE",
+          "xfrac": 0.105,
           "bold": true,
-          "align": "end"
-        },
-        {
-          "type": "text",
-          "text": "{updated}",
-          "x": 12,
-          "y": 54,
-          "size": 8,
-          "color": "#A79E95",
-          "align": "start"
+          "align": "center"
         }
       ]
     }
