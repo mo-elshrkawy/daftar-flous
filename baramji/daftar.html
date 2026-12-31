@@ -1645,7 +1645,7 @@ function renderMore(){
     </section>
     <div class="section-head"><div><h2>بياناتك</h2><p>على درايفك الشخصي • نسخة 39</p></div></div>
     <section class="more-group">
-      <button class="more-row" id="google-drive-save"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"" stroke-linecap="round"" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.4 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg></span><span class="tx"><b>احفظ على درايف</b><small id="google-drive-status">${localStorage.getItem("daftar-google-last-save")?"آخر حفظ: "+esc(localStorage.getItem("daftar-google-last-save"))+" ✅":"دوسة واحدة بس"}</small></span><span class="chev">‹</span></button>
+      <button class="more-row" id="google-drive-save"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"" stroke-linecap="round"" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.4 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg></span><span class="tx"><b>احفظ على درايف</b><small id="google-drive-status">${esc(backupStatusText())}</small></span><span class="chev">‹</span></button>
       <button class="more-row" id="google-drive-restore"><span class="ic">⬇️</span><span class="tx"><b>استرجع من درايف</b><small>لو غيرت الموبايل أو اتفرمت</small></span><span class="chev">‹</span></button>
       <button class="more-row" id="accept-ownership"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"" stroke-linecap="round"" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span><span class="tx"><b>ملكية مجلد درايف</b><small>وافق مرة واحدة ويبقى المجلد ملكك</small></span><span class="chev">‹</span></button>
       <button class="more-row" id="export-data"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"" stroke-linecap="round"" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><span class="tx"><b>صدّر كل حاجة</b><small>عمليات وديون وأقساط وميزانيات ونقطة وتسوق في ملف واحد</small></span><span class="chev">‹</span></button>
@@ -2050,7 +2050,7 @@ async function recoveryUpload(st){
     const verified=!!cloud&&got.entries>=want.entries&&got.debts>=want.debts&&got.installments>=want.installments;
     window.__recoveryPending=!verified;
     if(verified){
-      setSave("saved","اتسترجعت البيانات واترفعت ✓");
+      setSave("saved","اتسترجعت البيانات واترفعت ✓"); scheduleServerBackup("recovery-upload");
       toast("اتسترجعت بياناتك من الجهاز واترفعت ✅");
     }else{
       setSave("error","البيانات على الجهاز، والرفع لسه ما اكتملش");
@@ -2083,6 +2083,7 @@ async function load(){
       recompute();cacheState();renderAll();restorePlace();
       netStatus();flushQueue();
       try{syncBoot(S);}catch(e){}
+      scheduleServerBackup("load-check");
     }
     if(restoredY>0&&!userMoved)setTimeout(()=>scrollInstant(restoredY),60);
   }catch(e){
@@ -2302,7 +2303,7 @@ async function flushQueue(){
     }
   }
   flushing=false;
-  if(!queue.length){ setSave("saved","اتحفظ ✓"); }
+  if(!queue.length){ setSave("saved","اتحفظ ✓"); if(!bad)scheduleServerBackup("queue-flushed"); }
   else { setSave("queued","مستني مزامنة ("+queue.length+")"); }
   netStatus();
 }
@@ -2797,34 +2798,115 @@ function bindAddButtons(root){root.querySelectorAll("[data-add]").forEach(b=>b.o
 function bindEntryEdits(root){root.querySelectorAll("[data-edit-entry]").forEach(el=>el.onclick=()=>{
   openEditor("entries",(S.entries||[]).find(x=>String(x.id)===el.dataset.editEntry));});}
 // ---- Google Drive backup (sign-in happens on Google's own page) ----
-async function serverDrive(restore){
+/*BACKUP-BEGIN*/
+// نسخ سيرفر موثوق: تلقائي بعد نجاح المزامنة، متحقق بالأعداد،
+// وممنوع نسخة أفقر أو فاضية تكتب فوق الأغنى في أي اتجاه.
+const BACKUP_META_KEY="daftar-backup-meta-v1";
+let backupTimer=null, backupRunning=false;
+function backupMeta(){try{return JSON.parse(localStorage.getItem(BACKUP_META_KEY)||"null")}catch(e){return null}}
+function setBackupMeta(patch){
+  const meta={...(backupMeta()||{}),...patch};
+  try{localStorage.setItem(BACKUP_META_KEY,JSON.stringify(meta));}catch(e){}
+  const st=document.getElementById("google-drive-status");
+  if(st)st.textContent=backupStatusText();
+  return meta;
+}
+function backupStatusText(){
+  const m=backupMeta();
+  if(m&&m.pending)return "النسخ على السيرفر مستني إعادة محاولة ⚠️";
+  if(m&&m.at&&m.counts)return "آخر نسخ سيرفر متحقق: "+new Date(m.at).toLocaleString("ar-EG-u-nu-latn")+" ✅ ("+m.counts.entries+" عملية، "+m.counts.debts+" دين، "+m.counts.installments+" قسط)";
+  const legacy=localStorage.getItem("daftar-google-last-save");
+  if(legacy)return "آخر حفظ يدوي: "+legacy+" (من غير تحقق أعداد)";
+  return "بيتنسخ تلقائيًا بعد كل حفظ متحقق";
+}
+function backupCountsOk(want,got){
+  return !!got&&got.entries>=want.entries&&got.debts>=want.debts&&got.installments>=want.installments;
+}
+function scheduleServerBackup(reason){
+  if(OFFLINE_FILE)return;
+  clearTimeout(backupTimer);
+  backupTimer=setTimeout(()=>{autoServerBackup(reason);},15000);
+}
+async function autoServerBackup(reason){
+  if(backupRunning||OFFLINE_FILE)return false;
+  if(!navigator.onLine||queue.length||window.__recoveryPending||recoveryScore(S)===0){
+    setBackupMeta({pending:true,reason:reason||"",queued_at:new Date().toISOString()});
+    return false;
+  }
+  const m=backupMeta(), want=recoveryCounts(S);
+  if(m&&m.at&&!m.pending&&m.counts&&backupCountsOk(m.counts,want)&&m.counts.entries===want.entries&&m.counts.debts===want.debts&&m.counts.installments===want.installments)
+    return true; // نفس الأعداد منسوخة ومتحققة قبل كده
+  return serverDrive(false,{auto:true,reason:reason||""});
+}
+window.addEventListener("online",()=>{const m=backupMeta();if(m&&m.pending)scheduleServerBackup("online-retry");});
+/*BACKUP-END*/
+async function serverDrive(restore,opts){
+  opts=opts||{};
   const status=$("google-drive-status");
   const btn=$(restore?"google-drive-restore":"google-drive-save");
-  if(!restore&&recoveryScore(S)===0){toast("مفيش بيانات تتحفظ، والحفظ موقوف عشان ما يكتبش فوق نسخة درايف ⚠️");return;}
-  if(!restore&&window.__recoveryPending){toast("استنى اكتمال رفع البيانات المسترجعة قبل الحفظ على درايف ⚠️");return;}
-  if(restore&&!confirm("استرجاع نسخة درايف هيستبدل البيانات الحالية. أكمل؟"))return;
+  if(!restore&&recoveryScore(S)===0){if(!opts.auto)toast("مفيش بيانات تتحفظ، والحفظ موقوف عشان ما يكتبش فوق نسخة درايف ⚠️");return false;}
+  if(!restore&&window.__recoveryPending){if(!opts.auto)toast("استنى اكتمال رفع البيانات المسترجعة قبل الحفظ على درايف ⚠️");setBackupMeta({pending:true,reason:"recovery-pending"});return false;}
+  if(!restore&&queue.length){setBackupMeta({pending:true,reason:"queue-pending"});if(!opts.auto)toast("في عمليات لسه بتتزامن، النسخ هيتم بعدها ⚠️");return false;}
+  if(restore&&!confirm("استرجاع نسخة درايف هيستبدل البيانات الحالية. أكمل؟"))return false;
+  if(backupRunning)return false;
+  backupRunning=true;
   if(btn)btn.disabled=true;
-  if(status)status.textContent=restore?"بيسترجع من جوجل درايف…":"بيحفظ على جوجل درايف…";
+  if(status)status.textContent=restore?"بيسترجع من جوجل درايف…":"بينسخ على السيرفر وبيتحقق…";
   try{
-    const r=await api(restore?"/api/drive-restore":"/api/drive-save",{});
-    if(recoveryScore(r)===0&&recoveryScore(S)>0){
-      const st=$("google-drive-status");
-      if(st)st.textContent="النسخة الراجعة فاضية، فما استبدلناش بياناتك";
-      toast("النسخة الراجعة فاضية، بياناتك زي ما هي ✅");
-      return;
+    if(!restore){
+      // نسخة درايف بتتاخد من حالة السيرفر، فالسيرفر لازم يكون بأعداد المحلي على الأقل الأول.
+      const want=recoveryCounts(S);
+      let cloud=await cloudState();
+      if(!backupCountsOk(want,recoveryCounts(cloud))){
+        const uploaded=await recoveryUpload(S);
+        cloud=await cloudState();
+        if(!uploaded||!backupCountsOk(want,recoveryCounts(cloud))){
+          setBackupMeta({pending:true,reason:"server-poorer-than-local",attempted_at:new Date().toISOString()});
+          if(status)status.textContent="النسخ واقف: السيرفر لسه أفقر من بيانات الجهاز ⚠️";
+          if(!opts.auto)toast("النسخ واقف عشان ما يكتبش فوق نسخة أغنى ⚠️");
+          return false;
+        }
+      }
     }
-    if(restore&&recoveryScore(S)>0)recoveryBackup(S,"before-drive-restore");
-    S=r;cacheState();renderAll();
+    const r=await api(restore?"/api/drive-restore":"/api/drive-save",{});
+    if(restore){
+      if(recoveryScore(r)<recoveryScore(S)){
+        if(status)status.textContent="نسخة درايف أفقر من بياناتك الحالية، فما استبدلناش حاجة";
+        toast("نسخة درايف أفقر من بياناتك، بياناتك زي ما هي ✅");
+        return false;
+      }
+      if(recoveryScore(S)>0)recoveryBackup(S,"before-drive-restore");
+      S=r;recompute();cacheState();renderAll();
+      const c=recoveryCounts(S);
+      setBackupMeta({pending:false,at:new Date().toISOString(),counts:c,source:"drive-restore"});
+      toast("اتسترجعت البيانات من جوجل درايف ✅");
+      return true;
+    }
+    // الحفظ ما بيستبدلش الحالة المحلية أبدًا؛ بيتحقق بالأعداد بس.
+    const want=recoveryCounts(S);
+    let got=Array.isArray(r&&r.entries)?recoveryCounts(r):null;
+    if(!backupCountsOk(want,got)){
+      const cloud=await cloudState();
+      got=recoveryCounts(cloud);
+    }
+    if(!backupCountsOk(want,got)){
+      setBackupMeta({pending:true,reason:"verify-failed",attempted_at:new Date().toISOString()});
+      if(status)status.textContent="النسخ ما اتحققش بالأعداد، هيتعاد تلقائيًا ⚠️";
+      if(!opts.auto)toast("النسخ ما اتحققش، بياناتك على الجهاز والسيرفر زي ما هي ⚠️");
+      scheduleServerBackup("verify-retry");
+      return false;
+    }
     const when=new Date().toLocaleString("ar-EG-u-nu-latn");
-    if(!restore)localStorage.setItem("daftar-google-last-save",when);
-    const st=$("google-drive-status");
-    if(st)st.textContent=restore?"اتسترجعت نسخة جوجل درايف ✅":"آخر حفظ على درايف: "+when+" ✅ في مجلد «دفتر الفلوس»";
-    toast(restore?"اتسترجعت البيانات من جوجل درايف ✅":"اتحفظ الدفتر على جوجل درايف ✅");
+    localStorage.setItem("daftar-google-last-save",when);
+    setBackupMeta({pending:false,at:new Date().toISOString(),counts:want,source:opts.auto?"auto":"manual",reason:opts.reason||""});
+    if(!opts.auto)toast("اتنسخ الدفتر على السيرفر واتحقق ✅");
+    return true;
   }catch(e){
-    const st=$("google-drive-status");
-    if(st)st.textContent="ما اتحفظش: شغل النت وجرب تاني";
-    toast("مش قادر أوصل لجوجل درايف، جرب تاني");
-  }finally{const b=$(restore?"google-drive-restore":"google-drive-save");if(b)b.disabled=false;}
+    setBackupMeta({pending:true,reason:"network",attempted_at:new Date().toISOString()});
+    if(status)status.textContent="النسخ ما تمش، هيتعاد تلقائيًا لما النت يرجع ⚠️";
+    if(!opts.auto)toast("مش قادر أوصل للسيرفر، النسخ هيتعاد تلقائيًا");
+    return false;
+  }finally{backupRunning=false;const b=$(restore?"google-drive-restore":"google-drive-save");if(b)b.disabled=false;}
 }
 
 function exportData(){
