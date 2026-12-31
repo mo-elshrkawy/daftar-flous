@@ -58,6 +58,11 @@ input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--li
 .icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #currencies,#currencies2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 #currencies .row,#currencies2 .row{border-bottom:1px solid rgba(15,160,140,.1)}
+#currencies2 .cur-head{grid-column:1/-1;border-bottom:1px solid rgba(15,160,140,.18);padding:0 2px 8px;margin-bottom:2px}
+#currencies2 .row{min-height:56px;align-items:center}
+#currencies2 .cur-name{font-weight:600}
+#currencies2 .cur-code{color:var(--muted);font-size:12px;letter-spacing:.04em}
+#currencies2 .row .num{white-space:nowrap}
 details.card summary{cursor:pointer;font-weight:600;padding:2px 0}
 .hero p.small{margin:6px 0 0}
 .hidden{display:none}
@@ -718,9 +723,7 @@ function render(){
   }).join('');
   var _ch=CUR.map(function(c){
     var v=egpPerUnit(c[0]);var per=c[0]==='JPY'?100:1;
-    var src=prices.curSource||'مصادر العملات';
-    var at=prices.curAt?new Date(prices.curAt).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'';
-    return '<div class="row"><span>'+c[1]+(per>1?' (100)':'')+'<br><span class="small">المصدر: '+src+(prices.curFallback?' (بديل)':'')+' · وقت المصدر '+at+' ('+ageStr(prices.curAt)+')</span></span><span class="num">'+fmt(v*per,2)+' ج.م</span></div>';
+    return '<div class="row"><span><span class="cur-name">'+c[1]+'</span><br><span class="cur-code">'+c[0]+(per>1?' · لكل 100':'')+'</span></span><span class="num">'+fmt(v*per,2)+' <span class="small">ج.م</span></span></div>';
   }).join('');
   $('currencies2').innerHTML=_ch;renderMeta(g21v);
   renderHomeA(g21v);convert();holdTotal();renderSources();renderSpreads();renderCoinTax();renderSilver();renderPriceGap();buyCalc();amtCalc();renderEgyTools();
