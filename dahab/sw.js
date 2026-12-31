@@ -2,7 +2,7 @@
 // والتحديث في الخلفية. الكاش القديم ما بيتمسحش عشان يفضل بديل جاهز.
 // مهم: ارفع رقم C مع كل نسخة جديدة — ده اللي بيخلّي المتصفح يلاقي سيرفس وركر جديد
 // ويشغّل التحديث التلقائي عند المستخدم.
-const C='dahab-v51',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='dahab-v52',A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(
  caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

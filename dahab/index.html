@@ -1161,7 +1161,10 @@ function buyCalc(){
     +'يعني حوالي '+fmt(grams,3)+' جرام، والإجمالي '+fmt(amt)+' ج.م.\n'
     +'ممكن تأكد لي السعر والوزن والمصنعية؟';
 }
-var AMT_CHOICES=[['g24','عيار 24',24],['g21','عيار 21 مشغولات',21],['g18','عيار 18 مشغولات',18],['coin','جنيه دهب',0],['btc','سبائك BTC',0],['silver','فضة 999',0]];
+var AMT_CHOICES=[['g24','عيار 24',24],['g225','عيار 22.5 مشغولات',22.5],['g21','عيار 21 مشغولات',21],['g18','عيار 18 مشغولات',18],['g14','عيار 14 مشغولات',14],['coin','جنيه دهب',0],['btc','سبائك BTC',0],['silver','فضة 999',0]];
+var AMT_MAKING={24:0,22.5:96.64,22:96.64,21:64.41,18:96.64,14:80.47,12:72.47,9:48.31};
+function amtMaking(k){var v=AMT_MAKING[k];return v==null?0:v;}
+function amtPerGram(k){return gram24()*k/24+amtMaking(k)*1.14+1.6;}
 var amtSelected={g21:true,coin:true};
 function amtSave(){
   var shares={},qtys={};
@@ -1207,7 +1210,7 @@ function amtCalc(){
   sel.forEach(function(c){var el=$('amt-qty-'+c[0]);var v=el?parseFloat(el.value):0;if(isFinite(v)&&v>0){qtyMap[c[0]]=v;qtySum+=v;}});
   if(qtySum>0){
     var unitOf=function(c){
-      if(c[2]){var mk=c[2]===21?64.41:c[2]===18?96.64:0;return{p:gram24()*c[2]/24+mk*1.14+1.6,u:'جرام',d:'الجرام شامل المصنعية والضريبة والدمغة'};}
+      if(c[2]){return{p:amtPerGram(c[2]),u:'جرام',d:'الجرام شامل المصنعية '+fmt(amtMaking(c[2]),2)+' + ضريبة 14% + دمغة 1.6'};}
       if(c[0]==='silver'){var sv=silverGram999(),spv=primarySilver();return sv>0?{p:sv,u:'جرام',d:'الجرام الخام من '+(spv?spv.name:'مصدر الفضة')}:null;}
       if(c[0]==='coin'){return{p:gram24()*8*21/24,u:'جنيه',d:'سعر الجنيه الدهب الواحد'};}
       if(c[0]==='btc'){var srt=BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(a)-btcBuy(b);});return{p:btcBuy(srt[0]),u:srt[0][1],d:'أصغر منتج سبائك BTC بالمصنعية'};}
@@ -1230,6 +1233,18 @@ function amtCalc(){
         ?'<div class="amt-total" style="font-size:17px">الباقي من '+fmt(amt)+' ج.م: '+fmt(restQ)+' ج.م</div>'
         :'<div class="amt-total amt-short" style="font-size:17px">ناقص '+fmt(-restQ)+' ج.م عن المبلغ</div>';
     }
+    /* الباقي يجيب كام من اللي اختاره — بالجرام وبالمصنعية الرسمية */
+    var gramsLine='';
+    if(restQ!==null&&restQ>0){
+      var kar=sel.filter(function(c){return c[2];})[0];
+      if(kar){
+        var pg=amtPerGram(kar[2]);
+        if(pg>0){
+          gramsLine='<p class="amt-suggest">الباقي '+fmt(restQ)+' ج.م = '+fmt(restQ/pg,2)+' جرام مشغولات عيار '+String(kar[2]).replace('.0','')+'</p>'
+            +'<p class="small" style="text-align:center;margin:2px 0 0">المصنعية الرسمية '+fmt(amtMaking(kar[2]),2)+' ج.م/جرام + ضريبة 14% + دمغة 1.6 = '+fmt(pg,2)+' ج.م للجرام</p>';
+        }
+      }
+    }
     var sug='';
     if(restQ!==null&&restQ>0){
       var cands=AMT_CHOICES.map(function(c){var u=unitOf(c);return u&&u.p>0?{name:c[1],p:u.p,u:u.u}:null;}).filter(Boolean);
@@ -1238,7 +1253,7 @@ function amtCalc(){
         ?('<p class="amt-suggest">باقي معاك '+fmt(restQ)+' ج.م — يجيب: '+fits[0].name+' ('+fmt(fits[0].p,2)+' ج.م لل'+fits[0].u+')</p>')
         :('<p class="amt-suggest">باقي معاك '+fmt(restQ)+' ج.م — مش كفاية لحاجة من الاختيارات</p>');
     }
-    $('amtResult').innerHTML=qrows+totLine+restLine+sug;
+    $('amtResult').innerHTML=qrows+totLine+restLine+gramsLine+sug;
     window._amtSummary='عاوز أشتري:\n'+qlines.join('\n')+'\nالإجمالي '+fmt(qtotal)+' ج.م'
       +(restQ!==null?(restQ>=0?(' ويتبقى من '+fmt(amt)+' ج.م: '+fmt(restQ)+' ج.م'):(' وناقص '+fmt(-restQ)+' ج.م عن المبلغ')):'')
       +'\nحسابي بالأسعار آخر تحديث '+when+(stale?' (آخر سعر محفوظ)':'')+'. ممكن تأكد لي الأسعار والتوفر؟';
@@ -1249,8 +1264,7 @@ function amtCalc(){
     var unitRows=sel.map(function(c){
       var price='',detail='';
       if(c[2]){
-        var makingU=c[2]===21?64.41:c[2]===18?96.64:0;
-        var perGramU=gram24()*c[2]/24+makingU*1.14+1.6;
+        var perGramU=amtPerGram(c[2]);
         price=fmt(perGramU)+' ج.م/جرام';
         detail='الجرام شامل المصنعية والضريبة والدمغة';
       }else if(c[0]==='silver'){
@@ -1284,8 +1298,7 @@ function amtCalc(){
   var rows=sel.map(function(c,i){
     var alloc=amt*weights[i]/wsum,qty='',detail='',spent=0;
     if(c[2]){
-      var making=c[2]===21?64.41:c[2]===18?96.64:0;
-      var perGram=gram24()*c[2]/24+making*1.14+1.6;
+      var perGram=amtPerGram(c[2]);
       var grams=perGram?alloc/perGram:0;
       qty=fmt(grams,3)+' جرام عيار '+c[2];spent=alloc;
       detail='الجرام شامل المصنعية والضريبة والدمغة '+fmt(perGram)+' ج.م';
