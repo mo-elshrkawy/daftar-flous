@@ -112,7 +112,13 @@ details.card summary{cursor:pointer;font-weight:600;padding:2px 0}
 .choice-grid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
 .choice-grid button{flex:1 1 30%;min-height:48px;font-weight:600;color:var(--muted)}
 .choice-grid button[aria-pressed="true"]{background:linear-gradient(160deg,#17B79E,#0FA08C 48%,#0B7A6B);color:var(--gold-ink);border-color:rgba(255,255,255,.5)}
-.share-row{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;margin-top:8px}
+.share-row{display:grid;grid-template-columns:1fr 76px 76px;gap:8px;align-items:center;margin-top:8px}
+.share-row .qty-in{border-color:rgba(15,160,140,.4)}
+.share-head{display:grid;grid-template-columns:1fr 76px 76px;gap:8px;margin-top:10px}
+.share-head span{font-size:11px;color:var(--muted);text-align:center}
+.share-head span:first-child{text-align:right}
+.amt-suggest{font-size:14px;font-weight:600;text-align:center;margin:8px 0 0;line-height:1.5}
+.amt-total.amt-short{color:#FF7A90}
 .share-row label{margin:0}
 .share-row input{text-align:center}
 .amt-total{font-size:22px;font-weight:700;color:var(--gold);text-align:center;margin:12px 0 2px;font-variant-numeric:tabular-nums}
@@ -1155,20 +1161,25 @@ function buyCalc(){
 var AMT_CHOICES=[['g24','عيار 24',24],['g21','عيار 21 مشغولات',21],['g18','عيار 18 مشغولات',18],['coin','جنيه دهب',0],['btc','سبائك BTC',0],['silver','فضة 999',0]];
 var amtSelected={g21:true,coin:true};
 function amtSave(){
-  var shares={};
-  AMT_CHOICES.forEach(function(c){var el=$('amt-share-'+c[0]);if(el)shares[c[0]]=parseFloat(el.value)||0;});
+  var shares={},qtys={};
+  AMT_CHOICES.forEach(function(c){
+    var el=$('amt-share-'+c[0]);if(el)shares[c[0]]=parseFloat(el.value)||0;
+    var q=$('amt-qty-'+c[0]);if(q)qtys[c[0]]=parseFloat(q.value)||0;});
   try{localStorage.setItem('dahab-amount-calc',JSON.stringify({amount:$('amtCalcAmount').value,
-    selected:Object.keys(amtSelected).filter(function(k){return amtSelected[k];}),shares:shares}));}catch(e){}
+    selected:Object.keys(amtSelected).filter(function(k){return amtSelected[k];}),shares:shares,qtys:qtys}));}catch(e){}
 }
-function amtBuild(shares){
+function amtBuild(shares,qtys){
   $('amtChoices').innerHTML=AMT_CHOICES.map(function(c){
     return '<button type="button" data-amt-choice="'+c[0]+'" aria-pressed="'+(amtSelected[c[0]]?'true':'false')+'">'+c[1]+'</button>';
   }).join('');
   var sel=AMT_CHOICES.filter(function(c){return amtSelected[c[0]];});
-  $('amtShares').innerHTML=sel.length?('<p class="small" style="margin:10px 0 0">قسّم المبلغ بين اختياراتك بالنسبة % (بتتقسم بالتساوي لما تغيّر الاختيارات):</p>'
+  $('amtShares').innerHTML=sel.length?('<p class="small" style="margin:10px 0 0">اكتب عدد الوحدات اللي عايزها (اختياري)، أو سيبها فاضية وقسّم المبلغ بالنسبة %:</p>'
+    +'<div class="share-head"><span>الاختيار</span><span>العدد</span><span>النسبة %</span></div>'
     +sel.map(function(c){
       var v=shares&&isFinite(shares[c[0]])?shares[c[0]]:Math.round(1000/sel.length)/10;
+      var q=qtys&&isFinite(qtys[c[0]])&&qtys[c[0]]>0?qtys[c[0]]:'';
       return '<div class="share-row"><label for="amt-share-'+c[0]+'">'+c[1]+'</label>'
+        +'<input id="amt-qty-'+c[0]+'" class="qty-in" type="number" inputmode="numeric" min="0" step="1" value="'+q+'" placeholder="—" aria-label="عدد وحدات '+c[1]+'">'
         +'<input id="amt-share-'+c[0]+'" type="number" inputmode="decimal" min="0" max="100" value="'+v+'" aria-label="نسبة '+c[1]+' بالمئة"></div>';
     }).join('')):'';
   amtCalc();
@@ -1188,6 +1199,48 @@ function amtCalc(){
   $('amtMeta').innerHTML='الأسعار آخر تحديث: '+when
     +(stale?'<br><span class="amt-warn">ده آخر سعر محفوظ وممكن يكون قديم، اتأكد من النت قبل الشراء.</span>':'');
   if(!sel.length){$('amtResult').innerHTML='<p class="small" style="text-align:center">اختار حاجة واحدة على الأقل تجيبها.</p>';window._amtSummary='';return;}
+  /* وضع العدد: لو المستخدم كتب عدد وحدات لأي اختيار */
+  var qtyMap={},qtySum=0;
+  sel.forEach(function(c){var el=$('amt-qty-'+c[0]);var v=el?parseFloat(el.value):0;if(isFinite(v)&&v>0){qtyMap[c[0]]=v;qtySum+=v;}});
+  if(qtySum>0){
+    var unitOf=function(c){
+      if(c[2]){var mk=c[2]===21?64.41:c[2]===18?96.64:0;return{p:gram24()*c[2]/24+mk*1.14+1.6,u:'جرام',d:'الجرام شامل المصنعية والضريبة والدمغة'};}
+      if(c[0]==='silver'){var sv=silverGram999(),spv=primarySilver();return sv>0?{p:sv,u:'جرام',d:'الجرام الخام من '+(spv?spv.name:'مصدر الفضة')}:null;}
+      if(c[0]==='coin'){return{p:gram24()*8*21/24,u:'جنيه',d:'سعر الجنيه الدهب الواحد'};}
+      if(c[0]==='btc'){var srt=BTC_PRODUCTS.slice().sort(function(a,b){return btcBuy(a)-btcBuy(b);});return{p:btcBuy(srt[0]),u:srt[0][1],d:'أصغر منتج سبائك BTC بالمصنعية'};}
+      return null;
+    };
+    var qrows='',qtotal=0,qlines=[],qbad=false;
+    sel.forEach(function(c){
+      var q=qtyMap[c[0]];if(!q)return;
+      var u=unitOf(c);
+      if(!u||!(u.p>0)){qrows+='<div class="row"><span>'+c[1]+'<br><span class="small">السعر مش متاح دلوقتي</span></span><span class="num">—</span></div>';qbad=true;return;}
+      var line=q*u.p;qtotal+=line;
+      qrows+='<div class="row"><span>'+c[1]+'<br><span class="small">'+fmt(q)+' × '+fmt(u.p,2)+' ج.م لل'+u.u+' · '+u.d+'</span></span><span class="num">'+fmt(line)+' ج.م</span></div>';
+      qlines.push(c[1]+': '+fmt(q)+' '+u.u+' × '+fmt(u.p,2)+' = '+fmt(line)+' ج.م');
+    });
+    var restQ=amt>0?amt-qtotal:null;
+    var totLine='<div class="amt-total">الإجمالي '+fmt(qtotal)+' ج.م</div>';
+    var restLine='';
+    if(restQ!==null){
+      restLine=restQ>=0
+        ?'<div class="amt-total" style="font-size:17px">الباقي من '+fmt(amt)+' ج.م: '+fmt(restQ)+' ج.م</div>'
+        :'<div class="amt-total amt-short" style="font-size:17px">ناقص '+fmt(-restQ)+' ج.م عن المبلغ</div>';
+    }
+    var sug='';
+    if(restQ!==null&&restQ>0){
+      var cands=AMT_CHOICES.map(function(c){var u=unitOf(c);return u&&u.p>0?{name:c[1],p:u.p,u:u.u}:null;}).filter(Boolean);
+      var fits=cands.filter(function(x){return x.p<=restQ;}).sort(function(a,b){return b.p-a.p;});
+      sug=fits.length
+        ?('<p class="amt-suggest">باقي معاك '+fmt(restQ)+' ج.م — يجيب: '+fits[0].name+' ('+fmt(fits[0].p,2)+' ج.م لل'+fits[0].u+')</p>')
+        :('<p class="amt-suggest">باقي معاك '+fmt(restQ)+' ج.م — مش كفاية لحاجة من الاختيارات</p>');
+    }
+    $('amtResult').innerHTML=qrows+totLine+restLine+sug;
+    window._amtSummary='عاوز أشتري:\n'+qlines.join('\n')+'\nالإجمالي '+fmt(qtotal)+' ج.م'
+      +(restQ!==null?(restQ>=0?(' ويتبقى من '+fmt(amt)+' ج.م: '+fmt(restQ)+' ج.م'):(' وناقص '+fmt(-restQ)+' ج.م عن المبلغ')):'')
+      +'\nحسابي بالأسعار آخر تحديث '+when+(stale?' (آخر سعر محفوظ)':'')+'. ممكن تأكد لي الأسعار والتوفر؟';
+    return;
+  }
   if(!(amt>0)){
     var unitLines=[];
     var unitRows=sel.map(function(c){
@@ -1739,11 +1792,14 @@ if($('copySummary'))$('copySummary').addEventListener('click',function(){
       amtSelected={};saved.selected.forEach(function(k){amtSelected[k]=true;});
     }
   }
-  amtBuild(saved?saved.shares:null);
+  amtBuild(saved?saved.shares:null,saved?saved.qtys:null);
 })();
+$('amtShares').addEventListener('input',function(ev){
+  if(ev.target&&ev.target.id&&ev.target.id.indexOf('amt-qty-')===0)amtCalc();
+});
 $('amtChoices').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-amt-choice]');if(!b)return;
-  var k=b.dataset.amtChoice;amtSelected[k]=!amtSelected[k];amtBuild(null);
+  var k=b.dataset.amtChoice;amtSelected[k]=!amtSelected[k];amtBuild(null,null);
 });
 $('amtCalcAmount').addEventListener('input',amtCalc);
 $('amtShares').addEventListener('input',amtCalc);
