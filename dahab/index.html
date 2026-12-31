@@ -418,6 +418,16 @@ button.cta:active{transform:scale(.985)}
   button:active,button.cta:active,.pcard:active{transform:none}
   .tabs button.active,.tabs button.active .icon{transform:none}
 }
+/* منع الإزاحة الأفقية: لمعة السبيكة كانت بتوسّع منطقة التمرير
+   فالشاشة تتزحلق وتتقص من اليمين. */
+html,body{overflow-x:hidden}
+main{overflow-x:hidden;max-width:min(480px,100%)}
+.ingot{overflow:hidden}
+section,details.card,.klist,.pcards,.strip3,.srcline{max-width:100%}
+.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.s3,.pcard{min-width:0}
+.srcline .src{max-width:100%}
 </style>
 </head>
 <body>
