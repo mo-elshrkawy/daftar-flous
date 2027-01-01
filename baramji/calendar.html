@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1626">
 <title>التقويم — برامجي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="تقويم ميلادي وهجري وإجازات مصر الرسمية وتذكيرات محلية وعدّ تنازلي، بيشتغل أوفلاين.">
 <link rel="icon" href="icon-calendar.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,6 +76,33 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 .empty{color:var(--muted);padding:var(--s3) 0}
 .weekday{margin-top:var(--s4)}
 .weekday h3{margin:0 0 var(--s1);font-size:16px;color:var(--muted)}
+.hero{background:linear-gradient(150deg,#0B7A6B,#0FA08C 62%,#14C8A8);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 16px 34px rgba(2,8,18,.35)}
+.hero .kicker{font-size:13px;font-weight:700;opacity:.88}
+.hero h2{font-size:26px;line-height:1.4;margin:4px 0 2px}
+.hero .hijri{font-size:17px;font-weight:700;opacity:.95}
+.hero .note{font-size:13.5px;opacity:.88;margin:10px 0 0}
+.hero .agenda{margin:14px 0 0;background:rgba(10,22,38,.28);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 14px}
+.hero .agenda h3{margin:0 0 6px;font-size:15px}
+.hero .agenda ul{margin:0;padding:0;list-style:none}
+.hero .agenda li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.hero .agenda li:last-child{border-bottom:0}
+.hero .agenda .when{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero .agenda .empty{color:rgba(255,255,255,.88);padding:2px 0}
+.hero-add{margin-top:14px;width:100%;min-height:54px;border-radius:16px;border:0;background:#fff;color:#0B7A6B;font-size:17px;font-weight:700;cursor:pointer}
+.hero-add:focus-visible{outline:3px solid #0A1626;outline-offset:2px}
+.count{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 16px}
+.count h2{margin:0;font-size:18px}.count .target{color:var(--muted);margin:2px 0 12px}
+.count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.count-grid div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 2px}
+.count-grid b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.count-grid span{color:var(--muted);font-size:12.5px}
+.day .hnum{color:var(--muted);font-size:11px;line-height:1.2}
+.day.today .num{color:#7FE3D2}
+#titleHijri{text-align:center;color:var(--muted);margin:-4px 0 8px;font-size:14px}
+.dot.reminder{background:rgba(245,181,68,.20);color:#F5C66B}
+.badge.reminder{background:rgba(245,181,68,.20);color:#F5C66B}
+.del-btn{color:var(--pink)!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -79,9 +110,32 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
   <header class="head">
     <a class="back" href="./" aria-label="رجوع للبرامج">‹ برامجي</a>
     <img class="logo" src="icon-calendar.svg" alt="" width="44" height="44">
-    <div><h1>التقويم</h1><p>إجازات مصر وأعياد الميلاد وأحداثك</p></div>
+    <div><h1>التقويم</h1><p>ميلادي وهجري · إجازات مصر · تذكيراتك</p></div>
   </header>
 <div data-baramji-account></div>
+
+  <section class="hero" aria-label="النهاردة">
+    <div class="kicker">النهاردة</div>
+    <h2 id="todayGreg">…</h2>
+    <div class="hijri" id="todayHijri">…</div>
+    <div class="agenda" aria-label="أجندة النهاردة">
+      <h3>أجندة النهاردة</h3>
+      <div id="todayAgenda"><p class="empty">بنحمّل أجندة النهاردة…</p></div>
+    </div>
+    <button type="button" class="hero-add" id="heroAddBtn">＋ ضيف حدث النهاردة</button>
+    <p class="note">التاريخ الهجري محسوب بتقويم Intl الإسلامي في متصفحك، وممكن يختلف يوم عن رؤية الهلال الرسمية في مصر. مواقيت الصلاة مش معروضة هنا عشان ما نخترعش مواعيد من غير مصدر موثوق وموقع محدد.</p>
+  </section>
+
+  <section class="count" aria-label="العد التنازلي">
+    <h2>العدّ التنازلي</h2>
+    <p class="target" id="countTarget">بنحسب أقرب حاجة جاية…</p>
+    <div class="count-grid" role="timer" aria-live="off">
+      <div><b id="cdD">–</b><span>يوم</span></div>
+      <div><b id="cdH">–</b><span>ساعة</span></div>
+      <div><b id="cdM">–</b><span>دقيقة</span></div>
+      <div><b id="cdS">–</b><span>ثانية</span></div>
+    </div>
+  </section>
 
   <section class="card" id="googleCard">
     <h2>أحداث جوجل</h2>
@@ -98,6 +152,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
     <button type="button" id="nextBtn" aria-label="التالي">›</button>
     <button type="button" id="todayBtn">النهاردة</button>
   </div>
+  <p id="titleHijri"></p>
   <div class="seg" role="group" aria-label="طريقة العرض">
     <button type="button" data-view="month" aria-pressed="true">شهري</button>
     <button type="button" data-view="week" aria-pressed="false">أسبوعي</button>
@@ -117,14 +172,24 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
     <input id="fTitle" type="text" placeholder="مثال: عيد ميلاد مريم" autocomplete="off">
     <div class="row2">
       <div><label for="fType">النوع</label>
-        <select id="fType"><option value="event">حدث</option><option value="birthday">عيد ميلاد (بيتكرر كل سنة)</option></select></div>
+        <select id="fType"><option value="event">حدث</option><option value="reminder">تذكير</option><option value="birthday">عيد ميلاد (بيتكرر كل سنة)</option></select></div>
       <div><label for="fDate">التاريخ</label><input id="fDate" type="date"></div>
     </div>
     <div class="row2">
       <div><label for="fTime">الوقت (اختياري)</label><input id="fTime" type="time"></div>
       <div><label for="fNote">ملحوظة (اختياري)</label><input id="fNote" type="text" autocomplete="off"></div>
     </div>
-    <p class="small">أعياد الميلاد بتتكرر تلقائيًا كل سنة في نفس اليوم والشهر.</p>
+    <label for="fReminder">ذكّرني قبلها بـ</label>
+    <select id="fReminder">
+      <option value="">من غير تذكير</option>
+      <option value="0">في نفس الوقت</option>
+      <option value="15">ربع ساعة</option>
+      <option value="60">ساعة</option>
+      <option value="1440">يوم</option>
+      <option value="10080">أسبوع</option>
+    </select>
+    <p class="small">أعياد الميلاد بتتكرر تلقائيًا كل سنة. التذكير بيظهر وانت فاتح الصفحة، وبيتحط كمان كتنبيه VALARM لما تصدّر ICS. لو ما كتبتش وقت، التذكير بيتحسب من 9 الصبح.</p>
+    <div class="btnrow"><button type="button" id="notifyBtn">فعّل إشعارات التذكير</button></div>
     <button type="button" class="primary" id="saveBtn">احفظ</button>
     <div class="btnrow" id="editRow" hidden>
       <button type="button" id="cancelEditBtn">إلغاء التعديل</button>
@@ -202,6 +267,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg._t);msg._t=setTimeout(function(){m.style.display='none';},4000);}
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({events:events}));}catch(e){msg('ما قدرناش نحفظ على الجهاز.');}}
 function longDate(s){var d=parseDate(s);return DOW[(d.getDay()+1)%7]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();}
+var hijriFmt=null,hijriDayFmt=null;
+try{hijriFmt=new Intl.DateTimeFormat('ar-EG-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'});
+hijriDayFmt=new Intl.DateTimeFormat('ar-EG-u-ca-islamic',{day:'numeric'});}catch(e){}
+function hijri(s){try{return hijriFmt?hijriFmt.format(parseDate(s)):'';}catch(e){return '';}}
+function hijriDay(s){try{return hijriDayFmt?hijriDayFmt.format(parseDate(s)):'';}catch(e){return '';}}
+function reminderLabel(v){return v===''||v==null?'':({0:'في نفس الوقت',15:'قبلها بربع ساعة',60:'قبلها بساعة',1440:'قبلها بيوم',10080:'قبلها بأسبوع'}[v]||'');}
 function itemsOn(dateStr){
   var out=[];
   (holidaysData.holidays||[]).forEach(function(h){
@@ -212,10 +283,10 @@ function itemsOn(dateStr){
     if(ev.type==='birthday'){
       if(ev.date.slice(5)===dateStr.slice(5)){
         var years=Number(dateStr.slice(0,4))-Number(ev.date.slice(0,4));
-        out.push({kind:'birthday',id:ev.id,title:ev.title,date:dateStr,time:ev.time||'',note:ev.note||'',years:years});
+        out.push({kind:'birthday',id:ev.id,title:ev.title,date:dateStr,time:ev.time||'',note:ev.note||'',years:years,reminder:ev.reminder});
       }
     }else if(ev.date===dateStr){
-      out.push({kind:'event',id:ev.id,title:ev.title,date:dateStr,time:ev.time||'',note:ev.note||''});
+      out.push({kind:ev.type==='reminder'?'reminder':'event',id:ev.id,title:ev.title,date:dateStr,time:ev.time||'',note:ev.note||'',reminder:ev.reminder});
     }
   });
   googleEvents.forEach(function(ev){
@@ -237,16 +308,17 @@ function itemsOn(dateStr){
   });
   return out.sort(function(a,b){return (a.time||'').localeCompare(b.time||'');});
 }
-function kindLabel(k){return k==='holiday'?'إجازة رسمية':(k==='birthday'?'عيد ميلاد':(k==='google'?'جوجل':'حدث'));}
+function kindLabel(k){return k==='holiday'?'إجازة مصر':(k==='birthday'?'عيد ميلاد':(k==='google'?'جوجل':(k==='reminder'?'تذكير':'حدث')));}
 function itemHtml(it,showDate){
   var meta=[];
   if(showDate)meta.push(longDate(it.date));
   if(it.time)meta.push('الساعة '+it.time);
   if(it.kind==='birthday'&&it.years>0)meta.push('بيكمل '+it.years+' سنة');
-  if(it.estimated)meta.push('موعد تقديري');
+  if(it.estimated)meta.push('موعد تقديري — يتأكد رسميًا');
+  if(reminderLabel(it.reminder))meta.push('تذكير '+reminderLabel(it.reminder));
   if(it.note)meta.push(it.note);
   var acts='';
-  if(it.id)acts='<div class="acts"><button type="button" data-edit="'+esc(it.id)+'">عدّل</button></div>';
+  if(it.id)acts='<div class="acts"><button type="button" data-edit="'+esc(it.id)+'">عدّل</button><button type="button" class="del-btn" data-del="'+esc(it.id)+'" aria-label="امسح '+esc(it.title)+'">امسح</button></div>';
   else if(it.source_url)acts='<div class="acts"><a class="btn" href="'+esc(it.source_url)+'" target="_blank" rel="noopener">القرار الرسمي</a></div>';
   return '<div class="item"><span class="badge '+it.kind+'">'+kindLabel(it.kind)+'</span>'+
     '<div class="grow"><strong>'+esc(it.title)+'</strong>'+(meta.length?'<div class="meta">'+esc(meta.join(' · '))+'</div>':'')+'</div>'+acts+'</div>';
@@ -256,14 +328,15 @@ function render(){
   var box=$('viewBox');
   if(view==='month'){
     $('title').textContent=MONTHS[cursor.getMonth()]+' '+cursor.getFullYear();
+    $('titleHijri').textContent=hijri(fmtDate(new Date(cursor.getFullYear(),cursor.getMonth(),1)))+' — '+hijri(fmtDate(new Date(cursor.getFullYear(),cursor.getMonth()+1,0)));
     var first=new Date(cursor.getFullYear(),cursor.getMonth(),1);
     var start=addDays(first,-((first.getDay()+1)%7));
     var html='<div class="grid">'+DOW.map(function(d){return '<div class="dow">'+d.slice(2)+'</div>';}).join('');
     var today=fmtDate(new Date());
     for(var i=0;i<42;i++){
       var d=addDays(start,i),ds=fmtDate(d),its=itemsOn(ds);
-      html+='<button type="button" class="day'+(d.getMonth()!==cursor.getMonth()?' out':'')+(ds===today?' today':'')+(ds===selected?' selected':'')+'" data-day="'+ds+'" aria-label="'+esc(longDate(ds))+'">'+
-        '<span class="num">'+d.getDate()+'</span>'+
+      html+='<button type="button" class="day'+(d.getMonth()!==cursor.getMonth()?' out':'')+(ds===today?' today':'')+(ds===selected?' selected':'')+'" data-day="'+ds+'" aria-label="'+esc(longDate(ds)+'، '+hijri(ds)+(its.length?'، '+its.length+' حاجة':''))+'" aria-pressed="'+(ds===selected)+'">'+
+        '<span class="num">'+d.getDate()+(ds===today?' · النهاردة':'')+'</span><span class="hnum">'+esc(hijriDay(ds))+' هـ</span>'+
         its.slice(0,3).map(function(it){return '<span class="dot '+it.kind+'">'+esc(it.title)+'</span>';}).join('')+
         (its.length>3?'<span class="dot event">+'+(its.length-3)+'</span>':'')+'</button>';
     }
@@ -271,6 +344,7 @@ function render(){
   }else if(view==='week'){
     var ws=addDays(cursor,-((cursor.getDay()+1)%7));
     $('title').textContent='أسبوع '+ws.getDate()+' '+MONTHS[ws.getMonth()];
+    $('titleHijri').textContent=hijri(fmtDate(ws))+' — '+hijri(fmtDate(addDays(ws,6)));
     var wh='';
     for(var j=0;j<7;j++){
       var wd=addDays(ws,j),wds=fmtDate(wd),wits=itemsOn(wds);
@@ -280,10 +354,12 @@ function render(){
     box.innerHTML='<section class="card">'+wh+'</section>';
   }else{
     $('title').textContent=longDate(fmtDate(cursor));
+    $('titleHijri').textContent=hijri(fmtDate(cursor));
     box.innerHTML='';
     selected=fmtDate(cursor);
   }
-  $('dayTitle').textContent=longDate(selected);
+  $('dayTitle').textContent=longDate(selected)+' · '+hijri(selected);
+  renderToday();renderCountdown();
   var dayItems=itemsOn(selected);
   $('dayList').innerHTML=dayItems.length?dayItems.map(function(it){return itemHtml(it,false);}).join(''):'<div class="empty">مفيش أحداث في اليوم ده. ضيف من تحت.</div>';
   if(!$('fDate').value)$('fDate').value=selected;
@@ -291,6 +367,71 @@ function render(){
   $('holidayNote').textContent=holidaysData.note||'';
   $('holidaySource').innerHTML='المصدر: <a href="'+esc(holidaysData.source_url||'#')+'" target="_blank" rel="noopener">'+esc(holidaysData.source_name||'رئاسة مجلس الوزراء')+'</a> · آخر تحديث للبيانات: '+esc(holidaysData.updated||'');
 }
+function renderToday(){
+  var t=fmtDate(new Date());
+  $('todayGreg').textContent=longDate(t);
+  $('todayHijri').textContent=hijri(t);
+  var its=itemsOn(t);
+  $('todayAgenda').innerHTML=its.length?'<ul>'+its.map(function(it){
+    return '<li><span class="when">'+esc(it.time||'طول اليوم')+'</span><span>'+esc(it.title)+' <small>('+kindLabel(it.kind)+')</small></span></li>';
+  }).join('')+'</ul>':'<p class="empty">مفيش حاجة النهاردة. دوس «ضيف حدث النهاردة» وابدأ.</p>';
+}
+var countTargetDate=null;
+function nextItem(){
+  var now=new Date();
+  for(var i=0;i<370;i++){
+    var ds=fmtDate(addDays(new Date(now.getFullYear(),now.getMonth(),now.getDate()),i));
+    var its=itemsOn(ds);
+    for(var j=0;j<its.length;j++){
+      var it=its[j],when=parseDate(ds);
+      if(it.time){var p=it.time.split(':');when.setHours(Number(p[0]),Number(p[1]),0,0);}
+      else when.setHours(9,0,0,0);
+      if(when>now)return {it:it,when:when};
+    }
+  }
+  return null;
+}
+function renderCountdown(){
+  var n=nextItem();
+  if(!n){countTargetDate=null;$('countTarget').textContent='مفيش حاجة جاية متسجلة. ضيف حدث أو تذكير من تحت.';return;}
+  countTargetDate=n.when;
+  $('countTarget').textContent='لـ «'+n.it.title+'» — '+kindLabel(n.it.kind)+' · '+longDate(n.it.date)+' · '+hijri(n.it.date)+(n.it.time?' · الساعة '+n.it.time:'');
+  tickCountdown();
+}
+function tickCountdown(){
+  if(!countTargetDate)return;
+  var diff=Math.max(0,countTargetDate-new Date());
+  if(diff===0){renderCountdown();return;}
+  var sec=Math.floor(diff/1000);
+  $('cdD').textContent=Math.floor(sec/86400);
+  $('cdH').textContent=Math.floor(sec%86400/3600);
+  $('cdM').textContent=Math.floor(sec%3600/60);
+  $('cdS').textContent=sec%60;
+}
+setInterval(tickCountdown,1000);
+var notified={};
+function checkReminders(){
+  var now=new Date();
+  events.forEach(function(ev){
+    if(ev.reminder===''||ev.reminder==null)return;
+    var dates=[ev.date];
+    if(ev.type==='birthday')dates=[now.getFullYear()+ev.date.slice(4),(now.getFullYear()+1)+ev.date.slice(4)];
+    dates.forEach(function(ds){
+      var when=parseDate(ds);
+      if(ev.time){var p=ev.time.split(':');when.setHours(Number(p[0]),Number(p[1]),0,0);}else when.setHours(9,0,0,0);
+      var at=new Date(when.getTime()-Number(ev.reminder)*60000);
+      var key=ev.id+'@'+ds;
+      if(now>=at&&now-at<120000&&!notified[key]){
+        notified[key]=1;
+        var body=longDate(ds)+(ev.time?' الساعة '+ev.time:'');
+        if('Notification' in window&&Notification.permission==='granted'){
+          try{new Notification('تذكير: '+ev.title,{body:body,dir:'rtl',lang:'ar'});}catch(e){msg('تذكير: '+ev.title+' — '+body);}
+        }else msg('تذكير: '+ev.title+' — '+body);
+      }
+    });
+  });
+}
+setInterval(checkReminders,20000);
 function renderUpcoming(){
   var today=new Date();today.setHours(0,0,0,0);
   var list=[];
@@ -319,22 +460,44 @@ document.addEventListener('click',function(ev){
   var day=ev.target.closest&&ev.target.closest('[data-day]');
   if(day){selected=day.dataset.day;cursor=parseDate(selected);$('fDate').value=selected;render();return;}
   var ed=ev.target.closest&&ev.target.closest('[data-edit]');
-  if(ed)startEdit(ed.dataset.edit);
+  if(ed){startEdit(ed.dataset.edit);return;}
+  var del=ev.target.closest&&ev.target.closest('[data-del]');
+  if(del){
+    var target=events.filter(function(x){return x.id===del.dataset.del;})[0];
+    if(target&&confirm('تمسح «'+target.title+'»؟')){
+      events=events.filter(function(x){return x.id!==del.dataset.del;});
+      if(editingId===del.dataset.del)resetForm();
+      save();render();msg('اتمسح «'+target.title+'».');
+    }
+  }
 });
 function startEdit(id){
   var ev=events.filter(function(x){return x.id===id;})[0];if(!ev)return;
   editingId=id;$('formTitle').textContent='عدّل: '+ev.title;
   $('fTitle').value=ev.title;$('fType').value=ev.type;$('fDate').value=ev.date;
-  $('fTime').value=ev.time||'';$('fNote').value=ev.note||'';
+  $('fTime').value=ev.time||'';$('fNote').value=ev.note||'';$('fReminder').value=ev.reminder==null?'':String(ev.reminder);
   $('editRow').hidden=false;$('saveBtn').textContent='احفظ التعديل';
   $('fTitle').focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 }
 function resetForm(){
   editingId=null;$('formTitle').textContent='ضيف حدث أو عيد ميلاد';
-  $('fTitle').value='';$('fTime').value='';$('fNote').value='';$('fType').value='event';
+  $('fTitle').value='';$('fTime').value='';$('fNote').value='';$('fType').value='event';$('fReminder').value='';
   $('fDate').value=selected;$('editRow').hidden=true;$('saveBtn').textContent='احفظ';
 }
 $('cancelEditBtn').onclick=resetForm;
+$('heroAddBtn').onclick=function(){
+  resetForm();
+  var t=fmtDate(new Date());
+  selected=t;cursor=parseDate(t);$('fDate').value=t;render();
+  $('formTitle').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(function(){$('fTitle').focus();},350);
+};
+$('notifyBtn').onclick=function(){
+  if(!('Notification' in window)){msg('المتصفح ده ما بيدعمش الإشعارات. التذكير هيظهر هنا وانت فاتح الصفحة.');return;}
+  Notification.requestPermission().then(function(p){
+    msg(p==='granted'?'تمام، الإشعارات اتفعّلت للتذكيرات وانت فاتح الصفحة.':'الإشعارات ما اتفعّلتش. التذكير هيظهر هنا وانت فاتح الصفحة.');
+  });
+};
 $('deleteBtn').onclick=function(){
   if(!editingId)return;
   events=events.filter(function(x){return x.id!==editingId;});
@@ -344,14 +507,14 @@ $('saveBtn').onclick=function(){
   var title=$('fTitle').value.trim(),date=$('fDate').value;
   if(!title){msg('اكتب الاسم الأول.');$('fTitle').focus();return;}
   if(!date){msg('اختار التاريخ.');$('fDate').focus();return;}
-  var data={title:title,type:$('fType').value,date:date,time:$('fTime').value,note:$('fNote').value.trim()};
+  var data={title:title,type:$('fType').value,date:date,time:$('fTime').value,note:$('fNote').value.trim(),reminder:$('fReminder').value};
   if(editingId){
     events=events.map(function(x){return x.id===editingId?Object.assign({},x,data):x;});
     msg('اتحفظ التعديل.');
   }else{
     data.id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     events.push(data);
-    msg(data.type==='birthday'?'اتحفظ عيد الميلاد، وهيتكرر كل سنة.':'اتحفظ الحدث.');
+    msg(data.type==='birthday'?'اتحفظ عيد الميلاد، وهيتكرر كل سنة.':(data.type==='reminder'?'اتحفظ التذكير.':'اتحفظ الحدث.'));
   }
   save();selected=date;cursor=parseDate(date);resetForm();render();
 };
@@ -359,20 +522,29 @@ function icsEscape(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\
 function icsDate(s){return s.replace(/-/g,'');}
 function buildIcs(){
   var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Baramji Calendar//AR','CALSCALE:GREGORIAN'];
-  function add(uid,title,date,time,note,rrule,endDate){
-    lines.push('BEGIN:VEVENT','UID:'+uid+'@baramji','SUMMARY:'+icsEscape(title));
-    if(time)lines.push('DTSTART:'+icsDate(date)+'T'+time.replace(':','')+'00');
-    else lines.push('DTSTART;VALUE=DATE:'+icsDate(date));
+  var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  function add(uid,title,date,time,note,rrule,endDate,reminder){
+    lines.push('BEGIN:VEVENT','UID:'+uid+'@baramji','DTSTAMP:'+stamp,'SUMMARY:'+icsEscape(title));
+    if(time){
+      lines.push('DTSTART:'+icsDate(date)+'T'+time.replace(':','')+'00');
+      var end=new Date(parseDate(date).getTime()+3600000);
+      var p=time.split(':');end.setHours(Number(p[0])+1,Number(p[1]),0,0);
+      lines.push('DTEND:'+icsDate(fmtDate(end))+'T'+pad(end.getHours())+pad(end.getMinutes())+'00');
+    }else lines.push('DTSTART;VALUE=DATE:'+icsDate(date));
     if(endDate)lines.push('DTEND;VALUE=DATE:'+icsDate(fmtDate(addDays(parseDate(endDate),1))));
     if(rrule)lines.push('RRULE:'+rrule);
     if(note)lines.push('DESCRIPTION:'+icsEscape(note));
+    if(reminder!==''&&reminder!=null){
+      lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(title),
+        'TRIGGER:'+(Number(reminder)===0?'PT0M':'-PT'+reminder+'M'),'END:VALARM');
+    }
     lines.push('END:VEVENT');
   }
   events.forEach(function(ev){
-    add(ev.id,ev.title,ev.date,ev.time,ev.note,ev.type==='birthday'?'FREQ=YEARLY':'',null);
+    add(ev.id,ev.title,ev.date,ev.time,ev.note,ev.type==='birthday'?'FREQ=YEARLY':'',null,ev.reminder);
   });
   (holidaysData.holidays||[]).forEach(function(h,i){
-    add('holiday-'+h.date+'-'+i,h.name+(h.estimated?' (تقديري)':''),h.date,'',(h.note||'')+' — المصدر: رئاسة مجلس الوزراء، والموعد ممكن يتغير بقرار رسمي.',null,h.end||h.date);
+    add('holiday-'+h.date+'-'+i,h.name+(h.estimated?' (تقديري)':''),h.date,'',(h.note||'')+' — المصدر: رئاسة مجلس الوزراء، والموعد ممكن يتغير بقرار رسمي.',null,h.end||h.date,'');
   });
   lines.push('END:VCALENDAR');
   return lines.join('\r\n');

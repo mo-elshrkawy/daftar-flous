@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1626">
+<meta name="description" content="منزّل وسائط قانوني: نزّل فيديو أو صوت بتاعك أو عام أو مرخّص من رابط مباشر أو من صفحة عامة.">
+<title>منزّل الوسائط القانوني — برامجي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-downloader.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+--bg:#0A1626;--surface:#16283D;--surface-2:#1D334D;--ink:#fff;--muted:#9FB3C8;
+--brand:#0FA08C;--brand-2:#14C8A8;--danger:#E63950;--pink:#FF7A90;--gold:#E3C078;--line:#243A52;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;
+background:radial-gradient(620px 340px at 88% -90px,rgba(20,200,168,.17),transparent 65%),
+radial-gradient(520px 300px at -10% 22%,rgba(227,192,120,.10),transparent 60%),
+linear-gradient(180deg,#0A1626,#081120 420px);min-height:100dvh}
+main{max-width:640px;margin:0 auto;padding:0 var(--s4) 64px}
+button,input,select,textarea{font-family:var(--font)}
+button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;padding:var(--s2) var(--s3)}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700;width:100%;min-height:56px;font-size:17px}
+button.ghost{background:transparent}
+.head{position:sticky;top:0;z-index:10;background:rgba(10,22,38,.97);margin:0 calc(-1*var(--s4));padding:12px var(--s4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.head h1{font-size:22px;margin:0;line-height:1.4}.logo{border-radius:14px;border:1px solid var(--line);display:block;flex:0 0 auto}
+.head p{margin:0;color:var(--muted);font-size:14px}
+.back{font-weight:700;color:var(--brand-2);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+.card{background:rgba(22,40,61,.92);border:1px solid var(--line);border-radius:20px;padding:var(--s4);margin:var(--s4) 0;box-shadow:0 12px 28px rgba(2,8,18,.30)}
+.card h2{margin:0 0 var(--s2);font-size:19px}
+.small{color:var(--muted);font-size:14px}
+a{color:var(--brand-2)}
+.hero{border-color:rgba(20,200,168,.45)}
+.hero strong.lead{display:block;font-size:20px;line-height:1.55;margin-bottom:var(--s2)}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.badge{font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;background:rgba(15,160,140,.16);color:#7FE3D2;border:1px solid rgba(20,200,168,.35)}
+.badge.warn{background:rgba(230,57,80,.12);color:var(--pink);border-color:rgba(230,57,80,.4)}
+label{display:block;font-weight:700;margin:var(--s4) 0 var(--s1)}
+textarea,input[type=text]{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-size:16px;color-scheme:dark}
+textarea{min-height:96px;resize:vertical}
+textarea.ltr{direction:ltr;text-align:left;font-size:14px;word-break:break-all}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:var(--s4) 0;cursor:pointer}
+.check input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--brand);margin-top:2px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:var(--s3) 0}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;min-height:48px}
+.seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.btnrow{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.btnrow button{flex:1;min-width:140px}
+#status{border-radius:14px;padding:12px 14px;margin:var(--s3) 0;display:none;font-weight:600}
+#status.ok{display:block;background:rgba(15,160,140,.14);border:1px solid var(--brand)}
+#status.err{display:block;background:rgba(230,57,80,.12);border:1px solid var(--danger)}
+#status.info{display:block;background:var(--surface-2);border:1px solid var(--line)}
+.progress{height:12px;background:var(--line);border-radius:99px;overflow:hidden;display:none;margin:var(--s3) 0}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .2s}
+.result{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.result:last-child{border-bottom:0}
+.result .grow{flex:1;min-width:0}
+.result strong{display:block;overflow-wrap:anywhere}
+.result .meta{color:var(--muted);font-size:14px}
+.result .url{direction:ltr;text-align:left;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.qtag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;background:rgba(227,192,120,.15);color:var(--gold);border:1px solid rgba(227,192,120,.4);margin-inline-end:6px}
+.result .acts{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.result .acts button{min-height:44px;padding:6px 14px;font-size:14px}
+.result .acts .dl{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+video,audio{width:100%;border-radius:14px;background:#000;margin-top:var(--s3)}
+audio{background:var(--surface-2);padding:8px}
+ol.steps{margin:0;padding-inline-start:22px}
+ol.steps li{margin-bottom:var(--s2)}
+ul.tight{margin:0;padding-inline-start:20px}
+ul.tight li{margin-bottom:var(--s2)}
+.legal{border-color:rgba(227,192,120,.5)}
+.legal h2{color:var(--gold)}
+details{margin:var(--s3) 0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--brand-2)}
+.hist-item{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.hist-item:last-child{border-bottom:0}
+.hist-item .grow{flex:1;min-width:0}
+.hist-item .url{direction:ltr;text-align:left;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.hist-item .acts{display:flex;gap:6px;flex:0 0 auto}
+.hist-item .acts button{min-height:44px;padding:6px 12px;font-size:14px}
+.empty{color:var(--muted);padding:var(--s3) 0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <a class="back" href="./" aria-label="رجوع للبرامج">‹ برامجي</a>
+    <img class="logo" src="icon-downloader.svg" alt="" width="44" height="44">
+    <div><h1>منزّل الوسائط القانوني</h1><p>فيديو وصوت بتاعك أو مرخّص، من غير لف ودوران</p></div>
+  </header>
+  <div data-baramji-account></div>
+
+  <section class="card hero" aria-label="الأداة دي بتعمل إيه">
+    <strong class="lead">الصق رابط ملف مباشر أو رابط صفحة عامة، وهنطلّع لك روابط الفيديو والصوت المتاحة للتنزيل ومرتّبة بالجودة.</strong>
+    <span class="small">كل الشغل بيحصل على جهازك من المتصفح، ومفيش رابط بيتبعت لأي سيرفر من عندنا.</span>
+    <div class="badges" aria-label="المسموح والممنوع باختصار">
+      <span class="badge">محتواك الشخصي</span>
+      <span class="badge">محتوى عام أو مرخّص</span>
+      <span class="badge warn">مفيش تجاوز DRM أو دفع</span>
+      <span class="badge warn">مفيش يوتيوب أو تيك توك</span>
+    </div>
+  </section>
+
+  <section class="card" aria-label="تحليل الرابط">
+    <h2>١ — الصق الرابط</h2>
+    <label for="urlInput">رابط الملف المباشر أو رابط الصفحة</label>
+    <textarea id="urlInput" class="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="https://example.com/video.mp4&#10;أو رابط صفحة عامة فيها فيديو أو صوت&#10;تقدر تلصق كذا رابط، كل واحد في سطر (مثلًا نفس الملف بجودات مختلفة)"></textarea>
+    <div class="btnrow">
+      <button type="button" id="pasteBtn">الصق من الحافظة</button>
+      <button type="button" id="exampleBtn">جرّب مثال عام من MDN</button>
+      <button type="button" id="clearBtn">امسح</button>
+    </div>
+
+    <label class="check" for="rightsCheck">
+      <input type="checkbox" id="rightsCheck">
+      <span>أؤكّد إن المحتوى ده بتاعي، أو في الملكية العامة، أو مرخّص ليّا أنزّله، وإن التنزيل مش بيخالف شروط الموقع.</span>
+    </label>
+
+    <button class="primary" type="button" id="analyzeBtn">حلّل الرابط وطلّع روابط التنزيل</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="progress" id="progressWrap" aria-hidden="true"><i id="progressBar"></i></div>
+    <div class="btnrow" id="cancelRow" hidden>
+      <button type="button" id="cancelBtn">ألغي العملية الجارية</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultsCard" hidden aria-label="روابط التنزيل">
+    <h2>٢ — اختار الجودة ونزّل</h2>
+    <p class="small" id="resultsNote"></p>
+    <div class="seg" role="group" aria-label="تصفية النتائج">
+      <button type="button" data-filter="all" aria-pressed="true">الكل</button>
+      <button type="button" data-filter="video" aria-pressed="false">فيديو بس</button>
+      <button type="button" data-filter="audio" aria-pressed="false">صوت بس</button>
+    </div>
+    <div id="results" aria-live="polite"></div>
+    <div id="previewBox"></div>
+    <p class="small">زرار «نزّل» بيحاول يحفظ الملف على جهازك على طول. لو الموقع مانع الحفظ المباشر من المتصفح (CORS)، هنفتح الملف في تبويب جديد وتقدر تحفظه من هناك: دوس مطوّلًا على الفيديو واختار «تنزيل» أو «حفظ»، أو من قائمة المتصفح.</p>
+  </section>
+
+  <section class="card" aria-label="سجل التنزيلات">
+    <h2>سجلّك على الجهاز ده</h2>
+    <p class="small">آخر روابط حلّلتها أو نزّلتها، محفوظة على جهازك بس (localStorage) ومش بتطلع برّه. امسحها في أي وقت.</p>
+    <div id="history"></div>
+    <div class="btnrow"><button type="button" id="clearHistoryBtn">امسح السجل كله</button></div>
+  </section>
+
+  <section class="card" aria-label="إزاي تستخدمها">
+    <h2>إزاي تستخدمها؟</h2>
+    <ol class="steps">
+      <li><strong>رابط مباشر:</strong> لو معاك رابط بينتهي بـ mp4 أو webm أو mp3 وغيرها، الصقه زي ما هو وهنعرف نوعه وجودته ونجهّز زرار التنزيل.</li>
+      <li><strong>كذا جودة:</strong> لو نفس الملف موجود بكذا جودة، الصق كل رابط في سطر لوحده وهنرتّبهم من الأعلى للأقل.</li>
+      <li><strong>رابط صفحة:</strong> الصق رابط صفحة عامة، وهنقرأ وسوم الفيديو والصوت الظاهرة فيها (video / audio / og:video) ونطلّع روابطها المباشرة لو الموقع سامح للمتصفح يقرأ الصفحة.</li>
+      <li><strong>المعاينة:</strong> دوس «شغّل» عشان تتأكد إنه الملف الصح قبل ما تنزّله وتستهلك نت.</li>
+      <li><strong>التنزيل:</strong> دوس «نزّل» وهيتحفظ على جهازك، مع شريط تقدّم وإمكانية إلغاء للملفات الكبيرة.</li>
+    </ol>
+    <details>
+      <summary>لو طلع لك خطأ CORS أو «الموقع مانع القراءة»؟</summary>
+      <p class="small">ده معناه إن الموقع نفسه مانع أي صفحة تانية تقرأ محتواه من المتصفح، ودي حماية مقصودة من صاحب الموقع ومش هنحاول نلف حواليها. الحل القانوني: افتح الصفحة الأصلية واستخدم زرار التنزيل الرسمي لو موجود، أو هات الرابط المباشر للملف من حسابك/مكتبتك عند صاحب المحتوى والصقه هنا.</p>
+    </details>
+    <details>
+      <summary>الملف اتفتح في تبويب جديد بدل ما يتنزّل؟</summary>
+      <p class="small">بعض المواقع ما بتسمحش للحفظ المباشر من صفحة تانية، فالمتصفح بيفتح الملف بس. من التبويب الجديد: على الموبايل دوس مطوّلًا على الفيديو واختار «تنزيل الفيديو» أو «حفظ»، وعلى الكمبيوتر كليك يمين ثم «حفظ باسم».</p>
+    </details>
+  </section>
+
+  <section class="card legal" aria-label="الحدود القانونية">
+    <h2>الحدود القانونية — واضحة من الأول</h2>
+    <ul class="tight">
+      <li>الأداة دي لتنزيل <strong>محتواك الشخصي</strong> أو المحتوى <strong>العام/المرخّص</strong> اللي صاحبه سامح بتنزيله بس.</li>
+      <li><strong>مش</strong> بنتجاوز حماية DRM، ولا جدران دفع (paywall)، ولا تسجيل دخول، ولا شروط استخدام أي موقع.</li>
+      <li><strong>يوتيوب وتيك توك ومنصات التواصل:</strong> مش بننزّل منها هنا. استخدم زرار التنزيل أو «المشاهدة بدون نت» الرسمي جوه التطبيق نفسه لو متاح لحسابك وبلدك.</li>
+      <li>روابط البث المتقطّع (m3u8 / mpd) مش مدعومة، لأنها غالبًا محمية أو مقسّمة لأجزاء، وتجميعها ممكن يخالف شروط صاحبها.</li>
+      <li>لو المحتوى مش بتاعك ومفيش ترخيص واضح، ما تنزّلوش. المسؤولية القانونية عن الاستخدام على المستخدم.</li>
+    </ul>
+  </section>
+</main>
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var VIDEO_EXT={mp4:1,m4v:1,webm:1,mov:1,ogv:1,mkv:1,avi:1};
+var AUDIO_EXT={mp3:1,wav:1,ogg:1,oga:1,m4a:1,aac:1,flac:1,opus:1,wma:1};
+var STREAM_EXT={m3u8:1,mpd:1,ts:1};
+var BLOCKED_HOSTS=[
+ {re:/(^|\.)youtube\.com$|(^|\.)youtu\.be$|(^|\.)youtube-nocookie\.com$/,name:'يوتيوب'},
+ {re:/(^|\.)tiktok\.com$/,name:'تيك توك'},
+ {re:/(^|\.)instagram\.com$|(^|\.)facebook\.com$|(^|\.)fb\.watch$|(^|\.)x\.com$|(^|\.)twitter\.com$/,name:'منصات التواصل'},
+ {re:/(^|\.)netflix\.com$|(^|\.)disneyplus\.com$|(^|\.)primevideo\.com$|(^|\.)hulu\.com$|(^|\.)spotify\.com$|(^|\.)soundcloud\.com$/,name:'منصات البث المدفوعة/المحمية'}
+];
+var HIST_KEY='baramji-downloader-history-v1';
+var results=[];var filter='all';var currentAbort=null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function setStatus(kind,text){var el=$('status');el.className=kind||'';el.textContent=text||'';}
+function extOf(u){try{var p=new URL(u).pathname;var m=p.match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toLowerCase():'';}catch(_){return '';}}
+function kindOfExt(ext){if(VIDEO_EXT[ext])return 'video';if(AUDIO_EXT[ext])return 'audio';return '';}
+function fileNameOf(u){try{var p=decodeURIComponent(new URL(u).pathname.split('/').filter(Boolean).pop()||'');return p||'media';}catch(_){return 'media';}}
+function qualityGuess(u){
+  var s=String(u).toLowerCase();
+  var m=s.match(/(2160|1440|1080|720|576|480|360|240)p?\b/);
+  if(m)return {label:m[1]+'p',score:parseInt(m[1],10)};
+  if(/\b(4k|uhd)\b/.test(s))return {label:'4K',score:2160};
+  if(/\b(fhd|fullhd)\b/.test(s))return {label:'1080p',score:1080};
+  if(/\bhd\b/.test(s))return {label:'720p',score:720};
+  var b=s.match(/(320|256|192|160|128|96|64)\s?kbps/);
+  if(b)return {label:b[1]+'kbps',score:parseInt(b[1],10)};
+  return {label:'',score:0};
+}
+function fmtBytes(n){if(!n||!isFinite(n))return '';var u=['بايت','KB','MB','GB'];var i=0;while(n>=1024&&i<3){n/=1024;i++;}return (i?n.toFixed(1):Math.round(n))+' '+u[i];}
+function fmtDur(s){if(!s||!isFinite(s))return '';s=Math.round(s);var m=Math.floor(s/60),r=s%60;var h=Math.floor(m/60);m=m%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(r).padStart(2,'0');}
+
+function validateUrl(raw){
+  var u;
+  try{u=new URL(raw);}catch(_){return {error:'الرابط ده مش مظبوط: «'+raw.slice(0,80)+'». اتأكد إنه بيبدأ بـ https:// وانسخه كامل.'};}
+  if(u.protocol!=='https:'&&u.protocol!=='http:')return {error:'بنقبل روابط http/https بس.'};
+  if(u.username||u.password)return {error:'الرابط فيه اسم مستخدم/كلمة سر، وشيلهم الأول. مش بنتعامل مع بيانات دخول.'};
+  var host=u.hostname.toLowerCase();
+  for(var i=0;i<BLOCKED_HOSTS.length;i++){
+    if(BLOCKED_HOSTS[i].re.test(host))return {error:'مش بننزّل من '+BLOCKED_HOSTS[i].name+' هنا، لأن ده بيخالف شروط المنصة. استخدم زرار التنزيل أو «بدون نت» الرسمي جوه التطبيق نفسه لو متاح لحسابك، أو نزّل نسختك الأصلية من مكتبتك عند صاحب المحتوى.'};
+  }
+  if(STREAM_EXT[extOf(u.href)])return {error:'الرابط ده بث متقطّع ('+extOf(u.href)+') ومش مدعوم، لأنه غالبًا محمي أو مقسّم لأجزاء. هات رابط الملف المباشر (mp4/mp3 مثلًا) من صاحب المحتوى.'};
+  return {url:u.href};
+}
+
+function makeResult(url,sourceLabel){
+  var ext=extOf(url);var kind=kindOfExt(ext);if(!kind)return null;
+  var q=qualityGuess(url);
+  return {url:url,ext:ext,kind:kind,name:fileNameOf(url),quality:q.label,score:q.score,
+    size:0,duration:0,width:0,height:0,source:sourceLabel||'رابط مباشر'};
+}
+
+function probeMeta(r){
+  return new Promise(function(resolve){
+    var el=document.createElement(r.kind==='video'?'video':'audio');
+    var done=false;
+    var finish=function(){if(done)return;done=true;try{el.removeAttribute('src');el.load();}catch(_){}resolve(r);};
+    var t=setTimeout(finish,6000);
+    el.preload='metadata';el.muted=true;
+    el.addEventListener('loadedmetadata',function(){
+      clearTimeout(t);
+      if(isFinite(el.duration))r.duration=el.duration;
+      if(r.kind==='video'&&el.videoHeight){r.height=el.videoHeight;r.width=el.videoWidth;
+        r.quality=el.videoHeight+'p';r.score=el.videoHeight;}
+      finish();
+    });
+    el.addEventListener('error',function(){clearTimeout(t);finish();});
+    el.src=r.url;
+  });
+}
+function probeHead(r,signal){
+  return fetch(r.url,{method:'HEAD',signal:signal}).then(function(res){
+    var len=parseInt(res.headers.get('content-length')||'0',10);
+    if(len)r.size=len;
+  }).catch(function(){});
+}
+
+function extractFromPage(pageUrl,signal){
+  return fetch(pageUrl,{signal:signal,headers:{'Accept':'text/html'}}).then(function(res){
+    if(!res.ok)throw new Error('الصفحة ردّت بخطأ '+res.status+'. اتأكد إن الرابط صح وإن الصفحة عامة ومش محتاجة تسجيل دخول.');
+    return res.text();
+  }).then(function(html){
+    var doc=new DOMParser().parseFromString(html,'text/html');
+    var found={};var out=[];
+    function add(raw,label){
+      if(!raw)return;
+      var abs;try{abs=new URL(raw,pageUrl).href;}catch(_){return;}
+      var v=validateUrl(abs);if(v.error)return;
+      if(found[abs])return;
+      var r=makeResult(abs,label);if(!r)return;
+      found[abs]=1;out.push(r);
+    }
+    doc.querySelectorAll('video[src],audio[src],source[src]').forEach(function(n){add(n.getAttribute('src'),'من وسوم الصفحة');});
+    ['og:video','og:video:url','og:video:secure_url','og:audio','og:audio:url','og:audio:secure_url'].forEach(function(p){
+      var m=doc.querySelector('meta[property="'+p+'"]');if(m)add(m.getAttribute('content'),'من بيانات الصفحة ('+p+')');
+    });
+    var tw=doc.querySelector('meta[name="twitter:player:stream"]');
+    if(tw)add(tw.getAttribute('content'),'من بيانات الصفحة');
+    doc.querySelectorAll('a[href]').forEach(function(n){
+      var href=n.getAttribute('href')||'';
+      if(kindOfExt(extOf(new URL(href,pageUrl).href)))add(href,'رابط ملف في الصفحة');
+    });
+    return out;
+  });
+}
+
+function loadHistory(){try{var h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]');return Array.isArray(h)?h:[];}catch(_){return [];}}
+function saveHistory(h){try{localStorage.setItem(HIST_KEY,JSON.stringify(h.slice(0,50)));}catch(_){}}
+function addHistory(r,action){
+  var h=loadHistory().filter(function(x){return x.url!==r.url;});
+  h.unshift({url:r.url,name:r.name,kind:r.kind,ext:r.ext,quality:r.quality||'',action:action,at:Date.now()});
+  saveHistory(h);renderHistory();
+}
+function renderHistory(){
+  var h=loadHistory();var box=$('history');
+  if(!h.length){box.innerHTML='<p class="empty">لسه مفيش حاجة في السجل. أول رابط تحلّله أو تنزّله هيظهر هنا.</p>';return;}
+  box.innerHTML=h.map(function(x,i){
+    var when=new Date(x.at).toLocaleString('ar-EG');
+    return '<div class="hist-item"><div class="grow"><strong>'+esc(x.name)+'</strong> '+
+      (x.quality?'<span class="qtag">'+esc(x.quality)+'</span>':'')+
+      '<span class="meta small">'+(x.kind==='video'?'فيديو':'صوت')+' · '+esc(x.ext.toUpperCase())+' · '+esc(x.action)+' · '+esc(when)+'</span>'+
+      '<div class="url">'+esc(x.url)+'</div></div>'+
+      '<div class="acts"><button type="button" data-hist-use="'+i+'">استخدمه</button>'+
+      '<button type="button" data-hist-del="'+i+'" aria-label="امسح من السجل">امسح</button></div></div>';
+  }).join('');
+}
+</script>
+<script>
+'use strict';
+function metaLine(r){
+  var parts=[r.kind==='video'?'فيديو':'صوت',r.ext.toUpperCase()];
+  if(r.width&&r.height)parts.push(r.width+'×'+r.height);
+  if(r.duration)parts.push('المدة '+fmtDur(r.duration));
+  if(r.size)parts.push('الحجم '+fmtBytes(r.size));
+  parts.push(r.source);
+  return parts.join(' · ');
+}
+function renderResults(){
+  var card=$('resultsCard');var box=$('results');
+  if(!results.length){card.hidden=true;box.innerHTML='';return;}
+  card.hidden=false;
+  var vids=results.filter(function(r){return r.kind==='video';}).length;
+  var auds=results.length-vids;
+  $('resultsNote').textContent='لقينا '+results.length+' رابط ('+vids+' فيديو، '+auds+' صوت)، مرتّبين من الأعلى جودة. الجودة والحجم بيظهروا لما الموقع يسمح بقراءتهم.';
+  var shown=results.map(function(r,i){return {r:r,i:i};}).filter(function(x){return filter==='all'||x.r.kind===filter;});
+  if(!shown.length){box.innerHTML='<p class="empty">مفيش نتائج من النوع ده. جرّب «الكل».</p>';return;}
+  box.innerHTML=shown.map(function(x){
+    var r=x.r;
+    return '<div class="result"><div class="grow"><strong>'+esc(r.name)+'</strong>'+
+      (r.quality?'<span class="qtag">'+esc(r.quality)+'</span>':'')+
+      '<span class="meta">'+esc(metaLine(r))+'</span>'+
+      '<div class="url">'+esc(r.url)+'</div></div>'+
+      '<div class="acts"><button type="button" class="dl" data-dl="'+x.i+'">نزّل</button>'+
+      '<button type="button" data-play="'+x.i+'">شغّل</button>'+
+      '<button type="button" data-copy="'+x.i+'">انسخ الرابط</button></div></div>';
+  }).join('');
+}
+function sortResults(){
+  results.sort(function(a,b){
+    if(a.kind!==b.kind)return a.kind==='video'?-1:1;
+    return (b.score||0)-(a.score||0);
+  });
+}
+function setBusy(busy){
+  $('analyzeBtn').disabled=busy;
+  $('cancelRow').hidden=!busy;
+  if(!busy){$('progressWrap').style.display='none';$('progressBar').style.width='0';}
+}
+function showProgress(done,total){
+  var w=$('progressWrap');w.style.display='block';
+  $('progressBar').style.width=total?Math.min(100,Math.round(done/total*100))+'%':'40%';
+}
+
+function analyze(){
+  var raw=$('urlInput').value.trim();
+  if(!raw){setStatus('err','الصق رابط الأول، وبعدين دوس «حلّل».');$('urlInput').focus();return;}
+  if(!$('rightsCheck').checked){
+    setStatus('err','علّم على تأكيد الحقوق الأول: المحتوى بتاعك أو عام أو مرخّص لك تنزّله. من غير التأكيد ده مش هنكمّل.');
+    $('rightsCheck').focus();return;
+  }
+  var lines=raw.split(/\s+/).map(function(s){return s.trim();}).filter(Boolean);
+  var urls=[];var i,v;
+  for(i=0;i<lines.length;i++){
+    v=validateUrl(lines[i]);
+    if(v.error){setStatus('err',v.error);return;}
+    if(urls.indexOf(v.url)<0)urls.push(v.url);
+  }
+  results=[];$('previewBox').innerHTML='';renderResults();
+  var ctrl=new AbortController();currentAbort=ctrl;
+  var timeout=setTimeout(function(){ctrl.abort();},25000);
+  setBusy(true);
+  setStatus('info','بنحلّل الرابط… لو صفحة، بنقرأ وسوم الفيديو والصوت الظاهرة فيها بس.');
+  var jobs=urls.map(function(u){
+    var direct=makeResult(u,'رابط مباشر');
+    if(direct)return Promise.resolve([direct]);
+    return extractFromPage(u,ctrl.signal).then(function(list){
+      if(!list.length)throw new Error('ما لقيناش روابط فيديو أو صوت مباشرة ظاهرة في الصفحة دي. ممكن المحتوى بيتحمّل بعد تسجيل دخول أو بسكربتات، وساعتها الحل القانوني هو زرار التنزيل الرسمي في الصفحة نفسها، أو رابط الملف المباشر من صاحب المحتوى.');
+      return list;
+    },function(err){
+      if(err&&err.name==='AbortError')throw err;
+      if(err&&/ردّت بخطأ|ما لقيناش/.test(err.message||''))throw err;
+      throw new Error('الموقع مانع المتصفح يقرأ الصفحة دي من هنا (CORS)، ودي حماية مقصودة من صاحب الموقع ومش هنلف حواليها. جرّب: افتح الصفحة واستخدم التنزيل الرسمي لو موجود، أو الصق رابط الملف المباشر (mp4/mp3) لو معاك من صاحب المحتوى.');
+    });
+  });
+  Promise.all(jobs).then(function(groups){
+    var seen={};results=[];
+    groups.forEach(function(g){g.forEach(function(r){if(!seen[r.url]){seen[r.url]=1;results.push(r);}});});
+    sortResults();renderResults();
+    setStatus('info','لقينا '+results.length+' رابط. بنقرأ الجودة والحجم الحقيقيين لو الموقع سامح…');
+    var probes=results.slice(0,12).map(function(r){
+      return Promise.all([probeMeta(r),probeHead(r,ctrl.signal)]);
+    });
+    return Promise.all(probes);
+  }).then(function(){
+    clearTimeout(timeout);setBusy(false);currentAbort=null;
+    sortResults();renderResults();
+    results.forEach(function(r){addHistory(r,'اتحلّل');});
+    setStatus('ok','جاهز: اختار الجودة اللي تناسبك ودوس «نزّل»، أو «شغّل» للمعاينة الأول.');
+    $('resultsCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }).catch(function(err){
+    clearTimeout(timeout);setBusy(false);currentAbort=null;
+    if(err&&err.name==='AbortError'){setStatus('err','العملية وقفت (إلغاء أو وقت طويل). جرّب تاني، أو الصق رابط الملف المباشر بدل رابط الصفحة.');return;}
+    setStatus('err',(err&&err.message)||'حصلت مشكلة غير متوقعة. جرّب تاني.');
+  });
+}
+
+function saveBlob(blob,name){
+  var a=document.createElement('a');
+  var obj=URL.createObjectURL(blob);
+  a.href=obj;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(obj);},4000);
+}
+function downloadResult(r){
+  if(!$('rightsCheck').checked){setStatus('err','علّم على تأكيد الحقوق الأول قبل التنزيل.');$('rightsCheck').focus();return;}
+  var ctrl=new AbortController();currentAbort=ctrl;
+  setBusy(true);showProgress(0,0);
+  setStatus('info','بننزّل «'+r.name+'»… سيب الصفحة مفتوحة لحد ما يخلص.');
+  fetch(r.url,{signal:ctrl.signal}).then(function(res){
+    if(!res.ok)throw new Error('الموقع رد بخطأ '+res.status+' أثناء التنزيل.');
+    var total=parseInt(res.headers.get('content-length')||'0',10)||r.size||0;
+    if(!res.body||!res.body.getReader)return res.blob();
+    var reader=res.body.getReader();var chunks=[];var got=0;
+    function pump(){
+      return reader.read().then(function(step){
+        if(step.done)return new Blob(chunks,{type:res.headers.get('content-type')||''});
+        chunks.push(step.value);got+=step.value.length;
+        showProgress(got,total);
+        setStatus('info','بننزّل «'+r.name+'»: '+fmtBytes(got)+(total?' من '+fmtBytes(total):'')+'…');
+        return pump();
+      });
+    }
+    return pump();
+  }).then(function(blob){
+    setBusy(false);currentAbort=null;
+    saveBlob(blob,r.name);
+    addHistory(r,'اتنزّل');
+    setStatus('ok','خلص: «'+r.name+'» ('+fmtBytes(blob.size)+') اتحفظ على جهازك، غالبًا في مجلد التنزيلات.');
+  }).catch(function(err){
+    setBusy(false);currentAbort=null;
+    if(err&&err.name==='AbortError'){setStatus('err','ألغيت التنزيل. الملف ما اتحفظش.');return;}
+    addHistory(r,'اتفتح للتنزيل اليدوي');
+    window.open(r.url,'_blank','noopener');
+    setStatus('err','الموقع مانع الحفظ المباشر من هنا (CORS)، ففتحنا الملف في تبويب جديد. احفظه من هناك: دوس مطوّلًا على الفيديو واختار «تنزيل/حفظ»، أو كليك يمين ثم «حفظ باسم».');
+  });
+}
+function previewResult(r){
+  var box=$('previewBox');
+  var tag=r.kind==='video'
+    ?'<video controls preload="metadata" playsinline src="'+esc(r.url)+'"></video>'
+    :'<audio controls preload="metadata" src="'+esc(r.url)+'"></audio>';
+  box.innerHTML='<h3>معاينة: '+esc(r.name)+'</h3>'+tag+
+    '<p class="small">لو المعاينة ما اشتغلتش، الموقع ممكن يكون مانع التشغيل من برّه صفحته. جرّب «نزّل» أو افتح الرابط الأصلي.</p>';
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function copyText(t,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){setStatus('ok',okMsg);},
+      function(){setStatus('err','ما قدرناش ننسخ تلقائيًا. انسخ الرابط يدويًا من تحت اسم الملف.');});
+  }else setStatus('err','النسخ التلقائي مش متاح في المتصفح ده. انسخ الرابط يدويًا.');
+}
+
+$('analyzeBtn').addEventListener('click',analyze);
+$('cancelBtn').addEventListener('click',function(){if(currentAbort)currentAbort.abort();});
+$('clearBtn').addEventListener('click',function(){
+  $('urlInput').value='';results=[];$('previewBox').innerHTML='';renderResults();setStatus('','');$('urlInput').focus();
+});
+$('exampleBtn').addEventListener('click',function(){
+  $('urlInput').value='https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\nhttps://developer.mozilla.org/shared-assets/audio/t-rex-roar.mp3';
+  setStatus('info','ده مثال تجريبي عام من MDN (فيديو CC0 وصوت تجريبي). علّم على تأكيد الحقوق ودوس «حلّل» عشان تجرّب الأداة بأمان.');
+});
+$('pasteBtn').addEventListener('click',function(){
+  if(!navigator.clipboard||!navigator.clipboard.readText){
+    setStatus('err','المتصفح ده ما بيسمحش باللصق التلقائي. دوس مطوّلًا في خانة الرابط واختار «لصق».');return;
+  }
+  navigator.clipboard.readText().then(function(t){
+    if(t){$('urlInput').value=t.trim();setStatus('ok','اتلصق الرابط. علّم على تأكيد الحقوق ودوس «حلّل».');}
+    else setStatus('err','الحافظة فاضية. انسخ الرابط الأول وبعدين دوس «الصق».');
+  },function(){setStatus('err','المتصفح رفض قراءة الحافظة. الصق يدويًا بدوسة مطوّلة في الخانة.');});
+});
+document.querySelectorAll('[data-filter]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    filter=btn.getAttribute('data-filter');
+    document.querySelectorAll('[data-filter]').forEach(function(b){
+      b.setAttribute('aria-pressed',b===btn?'true':'false');
+    });
+    renderResults();
+  });
+});
+$('results').addEventListener('click',function(ev){
+  var dl=ev.target.closest('[data-dl]'),pl=ev.target.closest('[data-play]'),cp=ev.target.closest('[data-copy]');
+  if(dl)downloadResult(results[parseInt(dl.getAttribute('data-dl'),10)]);
+  else if(pl)previewResult(results[parseInt(pl.getAttribute('data-play'),10)]);
+  else if(cp)copyText(results[parseInt(cp.getAttribute('data-copy'),10)].url,'اتنسخ رابط الملف.');
+});
+$('history').addEventListener('click',function(ev){
+  var use=ev.target.closest('[data-hist-use]'),del=ev.target.closest('[data-hist-del]');
+  var h=loadHistory();
+  if(use){var x=h[parseInt(use.getAttribute('data-hist-use'),10)];
+    if(x){$('urlInput').value=x.url;window.scrollTo({top:0,behavior:'smooth'});
+      setStatus('info','حطينا الرابط من السجل. علّم على تأكيد الحقوق ودوس «حلّل».');}}
+  else if(del){h.splice(parseInt(del.getAttribute('data-hist-del'),10),1);saveHistory(h);renderHistory();}
+});
+$('clearHistoryBtn').addEventListener('click',function(){
+  saveHistory([]);renderHistory();setStatus('ok','اتمسح السجل من الجهاز ده.');
+});
+$('urlInput').addEventListener('keydown',function(ev){
+  if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter')analyze();
+});
+renderHistory();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+<script src="auth.js"></script>
+</body>
+</html>

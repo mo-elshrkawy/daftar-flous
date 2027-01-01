@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1626">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="أدوات راوتر وواي فاي عملية: حالة الاتصال، عنوان IP العام بموافقتك، روابط إعدادات الراوتر، قياس السرعة، تخطيط القنوات، باسورد قوي للعرض المحلي بس، حاسبة شبكة وDNS وحل المشاكل.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-router.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>الراوتر والواي فاي — برامجي</title>
+<style>
+:root{--bg:#0A1626;--surface:#16283D;--surface2:#1D334D;--ink:#fff;--muted:#AFC3D8;--brand:#0FA08C;--brand2:#14C8A8;--gold:#E8C766;--danger:#FF8FA3;--line:#29425E;--radius:20px;--shadow:0 10px 30px rgba(0,0,0,.25);--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+[data-theme="light"]{--bg:#EEF4F7;--surface:#fff;--surface2:#E6EFF4;--ink:#10243A;--muted:#4B6076;--brand:#087F6E;--brand2:#0FA08C;--gold:#8A6A00;--danger:#B4233A;--line:#CBDAE5;--shadow:0 10px 28px rgba(16,36,58,.10)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(15,160,140,.28),transparent 60%),var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65}
+a{color:var(--brand2)}button,input,select{font:inherit;color:inherit}
+button,.btn{min-height:48px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+button:active,.btn:active{transform:translateY(1px)}
+button.primary,.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;width:100%;min-height:56px;font-size:17px}
+button.ghost{background:transparent}button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--gold);color:#111;padding:10px 16px;border-radius:12px;z-index:50;font-weight:800}.skip:focus{top:12px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.top img{width:46px;height:46px;border-radius:14px;border:1px solid var(--line)}
+.top h1{font-size:22px;margin:0;line-height:1.3}.top p{margin:0;color:var(--muted);font-size:14px}
+.top .sp{flex:1}.icon-btn{min-width:48px;padding:8px}
+.hero{margin:22px 0 14px;background:linear-gradient(145deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:26px;padding:24px 20px;box-shadow:var(--shadow)}
+.hero h2{font-size:30px;margin:0 0 8px;line-height:1.35}.hero p{color:var(--muted);margin:0}
+.status{display:flex;align-items:center;gap:10px;margin-top:18px;font-weight:800;font-size:18px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--danger);flex:0 0 14px}.dot.on{background:var(--brand2);box-shadow:0 0 0 6px rgba(20,200,168,.16)}
+.limits{border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--surface));border-radius:var(--radius);padding:16px 18px;margin:14px 0}
+.limits strong{color:var(--gold)}
+nav.tools{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}nav.tools::-webkit-scrollbar{display:none}
+nav.tools a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:0 0 16px;box-shadow:var(--shadow);scroll-margin-top:92px}
+section.card h2{font-size:22px;margin:0 0 6px}section.card h3{font-size:18px;margin:20px 0 8px}
+.sub{color:var(--muted);margin:0 0 14px}.small{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr}.hero h2{font-size:26px}}
+.kv{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.kv span{display:block;color:var(--muted);font-size:13px}.kv strong{display:block;font-size:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;text-align:left;unicode-bidi:isolate}
+label{display:block;font-weight:800;margin:14px 0 6px}
+input,select{width:100%;min-height:52px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 14px}
+[data-theme="light"] input,[data-theme="light"] select{background:#fff}
+input[type=range]{padding:0;accent-color:var(--brand)}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;margin:12px 0;cursor:pointer}
+.check input{width:24px;height:24px;min-height:24px;accent-color:var(--brand);flex:0 0 24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a,.chips button{min-height:48px}
+.out{margin-top:14px;background:var(--surface2);border:1px dashed var(--line);border-radius:16px;padding:14px;overflow-wrap:anywhere}
+.out:empty{display:none}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--brand2);border-radius:99px;transition:width .3s}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th{color:var(--muted);font-size:14px}
+ol,ul{padding-inline-start:22px}li{margin-bottom:8px}
+.toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--surface2);border:1px solid var(--gold);border-radius:16px;padding:14px 18px;z-index:40;display:none;box-shadow:var(--shadow);font-weight:700}
+.badge{display:inline-block;border:1px solid var(--brand);color:var(--brand2);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--brand2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطي للمحتوى</a>
+<header class="top"><div class="top-in">
+<a class="btn ghost" href="./" aria-label="رجوع لبرامجي">‹ برامجي</a>
+<img src="icon-router.svg" alt="" width="46" height="46">
+<div><h1>الراوتر والواي فاي</h1><p>أدوات عملية جاهزة للشغل</p></div>
+<div class="sp"></div>
+<button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر الفاتح والداكن">◐</button>
+</div></header>
+
+<main class="wrap" id="main">
+<div class="hero">
+<h2>افهم شبكتك، وصلّحها خطوة خطوة</h2>
+<p>حالة الاتصال، عنوانك العام، صفحة الراوتر، السرعة، أفضل قناة، باسورد قوي للعرض المحلي، وحاسبة شبكة — كل ده من مكان واحد.</p>
+<div class="status" role="status"><span class="dot" id="onlineDot" aria-hidden="true"></span><span id="onlineText">بنفحص الاتصال…</span></div>
+</div>
+
+<div class="limits" role="note">
+<strong>حدود صريحة عشان أمانك:</strong>
+الصفحة دي <strong>ما بتتحكمش في الراوتر</strong> وما تقدرش تغيّر إعداداته؛ أي تغيير بيتم بنفسك من صفحة الراوتر الرسمية.
+<strong>المساعد بيفتحلك صفحة الراوتر بس، وما بيشوفش ولا بيجمع ولا بيحفظ أي باسورد.</strong> ما تكتبش هنا باسورد دخول الراوتر ولا باسورد الواي فاي أبدًا — مفيش هنا مكان لكتابتهم أصلًا، ومفيش حفظ باسورد ولا كود QR فيه باسورد. التطبيق PWA للأدوات والإرشاد، ومفيش أي تحكم فعلي في الراوتر.
+</div>
+
+<nav class="tools" aria-label="أدوات الراوتر">
+<a href="#dashboard">لوحة الاتصال</a><a href="#admin">صفحة الراوتر</a><a href="#speed">السرعة</a><a href="#channel">قناة الواي فاي</a><a href="#password">باسورد قوي</a><a href="#subnet">حاسبة الشبكة</a><a href="#dns">DNS</a><a href="#fix">حل المشاكل</a>
+</nav>
+
+<section class="card" id="dashboard" aria-labelledby="dashH">
+<h2 id="dashH">📡 لوحة الاتصال</h2>
+<p class="sub">معلومات المتصفح عن اتصالك الحالي. المتصفح ما يعرفش اسم شبكة الواي فاي ولا الأجهزة المتصلة — دي تشوفها من صفحة الراوتر.</p>
+<div class="grid" id="connGrid" aria-live="polite"></div>
+<p style="margin-top:14px"><button id="refreshConn" type="button">↻ حدّث معلومات الاتصال</button>
+<button id="latencyBtn" type="button">قيس زمن الاستجابة التقريبي</button></p>
+<div class="out" id="latencyOut" aria-live="polite"></div>
+
+<h3>عنوان IP العام ومعلومات الشبكة</h3>
+<p class="sub">ده اختياري وبموافقتك بس: لما تدوس الزر، المتصفح هيكلم خدمة خارجية (ipapi.co، ولو فشلت ipwho.is) فهتشوف عنوان IP العام بتاعك وترجعلك المدينة التقريبية ومزود الخدمة. من غير ما تدوس، مفيش أي طلب بيطلع.</p>
+<button class="primary" id="ipBtn" type="button">موافق — هات عنوان IP العام</button>
+<div class="out" id="ipOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="admin" aria-labelledby="adminH">
+<h2 id="adminH">⚙️ صفحة إعدادات الراوتر</h2>
+<p class="sub">لازم تكون متصل بنفس شبكة الراوتر (واي فاي أو كابل). بيانات الدخول غالبًا على ملصق تحت الراوتر، وتتكتب في صفحة الراوتر نفسها بس — مش هنا.</p>
+<div class="chips" id="gatewayChips"></div>
+<label for="customGateway">أو اكتب عنوان الراوتر بتاعك</label>
+<input id="customGateway" class="ltr" type="text" inputmode="url" autocomplete="off" placeholder="192.168.1.1">
+<div class="grid" style="margin-top:12px">
+<button class="primary" id="openGateway" type="button">افتح صفحة الراوتر</button>
+<button id="copyGateway" type="button">انسخ العنوان</button>
+</div>
+<div class="out" id="gatewayOut" aria-live="polite"></div>
+<details><summary>الصفحة ما فتحتش؟</summary>
+<ul>
+<li>اتأكد إنك على واي فاي البيت مش بيانات الموبايل، واقفل أي VPN مؤقتًا.</li>
+<li>جرّب العناوين الشائعة اللي فوق واحد واحد، أو شوف «البوابة / Gateway» في إعدادات الواي فاي على موبايلك.</li>
+<li>بعض المتصفحات بتحذر إن صفحة الراوتر HTTP مش آمنة — ده طبيعي داخل شبكتك المحلية لو العنوان صح.</li>
+<li>لو نسيت باسورد الدخول، الحل الرسمي هو زر Reset على الراوتر أو شركة الإنترنت — وده بيرجع كل الإعدادات لضبط المصنع.</li>
+</ul></details>
+</section>
+
+<section class="card" id="speed" aria-labelledby="speedH">
+<h2 id="speedH">🚀 قياس السرعة</h2>
+<p class="sub">مواقع القياس ما بتسمحش بالتضمين جوه الصفحات، فبنفتحها في صفحة جديدة. القياس بيستهلك بيانات، وكل ما كنت قريب من الراوتر النتيجة أدق.</p>
+<div class="grid">
+<a class="btn primary" href="https://fast.com/ar/" target="_blank" rel="noopener">Fast.com ↗</a>
+<a class="btn" href="https://www.speedtest.net/" target="_blank" rel="noopener">Speedtest ↗</a>
+<a class="btn" href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare ↗</a>
+<button id="copySpeedTips" type="button">انسخ نصايح قياس دقيق</button>
+</div>
+<h3>فسّر نتيجتك</h3>
+<div class="grid3">
+<div><label for="spDown">التحميل Mbps</label><input id="spDown" type="number" min="0" step="any" inputmode="decimal" placeholder="مثال: 45"></div>
+<div><label for="spUp">الرفع Mbps</label><input id="spUp" type="number" min="0" step="any" inputmode="decimal" placeholder="مثال: 12"></div>
+<div><label for="spPing">Ping بالمللي ثانية</label><input id="spPing" type="number" min="0" step="any" inputmode="decimal" placeholder="مثال: 18"></div>
+</div>
+<p style="margin-top:14px"><button class="primary" id="interpretSpeed" type="button">النتيجة دي تكفي لإيه؟</button></p>
+<div class="out" id="speedOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="channel" aria-labelledby="chanH">
+<h2 id="chanH">📶 مخطط قناة الواي فاي</h2>
+<p class="sub">لو الشبكات حوالينك كتير، اختيار قناة أقل زحمة بيفرق. شوف قنوات الجيران من صفحة الراوتر أو تطبيق تحليل واي فاي، واكتبها هنا.</p>
+<label for="band">النطاق</label>
+<select id="band"><option value="24">2.4GHz — مدى أطول، زحمة أكتر</option><option value="5">5GHz — أسرع، مدى أقصر</option></select>
+<label for="neighborChannels">قنوات الشبكات اللي حواليك (افصل بفاصلة)</label>
+<input id="neighborChannels" class="ltr" type="text" inputmode="numeric" autocomplete="off" placeholder="1, 6, 6, 11, 3">
+<label for="width">عرض القناة عندك</label>
+<select id="width"><option value="20">20MHz — الأثبت في الزحمة</option><option value="40">40MHz</option><option value="80">80MHz — 5GHz بس غالبًا</option></select>
+<p style="margin-top:14px"><button class="primary" id="planChannel" type="button">احسب أفضل قناة</button></p>
+<div class="out" id="channelOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="password" aria-labelledby="passH">
+<h2 id="passH">🔐 مولّد باسورد قوي</h2>
+<p class="sub">بيتعمل على جهازك بمولّد أرقام عشوائية آمن (Web Crypto) وبيتعرض على الشاشة بس: مش بيتحفظ، مش بيتنسخ تلقائيًا، ومش بيتحط في QR ولا بيتبعت لأي مكان. اكتبه بنفسك في صفحة الراوتر، وبعدين امسحه من الشاشة.</p>
+<label for="passLen">طول الباسورد: <span id="passLenVal">18</span> حرف</label>
+<input id="passLen" type="range" min="12" max="40" step="1" value="18">
+<label class="check" for="passUpper"><input id="passUpper" type="checkbox" checked> حروف كبيرة</label>
+<label class="check" for="passNumbers"><input id="passNumbers" type="checkbox" checked> أرقام</label>
+<label class="check" for="passSymbols"><input id="passSymbols" type="checkbox" checked> رموز</label>
+<label class="check" for="passEasy"><input id="passEasy" type="checkbox"> سهل القراءة (من غير حروف بتتلخبط)</label>
+<button class="primary" id="genPass" type="button">اعمل باسورد جديد</button>
+<label for="passOut">الباسورد</label>
+<input id="passOut" class="ltr" type="text" readonly autocomplete="off" placeholder="دوس «اعمل باسورد جديد»">
+<div class="bar" aria-hidden="true"><i id="passBar" style="width:0%"></i></div>
+<p class="small" id="passStrength" aria-live="polite"></p>
+<button id="clearPass" type="button">امسح الباسورد من الشاشة</button>
+<p class="small">هيتمسح لوحده بعد ٦٠ ثانية لو ما مسحتوش.</p>
+</section>
+
+<section class="card" id="subnet" aria-labelledby="subnetH">
+<h2 id="subnetH">🧮 حاسبة الشبكة والأجهزة</h2>
+<p class="sub">احسب نطاق شبكتك، واعرف عنوان جهاز ثابت آمن، واتأكد إن عنوان معين جوه شبكتك.</p>
+<div class="grid">
+<div><label for="ipInput">عنوان IP</label><input id="ipInput" class="ltr" type="text" inputmode="decimal" autocomplete="off" value="192.168.1.10"></div>
+<div><label for="prefix">البادئة CIDR</label>
+<select id="prefix"><option value="24" selected>/24 — الأشيع في البيت (255.255.255.0)</option><option value="25">/25</option><option value="26">/26</option><option value="27">/27</option><option value="28">/28</option><option value="23">/23</option><option value="22">/22</option><option value="16">/16</option><option value="30">/30</option></select></div>
+</div>
+<p style="margin-top:14px"><button class="primary" id="calcSubnet" type="button">احسب الشبكة</button></p>
+<div class="out" id="subnetOut" aria-live="polite"></div>
+<h3>اقترح عناوين ثابتة لأجهزتك</h3>
+<div class="grid">
+<div><label for="gatewayIp">عنوان الراوتر (البوابة)</label><input id="gatewayIp" class="ltr" type="text" inputmode="decimal" autocomplete="off" value="192.168.1.1"></div>
+<div><label for="deviceCount">عدد الأجهزة</label><input id="deviceCount" type="number" min="1" max="50" value="5"></div>
+</div>
+<p style="margin-top:14px"><button id="suggestIps" type="button">اقترح عناوين</button></p>
+<div class="out" id="suggestOut" aria-live="polite"></div>
+<p class="small">الأفضل تحجز العنوان من صفحة الراوتر (DHCP Reservation) بدل تثبيته على الجهاز، عشان ما يحصلش تعارض. وخلّي العناوين الثابتة بره نطاق توزيع DHCP لو هتثبتها يدويًا.</p>
+</section>
+
+<section class="card" id="dns" aria-labelledby="dnsH">
+<h2 id="dnsH">🌐 دليل DNS</h2>
+<p class="sub">تغيير DNS ممكن يسرّع فتح المواقع أو يحجب إعلانات/مواقع ضارة حسب الخدمة، لكنه مش هيزوّد سرعة خطك نفسه. غيّره من صفحة الراوتر عشان يطبق على البيت كله، أو من الجهاز نفسه.</p>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>الخدمة</th><th>الأساسي</th><th>الاحتياطي</th><th>مناسبة لـ</th><th></th></tr></thead>
+<tbody id="dnsBody"></tbody></table></div>
+<details><summary>أغيّر DNS إزاي؟</summary>
+<ol>
+<li><strong>من الراوتر:</strong> افتح صفحة الراوتر، دور على Internet / WAN / DHCP، وحط الأساسي والاحتياطي، واحفظ وأعد تشغيل الراوتر.</li>
+<li><strong>أندرويد (Private DNS):</strong> الإعدادات ← الشبكة ← DNS الخاص ← اسم المضيف: <span class="ltr">one.one.one.one</span> (Cloudflare) أو <span class="ltr">dns.google</span>.</li>
+<li><strong>ويندوز:</strong> الإعدادات ← الشبكة والإنترنت ← Wi-Fi ← تعيين خادم DNS يدويًا.</li>
+<li>لو موقع بنكي أو خدمة محلية وقفت بعد التغيير، ارجع لـ DNS التلقائي بتاع شركة الإنترنت.</li>
+</ol></details>
+</section>
+
+<section class="card" id="fix" aria-labelledby="fixH">
+<h2 id="fixH">🛠️ حل المشاكل خطوة خطوة</h2>
+<label for="symptom">إيه المشكلة اللي عندك؟</label>
+<select id="symptom">
+<option value="none">النت فاصل خالص</option>
+<option value="slow">النت بطيء</option>
+<option value="wifi">الواي فاي بيقطع أو ضعيف في أوضة</option>
+<option value="one">جهاز واحد بس مش بيتصل</option>
+<option value="sites">مواقع معينة مش بتفتح</option>
+<option value="unknown">فيه جهاز غريب على الشبكة</option>
+</select>
+<div class="out" id="symptomOut" aria-live="polite"></div>
+
+<h3>قائمة فحص سريعة</h3>
+<p class="small">علّم على اللي عملته — العلامات بتتحفظ على جهازك بس، وتقدر تصفّرها أي وقت. <span class="badge" id="checkProgress"></span></p>
+<div id="checklist"></div>
+<div class="bar" aria-hidden="true"><i id="checkBar" style="width:0%"></i></div>
+<button id="resetChecklist" type="button">صفّر القائمة</button>
+
+<h3>أمان الشبكة في دقيقة</h3>
+<ul>
+<li>حماية WPA2 أو WPA3، وباسورد واي فاي طويل ومختلف عن باسورد دخول الراوتر.</li>
+<li>اقفل WPS، وغيّر باسورد دخول الراوتر الافتراضي.</li>
+<li>حدّث برنامج الراوتر من الشركة، واعمل نسخة احتياطية من الإعدادات قبل أي تعديل كبير.</li>
+<li>شبكة ضيوف منفصلة للزوار، بدل باسوردك الأساسي.</li>
+<li>حط الراوتر في مكان عالي ومفتوح في نص البيت، بعيد عن المعدن والميكروويف.</li>
+</ul>
+</section>
+
+<p class="small" style="text-align:center">برامجي — أدوات محلية على جهازك، ما عدا طلب IP العام الاختياري وروابط قياس السرعة وصفحة الراوتر اللي بتفتحها بنفسك.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+// أمان: مسح أي حفظ قديم من نسخة سابقة كان ممكن يحتوي باسورد.
+try{localStorage.removeItem("baramji.router.prefs.v1");}catch(e){}
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastT=null;
+function toast(t){var el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){el.style.display="none";},4200);}
+function copyText(t,ok){
+  function done(){toast(ok||"اتنسخ ✅");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("ما قدرناش ننسخ تلقائيًا — انسخه يدويًا.");}ta.remove();}
+}
+// المظهر
+(function(){try{var th=localStorage.getItem("baramji.router.theme");if(th)document.documentElement.dataset.theme=th;else if(matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.dataset.theme="light";}catch(e){}
+$("themeBtn").onclick=function(){var next=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=next;try{localStorage.setItem("baramji.router.theme",next);}catch(e){}};})();
+
+// لوحة الاتصال
+function connInfo(){
+  var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  var typeMap={"slow-2g":"بطيء جدًا (2G)","2g":"2G","3g":"3G","4g":"4G أو أسرع"};
+  var rows=[
+    ["الحالة",navigator.onLine?"متصل بالإنترنت ✅":"غير متصل ❌"],
+    ["نوع الاتصال التقديري",c&&c.effectiveType?(typeMap[c.effectiveType]||c.effectiveType):"المتصفح مش بيعلنه"],
+    ["وسيلة الاتصال",c&&c.type?({wifi:"واي فاي",cellular:"بيانات موبايل",ethernet:"كابل",none:"مفيش"}[c.type]||c.type):"المتصفح مش بيعلنها"],
+    ["السرعة التقديرية",c&&c.downlink?("حوالي "+c.downlink+" Mbps"):"غير متاحة من المتصفح"],
+    ["زمن الاستجابة التقديري",c&&c.rtt?("حوالي "+c.rtt+" مللي ثانية"):"غير متاح من المتصفح"],
+    ["توفير البيانات",c&&typeof c.saveData==="boolean"?(c.saveData?"مفعّل":"مش مفعّل"):"غير معروف"],
+    ["لغة الجهاز",navigator.language||"—"],
+    ["المنطقة الزمنية",Intl.DateTimeFormat().resolvedOptions().timeZone||"—"]
+  ];
+  $("connGrid").innerHTML=rows.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong></div>';}).join("");
+  $("onlineDot").className="dot"+(navigator.onLine?" on":"");
+  $("onlineText").textContent=navigator.onLine?"أنت متصل بالإنترنت":"أنت غير متصل دلوقتي";
+}
+connInfo();
+$("refreshConn").onclick=function(){connInfo();toast("اتحدثت معلومات الاتصال.");};
+addEventListener("online",connInfo);addEventListener("offline",connInfo);
+if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener("change",connInfo);
+
+$("latencyBtn").onclick=function(){
+  var out=$("latencyOut");out.textContent="بنقيس…";var times=[],i=0;
+  function once(){
+    var t0=performance.now();
+    fetch("icon-router.svg?ping="+Date.now()+"-"+i,{cache:"no-store"}).then(function(r){return r.blob();}).then(function(){
+      times.push(Math.round(performance.now()-t0));i++;
+      if(i<3)once();else{
+        times.sort(function(a,b){return a-b;});
+        out.innerHTML="زمن الوصول لخادم التطبيق (مش للراوتر): <strong class='ltr'>"+times.join(" / ")+" ms</strong> — الوسيط <strong>"+times[1]+" مللي ثانية</strong>. ده مؤشر تقريبي لجودة الاتصال، وبيتأثر ببعد الخادم.";
+      }
+    }).catch(function(){out.textContent="ما قدرناش نقيس — غالبًا مفيش اتصال بالإنترنت دلوقتي.";});
+  }
+  once();
+};
+
+// IP العام بموافقة صريحة
+$("ipBtn").onclick=function(){
+  var btn=$("ipBtn"),out=$("ipOut");btn.disabled=true;btn.textContent="بنجيب المعلومات…";out.textContent="";
+  function show(d,src){
+    var rows=[["عنوان IP العام",d.ip],["المدينة التقريبية",[d.city,d.region,d.country].filter(Boolean).join("، ")],["مزود الخدمة",d.org||d.isp],["المنطقة الزمنية",d.timezone],["المصدر",src]];
+    out.innerHTML='<div class="grid">'+rows.filter(function(r){return r[1];}).map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><strong class="ltr">'+esc(r[1])+'</strong></div>';}).join("")+'</div><p class="small">الموقع تقريبي على مستوى المدينة غالبًا، وIP العام ممكن يكون مشترك بين عملاء كتير عند شركة الإنترنت (CGNAT).</p>';
+  }
+  function fail(){out.textContent="ما قدرناش نجيب المعلومات دلوقتي. اتأكد من الاتصال وحاول تاني.";}
+  function done(){btn.disabled=false;btn.textContent="موافق — حدّث عنوان IP العام";}
+  fetch("https://ipapi.co/json/").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    if(!d||!d.ip)throw 0;show({ip:d.ip,city:d.city,region:d.region,country:d.country_name,org:d.org,timezone:d.timezone},"ipapi.co");done();
+  }).catch(function(){
+    fetch("https://ipwho.is/").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+      if(!d||!d.ip)throw 0;show({ip:d.ip,city:d.city,region:d.region,country:d.country,org:d.connection&&d.connection.isp,timezone:d.timezone&&d.timezone.id},"ipwho.is");done();
+    }).catch(function(){fail();done();});
+  });
+};
+
+// روابط الراوتر
+var GATEWAYS=["192.168.1.1","192.168.0.1","192.168.1.254","192.168.100.1","192.168.8.1","10.0.0.1","tplinkwifi.net","routerlogin.net"];
+$("gatewayChips").innerHTML=GATEWAYS.map(function(g){return '<a class="btn ltr" href="http://'+g+'/" target="_blank" rel="noopener">'+g+' ↗</a>';}).join("");
+function validGateway(g){
+  g=String(g||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(g))return g.split(".").every(function(x){return Number(x)<=255;})?g:null;
+  if(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(g))return g;
+  return null;
+}
+$("openGateway").onclick=function(){
+  var g=validGateway($("customGateway").value);
+  if(!g){$("gatewayOut").textContent="اكتب عنوان صحيح زي 192.168.1.1 — أو دوس على عنوان شائع من اللي فوق.";return;}
+  window.open("http://"+g+"/","_blank","noopener");
+  $("gatewayOut").innerHTML="فتحنا <strong class='ltr'>http://"+esc(g)+"</strong> في صفحة جديدة. لو ما فتحتش، اتأكد إنك على نفس شبكة الراوتر وجرّب عنوان تاني.";
+};
+$("copyGateway").onclick=function(){
+  var g=validGateway($("customGateway").value)||"192.168.1.1";
+  copyText("http://"+g+"/","اتنسخ عنوان الراوتر ✅");
+};
+
+// السرعة
+$("copySpeedTips").onclick=function(){copyText("نصايح قياس سرعة دقيق:\n1) قرّب من الراوتر أو استخدم كابل.\n2) وقّف التحميلات والبث أثناء القياس.\n3) قيس 3 مرات وخد المتوسط.\n4) قارن النتيجة بسرعة باقتك، وجرّب 5GHz لو متاحة.","اتنسخت نصايح القياس ✅");};
+$("interpretSpeed").onclick=function(){
+  var d=parseFloat($("spDown").value),u=parseFloat($("spUp").value),p=parseFloat($("spPing").value),out=$("speedOut");
+  if(!(d>0)){out.textContent="اكتب سرعة التحميل على الأقل.";return;}
+  var uses=[];
+  uses.push(d>=25?"بث 4K على شاشة واحدة براحته":d>=10?"بث HD براحته":d>=5?"بث SD وتصفح واجتماعات صوت":"تصفح ورسائل بس غالبًا");
+  if(d>=50)uses.push("أكتر من شاشة/جهاز في نفس الوقت");
+  if(d>=100)uses.push("تحميل ملفات كبيرة وألعاب بسرعة كويسة");
+  var game=isNaN(p)?"":(p<=30?"الـPing ممتاز للألعاب التنافسية.":p<=60?"الـPing كويس لمعظم الألعاب.":p<=100?"الـPing مقبول، ممكن تحس بتأخير في الألعاب السريعة.":"الـPing عالي — الألعاب التنافسية هتتأثر، جرّب كابل أو قرّب من الراوتر.");
+  var up=isNaN(u)?"":(u>=20?"الرفع ممتاز للاجتماعات ورفع الملفات.":u>=5?"الرفع كافي لاجتماعات فيديو.":"الرفع ضعيف — اجتماعات الفيديو ورفع الملفات هيتعبوك.");
+  out.innerHTML="<strong>النتيجة تكفي لـ:</strong> "+esc(uses.join("، "))+"."+(game?"<br>"+esc(game):"")+(up?"<br>"+esc(up):"")+"<br><span class='small'>لو النتيجة أقل بكتير من سرعة باقتك وانت قريب من الراوتر، جرّب كابل مباشر؛ لو لسه قليلة كلم شركة الإنترنت بالنتيجة والوقت.</span>";
+};
+
+// مخطط القنوات
+$("planChannel").onclick=function(){
+  var band=$("band").value,width=Number($("width").value),out=$("channelOut");
+  var neigh=($("neighborChannels").value.match(/\d+/g)||[]).map(Number);
+  var candidates=band==="24"?[1,6,11]:[36,40,44,48,52,56,60,64,149,153,157,161];
+  function score(ch){
+    var s=0;
+    neigh.forEach(function(n){
+      if(band==="24"){var dist=Math.abs(ch-n);s+=dist===0?3:dist<5?(5-dist)*0.6:0;}
+      else s+=ch===n?3:Math.abs(ch-n)<4?1:0;
+    });
+    return Math.round(s*10)/10;
+  }
+  var scored=candidates.map(function(ch){return{ch:ch,s:score(ch)};}).sort(function(a,b){return a.s-b.s||a.ch-b.ch;});
+  var best=scored[0],maxS=Math.max.apply(null,scored.map(function(x){return x.s;}).concat([1]));
+  var advice=band==="24"
+    ?"في 2.4GHz القنوات غير المتداخلة هي 1 و6 و11 بس، وعرض 20MHz أثبت في الزحمة من 40MHz."
+    :"في 5GHz القنوات أوسع وأقل زحمة؛ قنوات 52–64 ممكن تتأثر برادار (DFS) فتتنقل لوحدها، و149+ قوية في أجهزة كتير لو مدعومة عندك.";
+  if(width>20&&band==="24")advice+=" انت مختار 40MHz في نطاق مزدحم — جرّب 20MHz وقارن الثبات.";
+  out.innerHTML="<strong>أفضل قناة مقترحة: "+best.ch+"</strong> (درجة زحمة "+best.s+" — الأقل أفضل)"+
+    scored.map(function(x){return '<div style="margin-top:10px"><span class="ltr">CH '+x.ch+'</span> <span class="small">زحمة '+x.s+'</span><div class="bar"><i style="width:'+Math.round(x.s/maxS*100)+'%"></i></div></div>';}).join("")+
+    "<p class='small'>"+esc(advice)+" غيّر القناة من صفحة الراوتر (Wireless Settings)، وبعدين قيس السرعة والثبات وقارن.</p>";
+};
+
+// الباسورد
+$("passLen").oninput=function(){$("passLenVal").textContent=this.value;};
+function randInt(max){
+  var limit=Math.floor(4294967296/max)*max,buf=new Uint32Array(1),x;
+  do{crypto.getRandomValues(buf);x=buf[0];}while(x>=limit);
+  return x%max;
+}
+$("genPass").onclick=function(){
+  var easy=$("passEasy").checked;
+  var sets=["abcdefghjkmnpqrstuvwxyz"];
+  if(!easy)sets[0]="abcdefghijklmnopqrstuvwxyz";
+  if($("passUpper").checked)sets.push(easy?"ABCDEFGHJKMNPQRSTUVWXYZ":"ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  if($("passNumbers").checked)sets.push(easy?"23456789":"0123456789");
+  if($("passSymbols").checked)sets.push("!@#$%^&*()-_=+");
+  var len=Number($("passLen").value),all=sets.join(""),chars=[];
+  sets.forEach(function(s){chars.push(s[randInt(s.length)]);});
+  while(chars.length<len)chars.push(all[randInt(all.length)]);
+  for(var i=chars.length-1;i>0;i--){var j=randInt(i+1),t=chars[i];chars[i]=chars[j];chars[j]=t;}
+  var pass=chars.join("");$("passOut").value=pass;
+  var entropy=Math.round(len*Math.log2(all.length));
+  var label=entropy>=100?"ممتاز جدًا":entropy>=80?"قوي جدًا":entropy>=60?"قوي":"مقبول — زوّد الطول لو تقدر";
+  $("passBar").style.width=Math.min(100,entropy)+"%";
+  $("passStrength").textContent="القوة التقديرية: "+label+" (حوالي "+entropy+" بت من العشوائية). احفظه في مدير كلمات سر، وما تستخدموش في مكان تاني.";
+  clearTimeout(window._passClearT);window._passClearT=setTimeout(function(){$("passOut").value="";$("passStrength").textContent="اتمسح الباسورد من الشاشة تلقائيًا.";$("passBar").style.width="0%";},60000);
+  toast("اتعمل باسورد جديد — للعرض المحلي بس 🔐");
+};
+$("clearPass").onclick=function(){$("passOut").value="";$("passStrength").textContent="";$("passBar").style.width="0%";toast("اتمسح الباسورد من الشاشة 🧹");};
+
+// حاسبة الشبكة
+function parseIp(s){
+  var p=String(s||"").trim().split(".");
+  if(p.length!==4)return null;
+  var n=0;
+  for(var i=0;i<4;i++){if(!/^\d{1,3}$/.test(p[i])||Number(p[i])>255)return null;n=n*256+Number(p[i]);}
+  return n>>>0;
+}
+function ipStr(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join(".");}
+function maskFor(prefix){return prefix===0?0:(0xFFFFFFFF<<(32-prefix))>>>0;}
+$("calcSubnet").onclick=function(){
+  var ip=parseIp($("ipInput").value),prefix=Number($("prefix").value),out=$("subnetOut");
+  if(ip===null){out.textContent="اكتب عنوان IP صحيح زي 192.168.1.10";return;}
+  var mask=maskFor(prefix),net=(ip&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
+  var hosts=prefix>=31?0:Math.pow(2,32-prefix)-2;
+  var priv=(net>>>24)===10||((net>>>24)===172&&((net>>>16)&255)>=16&&((net>>>16)&255)<=31)||((net>>>24)===192&&((net>>>16)&255)===168);
+  var rows=[["عنوان الشبكة",ipStr(net)+"/"+prefix],["قناع الشبكة",ipStr(mask)],["عنوان البث Broadcast",ipStr(bcast)],
+    ["أول عنوان جهاز",hosts?ipStr(net+1):"—"],["آخر عنوان جهاز",hosts?ipStr(bcast-1):"—"],
+    ["عدد الأجهزة الممكنة",hosts.toLocaleString("ar-EG")],["بوابة مقترحة",hosts?ipStr(net+1):"—"],
+    ["نوع الشبكة",priv?"خاصة (داخل البيت)":"عامة — اتأكد إن ده قصدك"]];
+  out.innerHTML='<div class="grid">'+rows.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><strong class="ltr">'+esc(r[1])+'</strong></div>';}).join("")+"</div>";
+};
+$("suggestIps").onclick=function(){
+  var gw=parseIp($("gatewayIp").value),count=Math.min(50,Math.max(1,Number($("deviceCount").value)||1)),out=$("suggestOut");
+  if(gw===null){out.textContent="اكتب عنوان راوتر صحيح زي 192.168.1.1";return;}
+  var prefix=Number($("prefix").value),mask=maskFor(prefix),net=(gw&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
+  var start=Math.max(net+2,(gw&0xFFFFFF00)>>>0|200),list=[];
+  for(var n=start;n<bcast&&list.length<count;n++){if(n!==gw)list.push(ipStr(n));}
+  if(!list.length){out.textContent="النطاق ضيق على اقتراحات — جرّب بادئة أصغر زي /24.";return;}
+  out.innerHTML="<strong>عناوين مقترحة (من آخر النطاق عشان تبعد عن توزيع DHCP المعتاد):</strong><br><span class='ltr'>"+list.join("<br>")+"</span>"+
+   "<p class='small'>قبل ما تثبّت أي عنوان، اتأكد من صفحة الراوتر إن نطاق DHCP ما بيوزعش العناوين دي، أو احجزها من الراوتر نفسه (الأفضل).</p>"+
+   "<p><button type='button' id='copyIps'>انسخ العناوين</button></p>";
+  $("copyIps").onclick=function(){copyText(list.join("\n"),"اتنسخت العناوين ✅");};
+};
+
+// DNS
+var DNS=[
+ ["Cloudflare","1.1.1.1","1.0.0.1","سرعة وخصوصية"],
+ ["Google","8.8.8.8","8.8.4.4","ثبات وانتشار"],
+ ["Quad9","9.9.9.9","149.112.112.112","حجب المواقع الضارة"],
+ ["AdGuard","94.140.14.14","94.140.15.15","تقليل الإعلانات والتتبع"],
+ ["Cloudflare عائلي","1.1.1.3","1.0.0.3","حجب محتوى غير مناسب للعيلة"]
+];
+$("dnsBody").innerHTML=DNS.map(function(d,i){
+  return "<tr><td><strong>"+esc(d[0])+"</strong></td><td class='ltr'>"+d[1]+"</td><td class='ltr'>"+d[2]+"</td><td>"+esc(d[3])+"</td><td><button type='button' data-dns='"+i+"'>انسخ</button></td></tr>";
+}).join("");
+$("dnsBody").addEventListener("click",function(ev){
+  var b=ev.target.closest&&ev.target.closest("[data-dns]");if(!b)return;
+  var d=DNS[Number(b.dataset.dns)];
+  copyText("DNS الأساسي: "+d[1]+"\nDNS الاحتياطي: "+d[2],"اتنسخ DNS "+d[0]+" ✅");
+});
+
+// حل المشاكل
+var SYMPTOMS={
+ none:["اتأكد إن الراوتر واصل كهربا ولمبة الإنترنت/DSL أو LOS: لو LOS حمرا، المشكلة غالبًا في الخط أو الألياف وكلم الشركة.","افصل الراوتر من الكهربا 30 ثانية ووصّله، واستنى 3 دقائق لحد ما اللمبات تستقر.","جرّب جهاز تاني وكابل مباشر؛ لو كله فاصل فالمشكلة من الخط أو الشركة مش الواي فاي.","راجع فاتورة/باقة الإنترنت، وبعدين كلم الدعم وقلهم حالة اللمبات بالظبط."],
+ slow:["قيس السرعة جنب الراوتر، وبعدين بكابل لو تقدر، وقارن بسرعة باقتك.","شوف مين بيحمّل أو بيبث دلوقتي، وجرّب 5GHz للأجهزة القريبة.","غيّر قناة 2.4GHz بالأداة اللي فوق لو الزحمة عالية.","أعد تشغيل الراوتر، ولو البطء في وقت ثابت كل يوم فغالبًا زحمة شبكة الشركة — وثّق القياسات وكلمهم."],
+ wifi:["قرّب من الراوتر: لو الإشارة بقت قوية، المشكلة مكان/حوائط مش خط.","حط الراوتر عالي وفي مكان مفتوح، وبعيد عن المعدن والمرايات والميكروويف.","2.4GHz بيعدي الحوائط أحسن، و5GHz أسرع للقريب.","لبيت كبير أو حوائط تقيلة، الحل الحقيقي نقطة وصول/مكرر سلكي أو Mesh — مش تغيير باسورد."],
+ one:["اقفل واي فاي الجهاز وافتحه، وانسَ الشبكة واتصل من جديد بالباسورد الصح.","أعد تشغيل الجهاز، واتأكد إن التاريخ والوقت مضبوطين.","لو الجهاز قديم، جرّب وضع WPA2 بدل WPA3 بس من صفحة الراوتر.","اتأكد إنه مش محظور في قائمة أجهزة الراوتر أو فلتر MAC."],
+ sites:["جرّب موقع تاني وتطبيق تاني عشان تعرف المشكلة عامة ولا موقع واحد.","غيّر DNS مؤقتًا لـ1.1.1.1 من الدليل اللي فوق وقارن.","اقفل VPN أو بروكسي، وامسح كاش المتصفح أو جرّب متصفح تاني.","لو مواقع بنكية بس، ممكن تكون حاجبة IP الشركة — كلم البنك أو الشركة."],
+ unknown:["ادخل صفحة الراوتر وشوف قائمة الأجهزة المتصلة وقارنها بأجهزة بيتك.","غيّر باسورد الواي فاي فورًا لباسورد قوي من الأداة اللي فوق، ووصّل أجهزتك من جديد.","اقفل WPS وفعّل WPA2/WPA3، وغيّر باسورد دخول الراوتر.","لو الجهاز الغريب رجع بعد تغيير الباسورد، اعمل Reset للراوتر واضبطه من جديد أو كلم الشركة."]
+};
+function renderSymptom(){
+  var steps=SYMPTOMS[$("symptom").value]||[];
+  $("symptomOut").innerHTML="<strong>جرّب بالترتيب:</strong><ol>"+steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol>";
+}
+$("symptom").onchange=renderSymptom;renderSymptom();
+
+var CHECKS=["أعدت تشغيل الراوتر واستنيت اللمبات تستقر","اتأكدت إن الكابلات واصلة كويس ومفيش تلف","جرّبت جهاز تاني أو كابل مباشر","قست السرعة وقارنتها بالباقة","راجعت مكان الراوتر وقربت منه للتجربة","راجعت قناة الواي فاي والزحمة حواليا","اتأكدت إن مفيش تحميلات شغالة في الخلفية","راجعت قائمة الأجهزة المتصلة من صفحة الراوتر"];
+var CHECK_KEY="baramji.router.checklist.v1";
+function loadChecks(){try{return JSON.parse(localStorage.getItem(CHECK_KEY))||[];}catch(e){return[];}}
+function renderChecks(){
+  var done=loadChecks();
+  $("checklist").innerHTML=CHECKS.map(function(c,i){
+    return '<label class="check" for="chk'+i+'"><input id="chk'+i+'" type="checkbox" data-check="'+i+'"'+(done[i]?" checked":"")+"> "+esc(c)+"</label>";
+  }).join("");
+  var n=done.filter(Boolean).length;
+  $("checkProgress").textContent=n+" من "+CHECKS.length;
+  $("checkBar").style.width=(n/CHECKS.length*100)+"%";
+}
+$("checklist").addEventListener("change",function(ev){
+  var i=ev.target.dataset&&ev.target.dataset.check;if(i==null)return;
+  var done=loadChecks();done[Number(i)]=ev.target.checked;
+  try{localStorage.setItem(CHECK_KEY,JSON.stringify(done));}catch(e){}
+  renderChecks();
+  if(done.filter(Boolean).length===CHECKS.length)toast("خلصت كل الفحوصات ✅ لو المشكلة لسه موجودة، كلم شركة الإنترنت بالنتائج.");
+});
+$("resetChecklist").onclick=function(){try{localStorage.removeItem(CHECK_KEY);}catch(e){}renderChecks();toast("اتصفّرت القائمة.");};
+renderChecks();
+
+if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>

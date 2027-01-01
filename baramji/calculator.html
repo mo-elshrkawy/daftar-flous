@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1626">
+<meta name="description" content="آلة حاسبة احترافية: علمية ونسبة مئوية وتحويل وحدات وعملات وزكاة وقروض ودهب وتاريخ وBMI">
+<title>الحاسبة الاحترافية — برامجي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-calculator.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;--bg:#0A1626;--surface:#16283D;--surface2:#1D334D;--ink:#fff;--muted:#9FB3C8;--brand:#0FA08C;--brand2:#14C8A8;--danger:#E63950;--pink:#FF7A90;--gold:#E3C078;--line:#243A52;--r:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(620px 340px at 88% -90px,rgba(20,200,168,.16),transparent 65%),linear-gradient(180deg,#0A1626,#081120 420px);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+button,input,select{font-family:var(--font)}
+button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer;padding:8px 12px;touch-action:manipulation}
+button:active{transform:scale(.98)}button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700;width:100%;min-height:52px;font-size:17px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.head{position:sticky;top:0;z-index:10;background:rgba(10,22,38,.97);margin:0 -16px;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.head h1{font-size:22px;margin:0}.head p{margin:0;color:var(--muted);font-size:14px}
+.logo{border-radius:14px;border:1px solid var(--line);display:block;flex:0 0 auto}
+.back{font-weight:700;color:var(--brand2);text-decoration:none;display:inline-flex;align-items:center;min-height:48px}
+.card{background:rgba(22,40,61,.92);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;scroll-margin-top:84px}
+.card h2{margin:0 0 4px;font-size:20px}.small{color:var(--muted);font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips a{flex:0 0 auto;color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.chips a:active{border-color:var(--brand)}
+.display{background:#081120;border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:104px;text-align:left;direction:ltr}
+#expr{color:var(--muted);font-size:17px;min-height:27px;word-break:break-all;font-variant-numeric:tabular-nums}
+#result{font-size:40px;font-weight:700;line-height:1.25;word-break:break-all;font-variant-numeric:tabular-nums}
+#result.err{color:var(--pink);font-size:22px}
+.memrow{display:flex;gap:6px;margin:10px 0}.memrow button{flex:1;min-height:44px;font-size:14px;font-weight:700;color:var(--muted)}
+.memrow .on{color:var(--gold);border-color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{min-height:58px;font-size:20px;font-weight:600;border-radius:14px;font-variant-numeric:tabular-nums}
+.keys .op{background:var(--surface2);color:var(--brand2);font-weight:700}
+.keys .eq{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.keys .del{color:var(--pink)}
+.sci{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+.sci button{min-height:46px;font-size:14.5px;background:transparent;color:var(--muted);font-weight:600}
+.sci button.on{color:#fff;background:var(--brand);border-color:var(--brand)}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font-size:17px;color-scheme:dark;font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:420px){.row2{grid-template-columns:1fr}.keys button{min-height:54px}}
+.out{background:rgba(15,160,140,.12);border:1px solid var(--brand);border-radius:14px;padding:12px 16px;margin-top:14px;font-size:17px}
+.out b{font-size:22px;font-variant-numeric:tabular-nums}
+.out:empty{display:none}
+.warn{border:1px solid var(--gold);background:rgba(227,192,120,.09);border-radius:14px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.warn strong{color:var(--gold)}
+.hist{display:flex;flex-direction:column}
+.hist button{display:flex;justify-content:space-between;gap:12px;text-align:right;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:52px;direction:ltr}
+.hist button:last-child{border-bottom:0}.hist .h-expr{color:var(--muted);word-break:break-all}.hist .h-res{font-weight:700;white-space:nowrap}
+.btnrow{display:flex;gap:8px;margin-top:12px}.btnrow button{flex:1}
+.swap{width:100%;margin-top:12px;font-weight:700;color:var(--brand2)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="head">
+<a class="back" href="./" aria-label="رجوع للبرامج">‹ برامجي</a>
+<img class="logo" src="icon-calculator.svg" alt="" width="44" height="44">
+<div><h1>الحاسبة الاحترافية</h1><p>علمية وفلوس وتحويلات — كله على جهازك</p></div>
+</header>
+
+<nav class="chips" aria-label="أدوات الحاسبة">
+<a href="#calc">الآلة الحاسبة</a><a href="#percent">النسبة٪</a><a href="#units">تحويل وحدات</a><a href="#currency">عملات</a><a href="#zakat">زكاة</a><a href="#loan">قرض وأقساط</a><a href="#gold">دهب</a><a href="#dates">فرق تاريخ</a><a href="#bmi">BMI</a>
+</nav>
+
+<section class="card" id="calc" aria-labelledby="calcH">
+<h2 id="calcH">الآلة الحاسبة</h2>
+<p class="small">اكتب بالأزرار أو بلوحة مفاتيح الجهاز. دوس «علمي» للجذور والمثلثات واللوغاريتم.</p>
+<div class="display" aria-live="polite"><div id="expr" dir="ltr"></div><div id="result" dir="ltr">0</div></div>
+<div class="memrow" role="group" aria-label="الذاكرة">
+<button type="button" data-mem="mc" aria-label="امسح الذاكرة">MC</button>
+<button type="button" data-mem="mr" id="mrBtn" aria-label="هات اللي في الذاكرة">MR</button>
+<button type="button" data-mem="mplus" aria-label="زوّد الناتج على الذاكرة">M+</button>
+<button type="button" data-mem="mminus" aria-label="نقّص الناتج من الذاكرة">M−</button>
+<button type="button" data-mem="ms" aria-label="احفظ الناتج في الذاكرة">MS</button>
+<button type="button" id="copyBtn">انسخ الناتج</button>
+</div>
+<div class="sci" id="sciKeys" hidden></div>
+<div class="keys" id="keys"></div>
+<div class="btnrow"><button type="button" id="sciToggle" aria-expanded="false">علمي</button><button type="button" id="histToggle" aria-expanded="false">السجل</button></div>
+<div id="histBox" hidden>
+<div class="hist" id="histList"></div>
+<p class="small" id="histEmpty">لسه مفيش عمليات. أي عملية تخلصها بـ = هتتسجل هنا، والدوس عليها يرجّعها.</p>
+<button type="button" id="histClear" style="width:100%">امسح السجل</button>
+</div>
+</section>
+
+<section class="card" id="percent"><h2>النسبة المئوية٪</h2>
+<div class="row2"><div><label for="pcVal">المبلغ / الرقم</label><input id="pcVal" type="number" inputmode="decimal" placeholder="مثال: 1000"></div>
+<div><label for="pcPct">النسبة ٪</label><input id="pcPct" type="number" inputmode="decimal" placeholder="مثال: 15"></div></div>
+<button type="button" class="primary" id="pcBtn" style="margin-top:14px">احسب النسبة</button>
+<div class="out" id="pcOut" aria-live="polite"></div>
+<div class="row2"><div><label for="pcFrom">من رقم</label><input id="pcFrom" type="number" inputmode="decimal" placeholder="مثال: 200"></div>
+<div><label for="pcTo">لرقم</label><input id="pcTo" type="number" inputmode="decimal" placeholder="مثال: 250"></div></div>
+<button type="button" class="primary" id="pcChBtn" style="margin-top:14px">نسبة الزيادة / النقصان</button>
+<div class="out" id="pcChOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="units"><h2>تحويل الوحدات</h2>
+<label for="uCat">نوع التحويل</label><select id="uCat"></select>
+<div class="row2"><div><label for="uVal">القيمة</label><input id="uVal" type="number" inputmode="decimal" placeholder="1"></div>
+<div><label for="uFrom">من</label><select id="uFrom"></select></div></div>
+<button type="button" class="swap" id="uSwap">⇅ بدّل الاتجاه</button>
+<label for="uTo">إلى</label><select id="uTo"></select>
+<div class="out" id="uOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="currency"><h2>تحويل العملات</h2>
+<div class="warn"><strong>أسعار يدوية:</strong> السعر اللي تكتبه هنا هو اللي هيتحسب بيه، وبيتحفظ على جهازك. ده <strong>مش سعر لحظي</strong> من البنك — حدّثه بنفسك قبل ما تعتمد عليه.</div>
+<div class="row2"><div><label for="curAmt">المبلغ</label><input id="curAmt" type="number" inputmode="decimal" placeholder="مثال: 100"></div>
+<div><label for="curFrom">من عملة</label><select id="curFrom"></select></div></div>
+<button type="button" class="swap" id="curSwap">⇅ بدّل الاتجاه</button>
+<label for="curTo">إلى عملة</label><select id="curTo"></select>
+<div class="row2"><div><label id="rateFromLbl" for="rateFrom">سعر العملة الأولى بالجنيه</label><input id="rateFrom" type="number" inputmode="decimal" placeholder="اكتبه بنفسك"></div>
+<div><label id="rateToLbl" for="rateTo">سعر العملة التانية بالجنيه</label><input id="rateTo" type="number" inputmode="decimal" placeholder="اكتبه بنفسك"></div></div>
+<div class="out" id="curOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="zakat"><h2>حاسبة الزكاة</h2>
+<p class="small">زكاة المال 2.5٪ لو مالك وصل النصاب (ما يعادل 85 جرام دهب عيار 24) وعدّى عليه حول كامل. دي حسبة تقديرية تساعدك، وراجع أهل العلم في حالتك.</p>
+<div class="row2"><div><label for="zkCash">فلوس ومدخرات (جنيه)</label><input id="zkCash" type="number" inputmode="decimal" placeholder="0"></div>
+<div><label for="zkGoldG">دهب عندك بما يعادل عيار 24 (جرام)</label><input id="zkGoldG" type="number" inputmode="decimal" placeholder="0"></div></div>
+<div class="row2"><div><label for="zkGoldP">سعر جرام الدهب 24 يدوي (جنيه)</label><input id="zkGoldP" type="number" inputmode="decimal" placeholder="اكتبه بنفسك"></div>
+<div><label for="zkDebt">ديون عليك تُخصم (جنيه)</label><input id="zkDebt" type="number" inputmode="decimal" placeholder="0"></div></div>
+<div class="out" id="zkOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="loan"><h2>قرض وأقساط</h2>
+<div class="row2"><div><label for="lnAmt">مبلغ القرض / التمويل (جنيه)</label><input id="lnAmt" type="number" inputmode="decimal" placeholder="مثال: 100000"></div>
+<div><label for="lnDown">مقدم مدفوع (اختياري)</label><input id="lnDown" type="number" inputmode="decimal" placeholder="0"></div></div>
+<div class="row2"><div><label for="lnRate">الفايدة السنوية ٪</label><input id="lnRate" type="number" inputmode="decimal" placeholder="مثال: 20 — أو 0 للتقسيط من غير فايدة"></div>
+<div><label for="lnMonths">عدد الشهور</label><input id="lnMonths" type="number" inputmode="numeric" placeholder="مثال: 36"></div></div>
+<label for="lnType">طريقة حساب الفايدة</label>
+<select id="lnType"><option value="amort">متناقصة (على الرصيد اللي فاضل)</option><option value="flat">ثابتة بسيطة (على أصل المبلغ)</option></select>
+<div class="out" id="lnOut" aria-live="polite"></div>
+<p class="small">الحسبة تقديرية للتوضيح؛ الرقم الرسمي من البنك أو شركة التقسيط ممكن يفرق بالمصاريف والتأمين.</p>
+</section>
+
+<section class="card" id="gold"><h2>حاسبة الدهب</h2>
+<div class="warn"><strong>سعر يدوي:</strong> اكتب سعر الجرام بنفسك من المحل أو النشرة اللي تثق فيها؛ ده <strong>مش سعر لحظي</strong>.</div>
+<div class="row2"><div><label for="gdGrams">الوزن (جرام)</label><input id="gdGrams" type="number" inputmode="decimal" placeholder="مثال: 10"></div>
+<div><label for="gdKarat">العيار</label><select id="gdKarat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option><option value="14">14</option></select></div></div>
+<div class="row2"><div><label for="gdPrice">سعر جرام عيار 24 يدوي (جنيه)</label><input id="gdPrice" type="number" inputmode="decimal" placeholder="اكتبه بنفسك"></div>
+<div><label for="gdMaking">المصنعية للجرام (اختياري)</label><input id="gdMaking" type="number" inputmode="decimal" placeholder="0"></div></div>
+<div class="out" id="gdOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="dates"><h2>فرق التواريخ</h2>
+<div class="row2"><div><label for="dtFrom">من تاريخ</label><input id="dtFrom" type="date"></div>
+<div><label for="dtTo">إلى تاريخ</label><input id="dtTo" type="date"></div></div>
+<div class="out" id="dtOut" aria-live="polite"></div>
+<div class="row2"><div><label for="dtAdd">زوّد / نقّص أيام على التاريخ الأول</label><input id="dtAdd" type="number" inputmode="numeric" placeholder="مثال: 90 أو ‎-30"></div></div>
+<div class="out" id="dtAddOut" aria-live="polite"></div>
+</section>
+
+<section class="card" id="bmi"><h2>مؤشر كتلة الجسم BMI</h2>
+<div class="row2"><div><label for="bmiW">الوزن (كيلو)</label><input id="bmiW" type="number" inputmode="decimal" placeholder="مثال: 80"></div>
+<div><label for="bmiH">الطول (سم)</label><input id="bmiH" type="number" inputmode="decimal" placeholder="مثال: 175"></div></div>
+<div class="out" id="bmiOut" aria-live="polite"></div>
+<p class="small">رقم استرشادي عام للبالغين، مش تشخيص طبي.</p>
+</section>
+
+<p class="small" style="text-align:center">كل الحسابات على جهازك، والسجل والذاكرة والأسعار اليدوية محفوظة محليًا بس.</p>
+</main>
+<script>
+/* ===== منطق حسابي نقي (من غير واجهة) — بيتم اختباره لوحده ===== */
+var Calc=(function(){
+"use strict";
+function fact(n){if(n<0||Math.floor(n)!==n)throw new Error("المضروب لعدد صحيح موجب بس");var r=1;for(var i=2;i<=n;i++)r*=i;if(!isFinite(r))throw new Error("الرقم كبير قوي");return r;}
+/* محلل تعبيرات آمن: أرقام وعمليات وأقواس ودوال، من غير eval */
+function evaluate(src,opts){
+ opts=opts||{};var deg=opts.deg!==false,ans=opts.ans||0;
+ var s=String(src).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/,/g,"").trim();
+ if(!s)throw new Error("اكتب عملية الأول");
+ var toks=[],i=0;
+ while(i<s.length){var c=s[i];
+  if(c===" "){i++;continue;}
+  if(/[0-9.]/.test(c)){var j=i,dot=0;while(j<s.length&&/[0-9.]/.test(s[j])){if(s[j]===".")dot++;j++;}
+   if(dot>1)throw new Error("فيه نقطة عشرية زيادة");
+   var num=parseFloat(s.slice(i,j));if(isNaN(num))throw new Error("رقم مش مظبوط");
+   toks.push({t:"num",v:num});i=j;continue;}
+  if(/[a-zA-Z]/.test(c)){var k=i;while(k<s.length&&/[a-zA-Z0-9]/.test(s[k]))k++;toks.push({t:"id",v:s.slice(i,k).toLowerCase()});i=k;continue;}
+  if("+-*/^()%!".indexOf(c)>-1){toks.push({t:c});i++;continue;}
+  throw new Error("رمز مش معروف: "+c);}
+ var pos=0;
+ function peek(){return toks[pos];}
+ function eat(t){if(toks[pos]&&toks[pos].t===t){pos++;return true;}return false;}
+ function ang(x){return deg?x*Math.PI/180:x;}
+ function uang(x){return deg?x*180/Math.PI:x;}
+ var FNS={sin:function(x){return Math.sin(ang(x));},cos:function(x){return Math.cos(ang(x));},
+  tan:function(x){var r=Math.tan(ang(x));if(!isFinite(r)||Math.abs(r)>1e15)throw new Error("غير معرّفة هنا");return r;},
+  asin:function(x){return uang(Math.asin(x));},acos:function(x){return uang(Math.acos(x));},atan:function(x){return uang(Math.atan(x));},
+  ln:function(x){if(x<=0)throw new Error("لوغاريتم لرقم موجب بس");return Math.log(x);},
+  log:function(x){if(x<=0)throw new Error("لوغاريتم لرقم موجب بس");return Math.log10(x);},
+  sqrt:function(x){if(x<0)throw new Error("جذر لرقم سالب مش معرّف");return Math.sqrt(x);},
+  abs:Math.abs,exp:Math.exp};
+ function parseExpr(){var v=parseTerm();for(;;){if(eat("+"))v+=parseTerm();else if(eat("-"))v-=parseTerm();else return v;}}
+ function parseTerm(){var v=parseUnary();for(;;){if(eat("*"))v*=parseUnary();else if(eat("/")){var d=parseUnary();if(d===0)throw new Error("القسمة على صفر مش معرّفة");v/=d;}
+  else if(peek()&&(peek().t==="num"||peek().t==="id"||peek().t==="("))v*=parseUnary(); /* ضرب ضمني: 2π أو 3(4) */
+  else return v;}}
+ function parseUnary(){if(eat("-"))return -parseUnary();if(eat("+"))return parseUnary();return parsePow();}
+ function parsePow(){var base=parsePost();if(eat("^")){var ex=parseUnary();var r=Math.pow(base,ex);if(isNaN(r))throw new Error("عملية مش معرّفة");return r;}return base;}
+ function parsePost(){var v=parseAtom();for(;;){if(eat("%"))v=v/100;else if(eat("!"))v=fact(v);else return v;}}
+ function parseAtom(){var tk=peek();if(!tk)throw new Error("العملية ناقصة");pos++;
+  if(tk.t==="num")return tk.v;
+  if(tk.t==="("){var v=parseExpr();if(!eat(")"))throw new Error("فيه قوس ما اتقفلش");return v;}
+  if(tk.t==="id"){
+   if(tk.v==="pi")return Math.PI;if(tk.v==="e")return Math.E;if(tk.v==="ans")return ans;
+   if(FNS[tk.v]){if(!eat("("))throw new Error("الدالة محتاجة قوس");var a=parseExpr();if(!eat(")"))throw new Error("فيه قوس ما اتقفلش");
+    var r=FNS[tk.v](a);if(isNaN(r))throw new Error("قيمة مش معرّفة");return r;}
+   throw new Error("اسم مش معروف: "+tk.v);}
+  throw new Error("العملية مش مظبوطة");}
+ var out=parseExpr();
+ if(pos<toks.length)throw new Error("فيه حاجة زيادة في العملية");
+ if(typeof out!=="number"||isNaN(out))throw new Error("الناتج مش معرّف");
+ if(!isFinite(out))throw new Error("الناتج كبير قوي");
+ return out;
+}
+function fmt(n){if(n===0)return "0";var a=Math.abs(n);
+ if(a>=1e15||a<1e-9)return n.toExponential(8).replace(/\.?0+e/,"e");
+ var r=Math.round(n*1e10)/1e10;return r.toLocaleString("en-US",{maximumFractionDigits:10});}
+function percentOf(val,pct){return val*pct/100;}
+function percentChange(from,to){if(from===0)throw new Error("البداية صفر");return (to-from)/Math.abs(from)*100;}
+var UNITS={
+ length:{name:"طول",units:{"متر":1,"كيلومتر":1000,"سم":0.01,"مم":0.001,"ميل":1609.344,"ياردة":0.9144,"قدم":0.3048,"بوصة":0.0254}},
+ weight:{name:"وزن",units:{"كيلو":1,"جرام":0.001,"طن":1000,"رطل":0.45359237,"أونصة":0.028349523125}},
+ area:{name:"مساحة",units:{"متر²":1,"فدان":4200.83,"قيراط":175.035,"هكتار":10000,"كيلومتر²":1e6,"قدم²":0.09290304}},
+ volume:{name:"حجم",units:{"لتر":1,"مللي لتر":0.001,"متر³":1000,"جالون أمريكي":3.785411784}},
+ speed:{name:"سرعة",units:{"كم/ساعة":1,"متر/ثانية":3.6,"ميل/ساعة":1.609344,"عقدة":1.852}},
+ time:{name:"زمن",units:{"ساعة":3600,"دقيقة":60,"ثانية":1,"يوم":86400,"أسبوع":604800}},
+ data:{name:"بيانات",units:{"جيجا":1,"ميجا":1/1024,"كيلوبايت":1/1048576,"تيرا":1024,"بايت":1/1073741824}},
+ temp:{name:"حرارة",units:{"مئوية":0,"فهرنهايت":0,"كلفن":0}}};
+function convertUnit(cat,val,from,to){
+ if(cat==="temp"){var c=from==="مئوية"?val:from==="فهرنهايت"?(val-32)*5/9:val-273.15;
+  return to==="مئوية"?c:to==="فهرنهايت"?c*9/5+32:c+273.15;}
+ var u=UNITS[cat].units;return val*u[from]/u[to];}
+function currency(amount,rateFromEgp,rateToEgp){
+ if(!(rateFromEgp>0)||!(rateToEgp>0))throw new Error("اكتب السعر اليدوي الأول");
+ return amount*rateFromEgp/rateToEgp;}
+function zakat(o){var goldValue=(o.goldGrams||0)*(o.goldPrice24||0);
+ var nisab=85*(o.goldPrice24||0);
+ var net=(o.cash||0)+goldValue-(o.debts||0);
+ var due=(o.goldPrice24>0&&net>=nisab&&net>0)?net*0.025:0;
+ return {goldValue:goldValue,nisab:nisab,net:net,due:due,reached:nisab>0&&net>=nisab};}
+function loan(o){var principal=Math.max(0,(o.amount||0)-(o.down||0));
+ var n=Math.round(o.months||0);if(n<=0)throw new Error("اكتب عدد الشهور");
+ var annual=(o.annualRatePct||0)/100,monthly,interest;
+ if(o.type==="flat"){interest=principal*annual*n/12;monthly=(principal+interest)/n;}
+ else{var r=annual/12;monthly=r===0?principal/n:principal*r/(1-Math.pow(1+r,-n));interest=monthly*n-principal;}
+ return {principal:principal,monthly:monthly,interest:interest,total:monthly*n};}
+function gold(o){var perGram24=o.price24||0,perGram=perGram24*(o.karat||24)/24;
+ var metal=(o.grams||0)*perGram,making=(o.grams||0)*(o.makingPerGram||0);
+ return {perGram:perGram,metal:metal,making:making,total:metal+making};}
+function dateDiffDays(a,b){var ms=86400000;return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/ms);}
+function addDays(d,n){var r=new Date(d.getFullYear(),d.getMonth(),d.getDate());r.setDate(r.getDate()+n);return r;}
+function bmi(weightKg,heightCm){if(!(weightKg>0)||!(heightCm>0))throw new Error("اكتب الوزن والطول");
+ var m=heightCm/100,v=weightKg/(m*m);
+ var cat=v<18.5?"أقل من الطبيعي":v<25?"في المعدل الطبيعي":v<30?"زيادة وزن":"سمنة";
+ return {value:v,cat:cat,min:18.5*m*m,max:24.9*m*m};}
+return {evaluate:evaluate,fmt:fmt,percentOf:percentOf,percentChange:percentChange,UNITS:UNITS,
+ convertUnit:convertUnit,currency:currency,zakat:zakat,loan:loan,gold:gold,
+ dateDiffDays:dateDiffDays,addDays:addDays,bmi:bmi};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Calc;
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var store={get:function(k,d){try{var v=localStorage.getItem("calc-"+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+ set:function(k,v){try{localStorage.setItem("calc-"+k,JSON.stringify(v));}catch(e){}}};
+var expr="",ans=store.get("ans",0),mem=store.get("mem",0),deg=true,justEq=false;
+var hist=store.get("hist",[]);
+function show(){ $("expr").textContent=expr||" ";
+ var r=$("result");r.classList.remove("err");
+ if(!expr){r.textContent=Calc.fmt(ans);return;}
+ try{r.textContent=Calc.fmt(Calc.evaluate(expr,{deg:deg,ans:ans}));}
+ catch(e){r.textContent="…";}}
+function push(t){ if(justEq&&/^[0-9.(πe]/.test(t)&&t!=="("||justEq&&/^(sin|cos|tan|ln|log|sqrt)/.test(t)){expr="";}
+ justEq=false;expr+=t;show();}
+function equals(){ if(!expr)return;
+ try{var v=Calc.evaluate(expr,{deg:deg,ans:ans});
+  hist.unshift({e:expr,r:v});hist=hist.slice(0,50);store.set("hist",hist);renderHist();
+  ans=v;store.set("ans",ans);$("expr").textContent=expr+" =";expr=String(v);justEq=true;
+  var r=$("result");r.classList.remove("err");r.textContent=Calc.fmt(v);}
+ catch(e){var r2=$("result");r2.classList.add("err");r2.textContent=e.message;}}
+var KEYS=[["C","clear","del"],["⌫","back","del"],["%","%","op"],["÷","÷","op"],
+ ["7","7"],["8","8"],["9","9"],["×","×","op"],["4","4"],["5","5"],["6","6"],["−","−","op"],
+ ["1","1"],["2","2"],["3","3"],["+","+","op"],["±","neg"],["0","0"],[".","."],["=","eq","eq"]];
+$("keys").innerHTML=KEYS.map(function(k){return '<button type="button" data-k="'+k[1]+'" class="'+(k[2]||"")+'" aria-label="'+k[0]+'">'+k[0]+"</button>";}).join("");
+$("keys").addEventListener("click",function(ev){var b=ev.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;
+ if(k==="clear"){expr="";justEq=false;show();}
+ else if(k==="back"){justEq=false;expr=expr.replace(/(sin|cos|tan|asin|acos|atan|ln|log|sqrt|ANS)\(?$|.$/,"");show();}
+ else if(k==="eq")equals();
+ else if(k==="neg"){try{var v=expr?Calc.evaluate(expr,{deg:deg,ans:ans}):ans;expr=String(-v);justEq=false;show();}catch(e){}}
+ else push(k);});
+var SCI=[["DEG","deg"],["sin","sin("],["cos","cos("],["tan","tan("],["π","π"],
+ ["sin⁻¹","asin("],["cos⁻¹","acos("],["tan⁻¹","atan("],["e","e"],["ANS","ANS"],
+ ["x²","^2"],["xʸ","^"],["√","sqrt("],["1/x","inv"],["n!","!"],
+ ["ln","ln("],["log","log("],["10ˣ","10^"],["(","("],[")",")"]];
+$("sciKeys").innerHTML=SCI.map(function(k){return '<button type="button" data-s="'+k[1]+'"'+(k[1]==="deg"?' id="degBtn" class="on"':"")+">"+k[0]+"</button>";}).join("");
+$("sciKeys").addEventListener("click",function(ev){var b=ev.target.closest("[data-s]");if(!b)return;var k=b.dataset.s;
+ if(k==="deg"){deg=!deg;b.textContent=deg?"DEG":"RAD";show();return;}
+ if(k==="inv"){try{var v=expr?Calc.evaluate(expr,{deg:deg,ans:ans}):ans;if(v===0)throw 0;expr=String(1/v);justEq=false;show();}catch(e){var r=$("result");r.classList.add("err");r.textContent="القسمة على صفر مش معرّفة";}return;}
+ push(k);});
+$("sciToggle").onclick=function(){var s=$("sciKeys");s.hidden=!s.hidden;this.setAttribute("aria-expanded",String(!s.hidden));this.textContent=s.hidden?"علمي":"اقفل العلمي";};
+document.addEventListener("keydown",function(ev){
+ if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ var k=ev.key;
+ if(/^[0-9.+\-*/^()%!]$/.test(k)){push(k==="*"?"×":k==="/"?"÷":k==="-"?"−":k);ev.preventDefault();}
+ else if(k==="Enter"||k==="="){equals();ev.preventDefault();}
+ else if(k==="Backspace"){expr=expr.slice(0,-1);show();ev.preventDefault();}
+ else if(k==="Escape"){expr="";show();}});
+function curVal(){try{return expr?Calc.evaluate(expr,{deg:deg,ans:ans}):ans;}catch(e){return ans;}}
+function memShow(){$("mrBtn").classList.toggle("on",mem!==0);$("mrBtn").textContent=mem!==0?"MR ●":"MR";}
+document.querySelector(".memrow").addEventListener("click",function(ev){var b=ev.target.closest("[data-mem]");if(!b)return;
+ var a=b.dataset.mem;
+ if(a==="mc")mem=0;else if(a==="ms")mem=curVal();else if(a==="mplus")mem+=curVal();
+ else if(a==="mminus")mem-=curVal();else if(a==="mr"){expr=String(mem);justEq=false;show();}
+ store.set("mem",mem);memShow();});
+$("copyBtn").onclick=function(){var t=Calc.fmt(curVal()).replace(/,/g,"");
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$("copyBtn").textContent="اتنسخ ✓";setTimeout(function(){$("copyBtn").textContent="انسخ الناتج";},1500);});};
+function renderHist(){$("histEmpty").style.display=hist.length?"none":"block";
+ $("histList").innerHTML=hist.map(function(h,i){return '<button type="button" data-h="'+i+'"><span class="h-expr">'+h.e.replace(/</g,"&lt;")+'</span><span class="h-res">= '+Calc.fmt(h.r)+"</span></button>";}).join("");}
+$("histList").addEventListener("click",function(ev){var b=ev.target.closest("[data-h]");if(!b)return;
+ expr=hist[+b.dataset.h].e;justEq=false;show();window.scrollTo({top:0,behavior:"smooth"});});
+$("histToggle").onclick=function(){var s=$("histBox");s.hidden=!s.hidden;this.setAttribute("aria-expanded",String(!s.hidden));};
+$("histClear").onclick=function(){hist=[];store.set("hist",hist);renderHist();};
+memShow();renderHist();show();
+
+function num(id){var v=parseFloat($(id).value);return isNaN(v)?null:v;}
+function money(n){return Calc.fmt(Math.round(n*100)/100);}
+function live(ids,fn){ids.forEach(function(id){$(id).addEventListener("input",fn);$(id).addEventListener("change",fn);});fn();}
+
+/* النسبة */
+$("pcBtn").onclick=function(){var v=num("pcVal"),p=num("pcPct"),o=$("pcOut");
+ if(v===null||p===null){o.innerHTML="اكتب المبلغ والنسبة الأول.";return;}
+ var part=Calc.percentOf(v,p);
+ o.innerHTML=p+"٪ من "+Calc.fmt(v)+" = <b>"+money(part)+"</b><br>بعد خصم "+p+"٪: <b>"+money(v-part)+"</b> · بعد زيادة "+p+"٪: <b>"+money(v+part)+"</b>";};
+$("pcChBtn").onclick=function(){var a=num("pcFrom"),b=num("pcTo"),o=$("pcChOut");
+ if(a===null||b===null||a===0){o.innerHTML="اكتب الرقمين، والبداية ما تكونش صفر.";return;}
+ var ch=Calc.percentChange(a,b);
+ o.innerHTML="من "+Calc.fmt(a)+" لـ "+Calc.fmt(b)+": <b>"+(ch>0?"زيادة ":"نقصان ")+money(Math.abs(ch))+"٪</b> (الفرق "+money(b-a)+")";};
+
+/* الوحدات */
+var uCat=$("uCat");
+Object.keys(Calc.UNITS).forEach(function(k){uCat.add(new Option(Calc.UNITS[k].name,k));});
+function fillUnits(){var names=Object.keys(Calc.UNITS[uCat.value].units);
+ ["uFrom","uTo"].forEach(function(id){var s=$(id);s.innerHTML="";names.forEach(function(n){s.add(new Option(n,n));});});
+ if(names.length>1)$("uTo").selectedIndex=1;calcUnits();}
+function calcUnits(){var v=num("uVal"),o=$("uOut");if(v===null){o.innerHTML="اكتب القيمة وهتتحول على طول.";return;}
+ o.innerHTML=Calc.fmt(v)+" "+$("uFrom").value+" = <b>"+Calc.fmt(Calc.convertUnit(uCat.value,v,$("uFrom").value,$("uTo").value))+" "+$("uTo").value+"</b>";}
+uCat.onchange=fillUnits;live(["uVal","uFrom","uTo"],calcUnits);
+$("uSwap").onclick=function(){var a=$("uFrom").value;$("uFrom").value=$("uTo").value;$("uTo").value=a;calcUnits();};
+fillUnits();
+
+/* العملات — أسعار يدوية محفوظة */
+var CUR=[["EGP","جنيه مصري"],["USD","دولار أمريكي"],["EUR","يورو"],["GBP","جنيه إسترليني"],["SAR","ريال سعودي"],["AED","درهم إماراتي"],["KWD","دينار كويتي"],["QAR","ريال قطري"],["JOD","دينار أردني"],["TRY","ليرة تركية"]];
+CUR.forEach(function(c){$("curFrom").add(new Option(c[1]+" ("+c[0]+")",c[0]));$("curTo").add(new Option(c[1]+" ("+c[0]+")",c[0]));});
+$("curFrom").value="USD";$("curTo").value="EGP";
+var rates=store.get("rates",{EGP:1});
+function curName(code){return CUR.filter(function(c){return c[0]===code;})[0][1];}
+function syncRateInputs(){[["curFrom","rateFrom","rateFromLbl"],["curTo","rateTo","rateToLbl"]].forEach(function(t){
+ var code=$(t[0]).value;$(t[2]).textContent="سعر 1 "+curName(code)+" بالجنيه (يدوي)";
+ $(t[1]).value=code==="EGP"?1:(rates[code]||"");$(t[1]).disabled=code==="EGP";});}
+function calcCur(){var amt=num("curAmt"),o=$("curOut");
+ [["curFrom","rateFrom"],["curTo","rateTo"]].forEach(function(t){var code=$(t[0]).value,v=num(t[1]);
+  if(code!=="EGP"&&v>0){rates[code]=v;store.set("rates",rates);}});
+ var rf=$("curFrom").value==="EGP"?1:num("rateFrom"),rt=$("curTo").value==="EGP"?1:num("rateTo");
+ if(amt===null){o.innerHTML="اكتب المبلغ والسعر اليدوي.";return;}
+ if(!(rf>0)||!(rt>0)){o.innerHTML="اكتب السعر اليدوي للعملة الأول — مفيش سعر لحظي هنا.";return;}
+ o.innerHTML=Calc.fmt(amt)+" "+curName($("curFrom").value)+" = <b>"+money(Calc.currency(amt,rf,rt))+" "+curName($("curTo").value)+"</b><br><span class='small'>بسعرك اليدوي المحفوظ على جهازك.</span>";}
+["curFrom","curTo"].forEach(function(id){$(id).addEventListener("change",function(){syncRateInputs();calcCur();});});
+live(["curAmt","rateFrom","rateTo"],calcCur);syncRateInputs();calcCur();
+$("curSwap").onclick=function(){var a=$("curFrom").value;$("curFrom").value=$("curTo").value;$("curTo").value=a;syncRateInputs();calcCur();};
+
+/* الزكاة */
+live(["zkCash","zkGoldG","zkGoldP","zkDebt"],function(){var o=$("zkOut"),p=num("zkGoldP");
+ if(!(p>0)){o.innerHTML="اكتب سعر جرام الدهب 24 اليدوي عشان نحسب النصاب.";return;}
+ var z=Calc.zakat({cash:num("zkCash")||0,goldGrams:num("zkGoldG")||0,goldPrice24:p,debts:num("zkDebt")||0});
+ o.innerHTML="صافي مالك: <b>"+money(z.net)+" جنيه</b> · النصاب (85 جرام): "+money(z.nisab)+" جنيه<br>"+
+  (z.reached?"مالك وصل النصاب، والزكاة 2.5٪ = <b>"+money(z.due)+" جنيه</b> (لو عدّى عليه حول كامل).":"مالك لسه ما وصلش النصاب، فمفيش زكاة مال مستحقة بالحسبة دي.");});
+
+/* القرض */
+live(["lnAmt","lnDown","lnRate","lnMonths","lnType"],function(){var o=$("lnOut");
+ if(!(num("lnAmt")>0)||!(num("lnMonths")>0)){o.innerHTML="اكتب مبلغ القرض وعدد الشهور.";return;}
+ try{var l=Calc.loan({amount:num("lnAmt"),down:num("lnDown")||0,annualRatePct:num("lnRate")||0,months:num("lnMonths"),type:$("lnType").value});
+ o.innerHTML="المبلغ المموّل: "+money(l.principal)+" جنيه<br>القسط الشهري: <b>"+money(l.monthly)+" جنيه</b><br>إجمالي الفايدة: "+money(l.interest)+" جنيه · الإجمالي المدفوع: <b>"+money(l.total)+" جنيه</b>";}
+ catch(e){o.innerHTML=e.message;}});
+
+/* الدهب */
+live(["gdGrams","gdKarat","gdPrice","gdMaking"],function(){var o=$("gdOut");
+ if(!(num("gdGrams")>0)||!(num("gdPrice")>0)){o.innerHTML="اكتب الوزن وسعر جرام 24 اليدوي.";return;}
+ var g=Calc.gold({grams:num("gdGrams"),karat:+$("gdKarat").value,price24:num("gdPrice"),makingPerGram:num("gdMaking")||0});
+ o.innerHTML="سعر جرام عيار "+$("gdKarat").value+" بسعرك اليدوي: "+money(g.perGram)+" جنيه<br>قيمة الدهب: "+money(g.metal)+" جنيه"+(g.making?" · مصنعية: "+money(g.making)+" جنيه":"")+"<br>الإجمالي: <b>"+money(g.total)+" جنيه</b>";});
+
+/* التواريخ */
+function parseDate(id){var v=$(id).value;if(!v)return null;var p=v.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function arDate(d){return d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+live(["dtFrom","dtTo","dtAdd"],function(){var a=parseDate("dtFrom"),b=parseDate("dtTo"),o=$("dtOut"),o2=$("dtAddOut");
+ if(a&&b){var d=Calc.dateDiffDays(a,b),ad=Math.abs(d);
+  o.innerHTML="الفرق: <b>"+Calc.fmt(ad)+" يوم</b> ("+Calc.fmt(Math.floor(ad/7))+" أسبوع و"+(ad%7)+" يوم)"+(d<0?" — التاريخ التاني قبل الأول.":"");}
+ else o.innerHTML="اختار التاريخين.";
+ var n=num("dtAdd");
+ if(a&&n!==null)o2.innerHTML=arDate(a)+" "+(n>=0?"+":"−")+" "+Math.abs(n)+" يوم = <b>"+arDate(Calc.addDays(a,n))+"</b>";
+ else o2.innerHTML="";});
+
+/* BMI */
+live(["bmiW","bmiH"],function(){var o=$("bmiOut"),w=num("bmiW"),h=num("bmiH");
+ if(!(w>0)||!(h>0)){o.innerHTML="اكتب الوزن والطول.";return;}
+ var b=Calc.bmi(w,h);
+ o.innerHTML="مؤشرك: <b>"+money(b.value)+"</b> — "+b.cat+"<br>الوزن في المعدل الطبيعي لطولك تقريبًا: "+money(b.min)+" لـ "+money(b.max)+" كيلو.";});
+
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+})();
+</script>
+</body>
+</html>
