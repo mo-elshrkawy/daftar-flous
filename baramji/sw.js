@@ -1,6 +1,6 @@
 // برامجي — الفتح ما يستناش الشبكة أبدًا: أي نسخة محفوظة تفتح فورًا،
 // والتحديث في الخلفية. الكاش القديم ما بيتمسحش عشان يفضل بديل جاهز.
-const C='baramji-v51',Q='noor-quran-v2',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./router.html','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html','./icon-mushaf.svg','./mushaf.html','./icon-matches.svg','./matches.html','./icon-calculator.svg','./calculator.html','./icon-downloader.svg','./downloader.html','./icon-pdf.svg','./pdf.html'];
+const C='baramji-v52',Q='noor-quran-v2',A=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-daftar.svg','./icon-router.svg','./router.html','./icon-scanner.svg','./scanner.html','./icon-calendar.svg','./calendar.html','./holidays-eg.json','./auth.js','./icon-messages.svg','./messages.html','./daftar.html','./comm.html','./icon-mushaf.svg','./mushaf.html','./icon-matches.svg','./matches.html','./icon-calculator.svg','./calculator.html','./icon-downloader.svg','./downloader.html','./icon-pdf.svg','./pdf.html'];
 self.addEventListener('install',e=>e.waitUntil(
   Promise.all([caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(u)))),caches.open(Q).then(c=>c.add('./mushaf.html').catch(()=>{}))]).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
