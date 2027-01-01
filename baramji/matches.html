@@ -291,6 +291,7 @@ table.stand td.tm{text-align:right;font-weight:800}
   <div id="detailBody"></div>
   <button type="button" class="close-btn" id="closeDetail">اقفل</button>
 </section>
+<script src="auth.js"></script>
 <script>
 'use strict';
 /* تطبيق الماتشات الكامل — معتمد الشكل من محمد 2027-01-01، بالمصدر الحالي.
@@ -298,6 +299,7 @@ table.stand td.tm{text-align:right;font-weight:800}
    ولو المصدر وقع بنعرض عينة تجريبية مكتوب عليها بوضوح. مفيش نشر من النموذج ده. */
 var LEAGUES=[
  {id:'egy.1',name:'الدوري المصري',short:'مصر'},
+ {id:'egy.cup',name:'كأس مصر',short:'الكأس'},
  {id:'ksa.1',name:'الدوري السعودي',short:'سعودي'},
  {id:'eng.1',name:'الدوري الإنجليزي',short:'إنجلترا'},
  {id:'esp.1',name:'الدوري الإسباني',short:'إسبانيا'},
@@ -326,7 +328,7 @@ function dayOffset(n){var p=cairoDay(new Date()).split('-');
   return cairoDay(new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n,12)));}
 function fmtTime(iso){return new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(new Date(iso));}
 
-var state={view:'matches',tab:'day',day:dayOffset(0),league:'all',query:'',matches:[],updatedAt:null,sample:false};
+var state={view:'matches',tab:'day',day:dayOffset(0),league:'all',query:'',matches:[],updatedAt:null,sample:false,egyptVia:''};
 var favs=[],notifyMatches=[],prefs={before:true,kickoff:true,goals:true,final:true,red:false};
 try{favs=JSON.parse(localStorage.getItem('baramji-matches-favs')||'[]');}catch(e){}
 try{notifyMatches=JSON.parse(localStorage.getItem('baramji-matches-notify')||'[]');}catch(e){}
@@ -377,6 +379,60 @@ function fetchLeague(league,dates){
     return r.json();
   }).then(function(d){return (d.events||[]).map(function(e){return parseEvent(league,e);}).filter(Boolean);});
 }
+
+/* الماتشات المصرية من سيرفرنا (Apps Script) الأول، ولو إصدار السيرفر
+   لسه ما اتفعّلش أو مش مسجل دخول نرجع لتيفو مباشرة من غير كسر.
+   رابط المصدر ظاهر تحت الأرقام حسب شروط تيفو، وبلا شعارات فرق. */
+function matchesFromServer(method,directUrl){
+  function direct(){
+    return fetch(directUrl,{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(d){return{data:d,via:'direct'};});
+  }
+  if(!(window.BaramjiAuth&&typeof window.BaramjiAuth.call==='function'))return direct();
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var timer=setTimeout(function(){if(!done){done=true;reject(new Error('server-timeout'));}},7000);
+    window.BaramjiAuth.call(method,[],function(d){
+      if(done)return;done=true;clearTimeout(timer);
+      if(d&&(d.matches||d.groups))resolve({data:d,via:'server'});
+      else reject(new Error('bad-server-data'));
+    },function(e){if(!done){done=true;clearTimeout(timer);reject(e);}});
+  }).catch(direct);
+}
+function parseTifoMatch(m){
+  var league=m.comp===9941?LEAGUES[1]:LEAGUES[0];
+  var st=(m.status==='live'||m.status==='ht')?'in':(m.status==='finished'?'post':'pre');
+  return{id:'tifo:'+m.id,source:'tifo',leagueId:league.id,league:m.comp_name_ar||league.name,
+    leagueShort:league.short,date:m.kickoff_utc,state:st,
+    statusName:m.status==='ht'?'STATUS_HALFTIME':(m.status||''),
+    clock:m.minute!=null?m.minute+"\'":'',venue:'',broadcasts:[],details:[],
+    homeId:m.home&&m.home.id,awayId:m.away&&m.away.id,
+    home:{name:(m.home&&m.home.name_ar)||'—',score:m.score?m.score.home:''},
+    away:{name:(m.away&&m.away.name_ar)||'—',score:m.score?m.score.away:''}};
+}
+function fetchEgyptian(){
+  return matchesFromServer('getMatchesLive','https://tifo.elyoxe.com/v1/live.json')
+    .then(function(r){
+      state.egyptVia=r.via;
+      return (r.data.matches||[])
+        .filter(function(m){return m.comp===519||m.comp===9941;})
+        .map(parseTifoMatch);
+    });
+}
+function refreshEgyptian(){
+  return fetchEgyptian().then(function(fresh){
+    var prev={};try{prev=JSON.parse(localStorage.getItem('baramji-matches-prev')||'{}');}catch(e){}
+    state.matches=state.matches.filter(function(m){return m.source!=='tifo';}).concat(fresh)
+      .sort(function(a,b){return new Date(a.date)-new Date(b.date);});
+    notifyDiff(prev,state.matches);
+    var snap={};state.matches.forEach(function(m){snap[m.id]={state:m.state,hs:m.home.score,as:m.away.score,
+      reds:(m.details||[]).filter(function(d){return d.red;}).length};});
+    save('baramji-matches-prev',snap);save('baramji-matches-cache',{at:Date.now(),matches:state.matches});
+    state.updatedAt=new Date();state.stale=false;render();
+  }).catch(function(){});
+}
 function sampleMatches(){
   var now=Date.now();
   function m(id,lg,offMin,st,hn,hs,an,as,clock){
@@ -396,7 +452,9 @@ function load(){
   var btn=$('refreshBtn');btn.disabled=true;btn.textContent='بنحدّث…';
   var days=[dayOffset(-1),dayOffset(0),dayOffset(1),dayOffset(2)];
   var jobs=[];
+  jobs.push(fetchEgyptian());
   LEAGUES.forEach(function(lg){
+    if(lg.id==='egy.1'||lg.id==='egy.cup')return;
     days.forEach(function(d){jobs.push(fetchLeague(lg,d));});
     jobs.push(fetchLeague(lg,''));
   });
@@ -571,8 +629,10 @@ function render(){
       '<button type="button" id="refreshBtn">حدّث دلوقتي</button>';
   }else if(state.updatedAt){
     var t=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(state.updatedAt);
-    src.innerHTML='المصدر الحالي: ESPN · آخر تحديث '+esc(t)+' بتوقيت القاهرة · بيتحدّث كل دقيقة والماتش شغال والصفحة مفتوحة.<br>'+
-      (state.stale?'⚠ دي آخر بيانات محفوظة على جهازك والمصدر ما ردش دلوقتي.<br>':'')+'الدوري المصري مش مضمون في المصدر الحالي — لو ظهرت ماتشاته هتلاقيها هنا، وغيابها من المصدر مش من التطبيق.<br>'+
+    src.innerHTML='الماتشات المصرية '+(state.egyptVia==='server'?'من سيرفرنا':'من تيفو مباشرة لحد ما يتفعّل سيرفرنا')+
+      ' · باقي البطولات ESPN · آخر تحديث '+esc(t)+' بتوقيت القاهرة.<br>'+
+      (state.stale?'⚠ دي آخر بيانات محفوظة على جهازك والمصدر ما ردش دلوقتي.<br>':'')+
+      'أرقام مصر من <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener" style="color:var(--lime)">tifo.elyoxe.com</a> وبتتحدّث كل 20 ثانية والماتش شغال والصفحة مفتوحة.<br>'+
       '<button type="button" id="refreshBtn">حدّث دلوقتي</button>';
   }
   $('refreshBtn').onclick=load;
@@ -647,10 +707,13 @@ $('leagueChips').addEventListener('click',function(e){
 });
 $('search').addEventListener('input',function(){state.query=this.value;render();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});
+var tick20=0;
 setInterval(function(){
   if(document.hidden)return;
-  if(state.matches.some(function(m){return m.state==='in';}))load();
-},60000);
+  tick20++;
+  if(state.matches.some(function(m){return m.source==='tifo'&&m.state==='in';}))refreshEgyptian();
+  else if(tick20%3===0&&state.matches.some(function(m){return m.state==='in';}))load();
+},20000);
 
 
 /* تفاصيل الماتش: أحداث من المصدر الحالي لو بعتها */
@@ -692,6 +755,20 @@ function statVal(entry,names){
 }
 function fetchStandings(league){
   if(tableCache[league.id])return Promise.resolve(tableCache[league.id]);
+  if(league.id==='egy.1'){
+    return matchesFromServer('getMatchesStandings','https://tifo.elyoxe.com/v1/comp/519/standings.json')
+      .then(function(r){
+        state.egyptVia=r.via;
+        var rows=((r.data.groups||[])[0]||{}).rows||[];
+        var d={children:[{standings:{entries:rows.map(function(x){
+          function st(name,value){return{name:name,displayValue:value==null?'—':value};}
+          return{team:{displayName:(x.team&&x.team.name_ar)||'—'},stats:[
+            st('gamesPlayed',x.played),st('wins',x.won),st('ties',x.drawn),
+            st('losses',x.lost),st('pointDifferential',x.gd),st('points',x.pts),
+            st('goalsFor',x.gf)]};})}}]};
+        tableCache[league.id]=d;return d;
+      });
+  }
   var url='https://site.api.espn.com/apis/v2/sports/soccer/'+league.id+'/standings';
   return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(d){tableCache[league.id]=d;return d;});
