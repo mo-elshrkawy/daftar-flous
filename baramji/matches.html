@@ -3,167 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A1626">
-<meta name="description" content="مواعيد الماتشات والنتائج المباشرة بتوقيت القاهرة — الدوري السعودي والدوريات الأوروبية ودوري أبطال أفريقيا.">
-<title>الماتشات — برامجي</title>
+<meta name="theme-color" content="#071B14">
+<meta name="description" content="مواعيد ونتائج الماتشات المباشرة وترتيب الدوريات والهدافين وتنبيهات فرقك بتوقيت القاهرة — برامجي">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-matches.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://site.api.espn.com">
+<title>الماتشات — برامجي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://site.api.espn.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
---bg:#0A1626;--surface:#16283D;--surface-2:#1D334D;--ink:#fff;--muted:#9FB3C8;
---brand:#0FA08C;--green:#14C8A8;--danger:#E63950;--pink:#FF7A90;--gold:#E8C766;--line:#243A52;
---r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
-background:radial-gradient(620px 340px at 88% -90px,rgba(20,200,168,.17),transparent 65%),radial-gradient(520px 300px at -10% 22%,rgba(227,192,120,.10),transparent 60%),linear-gradient(180deg,#0A1626,#081120 420px);min-height:100dvh}
-main{max-width:640px;margin:0 auto;padding:0 var(--s4) 56px}
-button,input{font-family:var(--font)}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;padding:var(--s2) var(--s3)}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.head{position:sticky;top:0;z-index:10;background:rgba(10,22,38,.97);margin:0 calc(-1*var(--s4));padding:12px var(--s4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-.head h1{font-size:22px;margin:0}.logo{border-radius:14px;border:1px solid var(--line);display:block;flex:0 0 auto}
-.head p{margin:0;color:var(--muted);font-size:14px}
-.back{font-weight:700;color:var(--green);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
-.source{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin:var(--s4) 0 var(--s3);color:var(--muted);font-size:14px}
-.source .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:0 0 10px}
-.source.ok .dot{background:var(--green)}.source.stale .dot{background:var(--gold)}.source.off .dot{background:var(--pink)}
-.source button{margin-inline-start:auto;min-height:44px;font-weight:700;color:var(--green)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tabs button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:var(--s2) 2px}
-.tabs button[aria-pressed="true"]{background:var(--brand);color:#fff}
-.tabs .live-n{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--danger);color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
-.search{width:100%;min-height:52px;margin:var(--s3) 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;font-size:16px;color-scheme:dark}
-.chips{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:var(--s2)}
+:root{
+  --bg:#071B14;--bg2:#0A241B;--card:#102E23;--card2:#14382B;--line:#1E4A38;
+  --ink:#F4F8F5;--muted:#A7BFB2;--green:#22C55E;--green-deep:#15803D;--lime:#A3E635;
+  --gold:#E9C46A;--red:#F43F5E;--radius:20px;
+  --shadow:0 18px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(700px 360px at 90% -120px,rgba(34,197,94,.22),transparent 62%),
+    radial-gradient(520px 300px at -10% 30%,rgba(233,196,106,.10),transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+  min-height:100dvh}
+main{max-width:640px;margin:0 auto;padding:0 16px 110px}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+/* الهيدر */
+.head{position:sticky;top:0;z-index:20;margin:0 -16px;padding:14px 16px 10px;
+  background:rgba(7,27,20,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(30,74,56,.7)}
+.head-row{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--green),var(--green-deep));box-shadow:0 10px 24px rgba(34,197,94,.35)}
+.logo svg{width:27px;height:27px}
+.head h1{margin:0;font-size:24px;font-weight:900;line-height:1.25}
+.head p{margin:0;color:var(--muted);font-size:13.5px;font-weight:600}
+.bell-btn{margin-inline-start:auto;position:relative;width:50px;height:50px;border-radius:16px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
+.bell-btn svg{width:24px;height:24px}
+.bell-btn .dot{position:absolute;top:10px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%;
+  background:var(--red);border:2px solid var(--card);display:none}
+.bell-btn.on .dot{display:block}
+
+/* شريط الأيام */
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0 4px}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;min-width:64px;padding:8px 10px;border-radius:16px;border:1px solid var(--line);
+  background:rgba(16,46,35,.75);color:var(--muted);text-align:center}
+.day small{display:block;font-size:12px;font-weight:700}
+.day strong{display:block;font-size:17px;font-weight:900;color:var(--ink);line-height:1.35}
+.day[aria-pressed="true"]{background:linear-gradient(150deg,var(--green),var(--green-deep));
+  border-color:transparent;color:#E9FBEF;box-shadow:0 10px 22px rgba(34,197,94,.30)}
+.day[aria-pressed="true"] strong{color:#fff}
+
+/* تبويبات */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px;padding:4px;
+  background:rgba(16,46,35,.85);border:1px solid var(--line);border-radius:16px}
+.tabs button{min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--muted);
+  font-size:15px;font-weight:800}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#0A241B}
+.live-n{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--red);
+  color:#fff;font-size:12.5px;font-weight:900;vertical-align:1px}
+
+/* هيرو مباشر / مفضل */
+.hero{margin-top:16px;border-radius:26px;padding:20px;position:relative;overflow:hidden;
+  background:linear-gradient(155deg,#166534,#0B3D24 70%);border:1px solid rgba(163,230,53,.35);
+  box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset-inline-end:-70px;top:-70px;width:200px;height:200px;
+  border:2px solid rgba(255,255,255,.14);border-radius:50%}
+.hero .kicker{margin:0 0 14px;font-size:13px;font-weight:900;color:var(--lime);letter-spacing:.02em}
+.hero .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;position:relative;z-index:1}
+.hero .team-name{font-size:20px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+.hero .mid{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero .mid small{display:block;font-size:13px;font-weight:800;color:#CDEBD6}
+.hero .mid .live{color:#FDA4AF}
+.hero .when{margin:14px 0 0;text-align:center;color:#D9F2E1;font-size:14px;font-weight:700;position:relative;z-index:1}
+.hero .cta{margin:0;color:#D9F2E1;font-weight:700;line-height:1.8}
+
+/* بحث وبطولات */
+.search{width:100%;min-height:54px;margin-top:16px;padding:12px 16px;border-radius:16px;
+  border:1.5px solid var(--line);background:rgba(16,46,35,.85);color:var(--ink);
+  font-family:inherit;font-size:16px;color-scheme:dark}
+.search::placeholder{color:#7E9A8B}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 0 2px}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:0 0 auto;border-radius:99px;background:transparent;color:var(--muted);font-weight:600}
-.chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
-.day{margin:var(--s6) 0 var(--s2);font-size:16px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
-.day strong{color:var(--ink);font-size:17px}
-.league{margin:var(--s4) 0 var(--s2);font-size:15px;font-weight:700;color:var(--green)}
-ul.matches{list-style:none;margin:0;padding:0;background:rgba(16,31,51,.88);border:1px solid rgba(159,179,200,.16);border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(2,8,18,.34)}
-li.match{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.chips button{flex:0 0 auto;min-height:46px;padding:8px 16px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(16,46,35,.75);color:var(--muted);font-size:14.5px;font-weight:800}
+.chips button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#1A2E05}
+
+/* قائمة الماتشات */
+.league-head{display:flex;align-items:center;gap:10px;margin:22px 2px 10px}
+.league-head .badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.35);color:var(--lime);
+  font-size:13px;font-weight:900}
+.league-head h2{margin:0;font-size:17px;font-weight:900}
+.league-head span{margin-inline-start:auto;color:var(--muted);font-size:13px;font-weight:700}
+ul.matches{list-style:none;margin:0;padding:6px;background:rgba(13,38,29,.9);
+  border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 32px rgba(0,0,0,.28)}
+li.match{padding:12px 10px;border-bottom:1px solid rgba(30,74,56,.65)}
 li.match:last-child{border-bottom:0}
-.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s3)}
-.team{display:flex;align-items:center;gap:var(--s2);min-width:0;font-weight:600}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.team{display:flex;align-items:center;gap:9px;min-width:0}
 .team.away{flex-direction:row-reverse;text-align:left}
-.team .nm{overflow-wrap:anywhere}
-.fav{border:0;background:none;min-width:44px;min-height:44px;padding:0;color:var(--muted);font-size:20px;line-height:1;flex:0 0 44px}
-.fav[aria-pressed="true"]{color:var(--gold)}
-.score{text-align:center;min-width:74px}
-.score .nums{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
-.score .time{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.score .st{font-size:13px;color:var(--muted);white-space:nowrap}
-.score .st.live{color:var(--pink);font-weight:700}
-.score .st.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-inline-end:5px;animation:pulse 1.2s ease-in-out infinite}
+.crest{width:38px;height:38px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-size:12.5px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.22)}
+.team .nm{font-weight:800;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.score{text-align:center;min-width:82px}
+.score .nums{font-size:25px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.score .time{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score .st{font-size:12.5px;color:var(--muted);font-weight:800;white-space:nowrap}
+.score .st.live{color:#FDA4AF}
+.score .st.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--red);margin-inline-end:5px;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
-.meta{margin-top:2px;color:var(--muted);font-size:13px;text-align:center}
-.empty{border:1px solid var(--line);border-radius:20px;padding:var(--s6) var(--s4);text-align:center;background:rgba(16,31,51,.7);margin-top:var(--s4)}
-.empty strong{display:block;font-size:18px;margin-bottom:var(--s1)}
-.empty p{color:var(--muted);margin:0}
-.empty button{margin-top:var(--s4);font-weight:700;color:var(--green);padding-inline:24px}
-.hero{margin:var(--s3) 0;border:1px solid rgba(20,200,168,.45);border-radius:22px;padding:var(--s4);background:linear-gradient(160deg,rgba(11,122,107,.55),rgba(16,31,51,.92));box-shadow:0 14px 32px rgba(2,8,18,.38)}
-.hero .kicker{color:#7FE3D2;font-size:13.5px;font-weight:700;margin:0 0 var(--s2)}
-.hero .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s3);text-align:center}
-.hero .vs strong{font-size:21px;line-height:1.45;overflow-wrap:anywhere}
-.hero .mid{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hero .mid small{display:block;font-size:13px;color:var(--muted);font-weight:600}
-.hero .mid .live{color:var(--pink)}
-.hero .when{margin:var(--s3) 0 0;text-align:center;color:#D7E6F2;font-size:14.5px}
-.hero p.cta{margin:0;color:#D7E6F2}
-.note{color:var(--muted);font-size:13.5px;margin-top:var(--s6);text-align:center;line-height:1.8}
+.match-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+.meta{color:var(--muted);font-size:12.5px;font-weight:700}
+.icon-btn{margin-inline-start:auto;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);display:grid;place-items:center}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn[aria-pressed="true"]{color:var(--gold);border-color:rgba(233,196,106,.55);background:rgba(233,196,106,.10)}
+.icon-btn.notify[aria-pressed="true"]{color:var(--lime);border-color:rgba(163,230,53,.55);background:rgba(163,230,53,.10)}
+
+.empty{margin-top:16px;padding:32px 20px;text-align:center;border:1px solid var(--line);
+  border-radius:24px;background:rgba(13,38,29,.85)}
+.empty strong{display:block;font-size:18px;font-weight:900;margin-bottom:6px}
+.empty p{margin:0;color:var(--muted);font-weight:600;line-height:1.8}
+.source{margin:22px 0 0;text-align:center;color:var(--muted);font-size:13px;font-weight:600;line-height:1.9}
+.source button{min-height:44px;margin-top:6px;padding:8px 20px;border-radius:13px;
+  border:1px solid var(--line);background:var(--card);color:var(--lime);font-weight:900}
+
+/* شريط سفلي */
+.bottom-nav{position:fixed;inset-inline:0;bottom:0;z-index:30;
+  background:rgba(7,27,20,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav .inner{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bottom-nav button{min-height:56px;border:0;border-radius:15px;background:transparent;color:var(--muted);
+  font-size:13px;font-weight:800;display:grid;place-items:center;gap:2px;padding:6px 2px}
+.bottom-nav button svg{width:23px;height:23px}
+.bottom-nav button[aria-pressed="true"]{color:var(--lime);background:rgba(163,230,53,.10)}
+.bottom-nav button:disabled{opacity:.45;cursor:not-allowed}
+
+/* ورقة الإشعارات */
+.sheet-backdrop{position:fixed;inset:0;z-index:40;background:rgba(2,10,7,.66);
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-backdrop.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:41;max-width:640px;margin:0 auto;
+  background:#0D2A20;border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;
+  padding:14px 20px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -20px 50px rgba(0,0,0,.5);
+  max-height:88dvh;overflow-y:auto}
+.sheet.open{transform:translateY(0)}
+.grab{width:46px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+.sheet h2{margin:0;font-size:21px;font-weight:900}
+.sheet .sub{margin:4px 0 16px;color:var(--muted);font-size:14px;font-weight:600;line-height:1.8}
+.pref{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgba(30,74,56,.65)}
+.pref:last-of-type{border-bottom:0}
+.pref .txt{flex:1;min-width:0}
+.pref strong{display:block;font-size:16px;font-weight:900}
+.pref span{color:var(--muted);font-size:13px;font-weight:600;line-height:1.7}
+.switch{flex:0 0 auto;width:56px;height:34px;border-radius:99px;border:1px solid var(--line);
+  background:#0A241B;position:relative;padding:0}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;
+  border-radius:50%;background:#7E9A8B;transition:transform .2s,background .2s}
+.switch[aria-checked="true"]{background:var(--green-deep);border-color:var(--green)}
+.switch[aria-checked="true"]::after{transform:translateX(-22px);background:#fff}
+html[dir="rtl"] .switch[aria-checked="true"]::after{transform:translateX(-22px)}
+.perm-btn{width:100%;min-height:58px;margin-top:18px;border:0;border-radius:17px;
+  background:linear-gradient(150deg,var(--green),var(--green-deep));color:#fff;
+  font-size:16.5px;font-weight:900;box-shadow:0 12px 26px rgba(34,197,94,.30)}
+.perm-btn:disabled{opacity:.55;box-shadow:none}
+.honest{margin:14px 0 0;padding:14px;border-radius:16px;background:rgba(233,196,106,.09);
+  border:1px solid rgba(233,196,106,.35);color:#F3E2B3;font-size:13.5px;font-weight:700;line-height:1.9}
+.close-btn{width:100%;min-height:52px;margin-top:12px;border-radius:15px;
+  border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:900}
+.back{color:var(--lime);text-decoration:none;font-weight:900;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.detail-btn{margin-inline-start:0;width:auto;padding:0 14px;font-weight:900;color:var(--lime)}
+table.stand{display:block;overflow-x:auto;width:100%;border-collapse:collapse;background:rgba(13,38,29,.9);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+table.stand th,table.stand td{padding:11px 8px;text-align:center;border-bottom:1px solid rgba(30,74,56,.65);font-size:14.5px}
+table.stand th{color:var(--muted);font-size:12.5px}
+table.stand td.tm{text-align:right;font-weight:800}
+.view-title{margin:22px 2px 10px;font-size:19px;font-weight:900}
+.event{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid rgba(30,74,56,.65);align-items:center}
+.event .min{min-width:52px;font-weight:900;color:var(--lime);text-align:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-
-<style id="premium-v52">
-/* برامجي Premium v52 — نظام تصميم موحد فاتح دافئ، هوية لكل تطبيق */
-:root{--bg:#F6F3EC!important;--bg-2:#F1ECE0!important;--surface:#FFFFFF!important;--surface-2:#EFF4F0!important;--surface2:#EFF4F0!important;--tile:#F3EFE4!important;--card:#FFFFFF!important;--ink:#15231D!important;--text:#15231D!important;--muted:#4E6156!important;--muted-2:#5F7267!important;--brand:#147A3D!important;--brand-2:#147A3D!important;--brand2:#147A3D!important;--brand-deep:#0B4A26!important;--brand-ink:#FFFFFF!important;--teal:#147A3D!important;--green:#147A3D!important;--in:#147A3D!important;--out:#B4232A!important;--danger:#B4232A!important;--pink:#B4232A!important;--red:#B4232A!important;--gold:#8A6414!important;--gold-deep:#8A6414!important;--line:#E1DACA!important;--line-soft:#E9E3D4!important;--glass:rgba(255,255,255,.88)!important;--glass-line:#E1DACA!important;--shadow:0 14px 36px rgba(38,48,38,.10)!important;--shadow-soft:0 8px 24px rgba(38,48,38,.08)!important;color-scheme:light!important}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{background:radial-gradient(760px 380px at 92% -120px,color-mix(in srgb,#147A3D 14%,transparent),transparent 62%),radial-gradient(560px 320px at -12% 18%,rgba(217,168,46,.10),transparent 60%),linear-gradient(180deg,#FBF9F4,#F6F3EC 340px)!important;color:#15231D!important;font-size:16.5px!important;line-height:1.65!important;-webkit-tap-highlight-color:transparent}
-main,.app,.wrap{max-width:680px!important;margin-inline:auto!important}
-main{padding-inline:18px!important}
-h1{font-size:26px!important;font-weight:850!important;letter-spacing:-.01em;line-height:1.3!important}
-h2{font-size:21px!important;font-weight:800!important;line-height:1.4}
-.head,header.top,.topbar,.appbar{background:rgba(251,249,244,.92)!important;backdrop-filter:blur(16px) saturate(1.3);border-bottom:1px solid #E7E0CF!important;box-shadow:0 6px 24px rgba(38,48,38,.05)}
-.head{padding:14px 18px!important}
-.head h1,.top h1{font-size:23px!important}
-.head p,.top p,.sub,.small{color:#4E6156!important}
-.logo{width:50px!important;height:50px!important;border-radius:16px!important;border:0!important;box-shadow:0 8px 20px color-mix(in srgb,#147A3D 28%,transparent)}
-.back{color:#147A3D!important;font-weight:800!important}
-.card,section.card,.mini-card{background:#FFFFFF!important;border:1px solid #E7E0CF!important;border-radius:24px!important;padding:22px!important;margin:16px 0!important;box-shadow:0 4px 16px rgba(38,48,38,.06)!important;color:#15231D!important}
-.hero,.wird,section.card.wird,.card.hero{background:linear-gradient(150deg,#0B4A26 0%,#147A3D 78%)!important;color:#fff!important;border:0!important;border-radius:28px!important;padding:28px 24px!important;box-shadow:0 10px 26px color-mix(in srgb,#147A3D 22%,transparent)!important}
-.hero strong,.hero h2,.wird-big{color:#fff!important;font-size:28px!important;line-height:1.4!important}
-.hero span,.hero p,.wird-label,.wird-note{color:rgba(255,255,255,.88)!important}
-button,.btn{min-height:50px;border-radius:16px!important;border:1px solid #DDD5C2!important;background:#fff!important;color:#15231D!important;font-weight:700;box-shadow:0 2px 8px rgba(38,48,38,.05);transition:transform .15s,box-shadow .15s,border-color .15s}
-button:active,.btn:active{transform:scale(.98)}
-button.primary,.btn.primary,.submit,.cta{background:linear-gradient(150deg,#147A3D,#0B4A26)!important;border-color:transparent!important;color:#fff!important;min-height:58px!important;font-size:17.5px!important;font-weight:850!important;border-radius:18px!important;box-shadow:0 12px 26px color-mix(in srgb,#147A3D 32%,transparent)!important}
-button.active,.tabs button[aria-pressed="true"],.seg button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:#147A3D!important;border-color:#147A3D!important;color:#fff!important}
-input,select,textarea,.search{background:#fff!important;border:1.5px solid #DDD5C2!important;border-radius:16px!important;color:#15231D!important;min-height:54px;padding:12px 16px!important;font-size:16.5px!important;color-scheme:light!important;box-shadow:inset 0 1px 3px rgba(38,48,38,.04)}
-input:focus,select:focus,textarea:focus{border-color:#147A3D!important;outline:3px solid color-mix(in srgb,#147A3D 22%,transparent)!important;outline-offset:1px}
-::placeholder{color:#7A8A80!important}
-.tabs,.seg{background:#EDE8DA!important;border:1px solid #E1DACA!important;border-radius:18px!important;padding:5px!important;gap:5px!important}
-.tabs button,.seg button{background:transparent!important;border:0!important;box-shadow:none!important;color:#4E6156!important;border-radius:13px!important;min-height:48px}
-.chips a,.chips button{background:#fff!important;border:1px solid #DDD5C2!important;color:#33473C!important;border-radius:999px!important;box-shadow:none!important}
-a{color:#147A3D}
-.badge{background:color-mix(in srgb,#147A3D 12%,#fff)!important;color:#0B4A26!important;border-color:color-mix(in srgb,#147A3D 30%,#fff)!important}
-.display{background:linear-gradient(150deg,#10231B,#173528)!important;border:0!important;border-radius:22px!important;padding:22px!important;color:#fff!important;box-shadow:0 14px 32px rgba(16,35,27,.28)}
-#expr{color:#A9C6B6!important}#result{color:#fff!important;font-size:46px!important}
-.keys button{min-height:62px!important;font-size:21px!important;border-radius:18px!important;background:#FBF9F4!important}
-.keys .op{background:color-mix(in srgb,#147A3D 11%,#fff)!important;color:#0B4A26!important}
-.keys .eq{background:linear-gradient(150deg,#147A3D,#0B4A26)!important;color:#fff!important;border-color:transparent!important}
-.memrow button{background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:#5F7267!important}
-.day{background:#FBF9F4!important;border:1px solid #E7E0CF!important;border-radius:16px!important;color:#15231D!important;box-shadow:none!important}
-.day.today,.day.selected{background:#147A3D!important;color:#fff!important;border-color:#147A3D!important}
-.day.today .num,.day.selected .num{color:#fff!important}
-.match,.hist-item,.item{background:#fff!important;border:1px solid #E7E0CF!important;border-radius:20px!important;box-shadow:0 6px 20px rgba(38,48,38,.05)!important;color:#15231D!important}
-nav.tools a{background:#fff!important;border:1px solid #E7E0CF!important;border-radius:20px!important;color:#15231D!important;box-shadow:0 6px 20px rgba(38,48,38,.05)!important;padding:18px!important}
-nav.tools a span{color:#4E6156!important}
-.drop{border:2px dashed color-mix(in srgb,#147A3D 45%,#fff)!important;background:color-mix(in srgb,#147A3D 6%,#fff)!important;border-radius:24px!important;color:#33473C!important}
-#programs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important}
-#programs .program{flex-direction:column!important;align-items:flex-start!important;gap:12px!important;padding:20px!important;border-radius:26px!important;background:#fff!important;border:1px solid #E7E0CF!important;box-shadow:0 10px 28px rgba(38,48,38,.07)!important;text-align:right!important;min-height:168px}
-#programs .program .logo{width:56px!important;height:56px!important;border-radius:18px!important}
-#programs .program strong{font-size:19px!important;color:#15231D!important}
-#programs .program>span{display:block!important;width:100%!important;min-width:0!important;overflow-wrap:anywhere}#programs .program span{font-size:13.5px!important;color:#4E6156!important;line-height:1.6!important}#programs .program .logo,#programs .program .icon{background:color-mix(in srgb,#147A3D 12%,#fff)!important;color:#147A3D!important;padding:10px!important;box-sizing:border-box}#programs .program svg{color:#147A3D!important;stroke:#147A3D!important}
-@media(max-width:430px){#programs{grid-template-columns:1fr 1fr!important;gap:10px!important}#programs .program{padding:16px!important;min-height:156px}main{padding-inline:14px!important}.card,section.card{padding:18px!important;border-radius:22px!important}}
-.tabbar,.bottom-nav,.nav-bar{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(16px);border-top:1px solid #E7E0CF!important;box-shadow:0 -8px 28px rgba(38,48,38,.08)!important}
-:focus-visible{outline:3px solid color-mix(in srgb,#147A3D 55%,#fff)!important;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style id="stitch-v53">
-:root{--st-primary:#0F4C5C;--st-primary-deep:#003441;--st-gold:#D9A566;--st-bg:#F8F7F4;--st-ink:#1A1C1A;--st-muted:#5B666A;--brand:#0F4C5C!important;--brand2:#0F4C5C!important;--brand-2:#0F4C5C!important;--teal:#0F4C5C!important;--gold:#9A6B2F!important;--bg:#F8F7F4!important;--ink:#1A1C1A!important;--text:#1A1C1A!important;--muted:#5B666A!important;--line:#E3E0D8!important}
-body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif!important;background:#F8F7F4!important;color:#1A1C1A!important}
-button,input,select,textarea{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif!important}
-button.primary,.btn.primary,.submit,.cta,button.active{background:#0F4C5C!important;border-color:#0F4C5C!important;color:#fff!important}
-a{color:#0F4C5C}
-:focus-visible{outline-color:rgba(15,76,92,.45)!important}
 </style>
 </head>
 <body>
 <main>
   <header class="head">
-    <a class="back" href="./" aria-label="رجوع لبرامجي">‹ برامجي</a>
-    <img class="logo" src="icon-matches.svg" alt="" width="44" height="44">
-    <div><h1>الماتشات</h1><p>مواعيد ونتائج بتوقيت القاهرة</p></div>
+    <div class="head-row">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="#fff" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17.5 18l-3.6-5.2M6.5 18l3.6-5.2M3.5 9.5L9 9.2"/></svg>
+      </div>
+      <div>
+        <a class="back" href="index.html">‹ برامجي</a>
+        <h1>الماتشات</h1>
+        <p>مواعيد ونتائج بتوقيت القاهرة</p>
+      </div>
+      <button type="button" class="bell-btn" id="bellBtn" aria-label="إعدادات إشعارات الماتشات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+        <span class="dot" aria-hidden="true"></span>
+      </button>
+    </div>
+    <nav class="days" id="days" aria-label="اختيار اليوم"></nav>
+    <nav class="tabs" aria-label="أقسام الماتشات">
+      <button type="button" data-tab="day" aria-pressed="true">ماتشات اليوم</button>
+      <button type="button" data-tab="live" aria-pressed="false">مباشر <span class="live-n" id="liveCount" hidden>0</span></button>
+      <button type="button" data-tab="fav" aria-pressed="false">★ فرقي</button>
+      <button type="button" data-tab="results" aria-pressed="false">النتائج</button>
+    </nav>
   </header>
 
-  <p class="source" id="sourceBar" role="status"><span class="dot" aria-hidden="true"></span><span id="sourceText">بنحمّل الماتشات…</span>
-    <button type="button" id="refreshBtn">حدّث دلوقتي</button></p>
-
-  <section class="hero" id="hero" aria-label="أقرب ماتش لفريقك المفضل"></section>
-
-  <nav class="tabs" aria-label="أقسام الماتشات">
-    <button type="button" data-tab="today" aria-pressed="true">النهاردة</button>
-    <button type="button" data-tab="live" aria-pressed="false">مباشر <span class="live-n" id="liveCount" hidden>0</span></button>
-    <button type="button" data-tab="upcoming" aria-pressed="false">الجاية</button>
-    <button type="button" data-tab="results" aria-pressed="false">النتائج</button>
-  </nav>
+  <section class="hero" id="hero" aria-label="أهم ماتش ليك"></section>
 
   <label class="sr-only" for="search">دوّر على فريق</label>
   <input class="search" id="search" type="search" placeholder="دوّر على فريق… مثال: الأهلي أو ريال مدريد" autocomplete="off">
@@ -172,90 +226,127 @@ a{color:#0F4C5C}
 
   <section id="list" aria-live="polite"></section>
 
-  <p class="note">المصدر: ESPN (بيانات عامة من غير حساب). المواعيد والنتائج زي ما المصدر بيبعتها، وبتتحدّث كل دقيقة والماتش شغال.<br>
-  الدوري المصري مش موجود في المصدر ده، فمش هنخترع مواعيده — الأهلي والزمالك بيظهروا هنا في دوري أبطال أفريقيا.<br>
-  فرقك المفضلة بتتحفظ على جهازك بس.</p>
+  <p class="source" id="sourceLine">بنحمّل الماتشات…<br>
+    <button type="button" id="refreshBtn">حدّث دلوقتي</button>
+  </p>
 </main>
 
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+  <div class="inner">
+    <button type="button" id="navMatches" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/></svg>
+      الماتشات
+    </button>
+    <button type="button" id="navStand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      الترتيب
+    </button>
+    <button type="button" id="navScorers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      الهدافين
+    </button>
+    <button type="button" id="navBell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+      التنبيهات
+    </button>
+  </div>
+</nav>
+
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<section class="sheet" id="notifySheet" role="dialog" aria-modal="true" aria-labelledby="notifyTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="notifyTitle">إشعارات الماتشات</h2>
+  <p class="sub">اختار اللي يوصلك لفرقك المفضلة والماتشات اللي علّمت عليها بالجرس. الاختيارات بتتحفظ على جهازك.</p>
+
+  <div class="pref">
+    <div class="txt"><strong>تذكير قبل الماتش</strong><span>قبل انطلاق ماتش فريقك بربع ساعة</span></div>
+    <button type="button" class="switch" role="switch" data-pref="before" aria-checked="true" aria-label="تذكير قبل الماتش"></button>
+  </div>
+  <div class="pref">
+    <div class="txt"><strong>بداية الماتش</strong><span>أول ما الحكم يصفّر</span></div>
+    <button type="button" class="switch" role="switch" data-pref="kickoff" aria-checked="true" aria-label="بداية الماتش"></button>
+  </div>
+  <div class="pref">
+    <div class="txt"><strong>الأهداف</strong><span>مع كل هدف: النتيجة واسم المسجل والدقيقة لو المصدر بعتها</span></div>
+    <button type="button" class="switch" role="switch" data-pref="goals" aria-checked="true" aria-label="الأهداف"></button>
+  </div>
+  <div class="pref">
+    <div class="txt"><strong>النتيجة النهائية</strong><span>بصافرة النهاية، وركلات الترجيح لو حصلت</span></div>
+    <button type="button" class="switch" role="switch" data-pref="final" aria-checked="true" aria-label="النتيجة النهائية"></button>
+  </div>
+  <div class="pref">
+    <div class="txt"><strong>بطاقات حمراء</strong><span>طرد لاعب من فريقك أو ضده</span></div>
+    <button type="button" class="switch" role="switch" data-pref="red" aria-checked="false" aria-label="بطاقات حمراء"></button>
+  </div>
+
+  <button type="button" class="perm-btn" id="permBtn">فعّل إشعارات الجهاز</button>
+  <p class="honest" id="honestNote"></p>
+  <button type="button" class="close-btn" id="closeSheet">تمام، اقفل</button>
+</section>
+
+<div class="sheet-backdrop" id="detailBackdrop"></div>
+<section class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="detailTitle">تفاصيل الماتش</h2>
+  <div id="detailBody"></div>
+  <button type="button" class="close-btn" id="closeDetail">اقفل</button>
+</section>
 <script>
 'use strict';
-/* الماتشات — بيانات حقيقية من ESPN public scoreboard (من غير مفتاح، CORS مفتوح).
-   ما بنخترعش أي نتيجة: لو المصدر وقع بنعرض آخر نسخة حقيقية محفوظة ومكتوب وقتها،
-   أو بنقول صراحة إن البيانات مش متاحة دلوقتي. */
+/* تطبيق الماتشات الكامل — معتمد الشكل من محمد 2027-01-01، بالمصدر الحالي.
+   البيانات الحية من نفس مصدر النسخة الحالية (ESPN public scoreboard) عشان الشكل يتقيّم على بيانات حقيقية،
+   ولو المصدر وقع بنعرض عينة تجريبية مكتوب عليها بوضوح. مفيش نشر من النموذج ده. */
 var LEAGUES=[
- {id:'ksa.1',name:'الدوري السعودي'},
- {id:'eng.1',name:'الدوري الإنجليزي'},
- {id:'esp.1',name:'الدوري الإسباني'},
- {id:'ita.1',name:'الدوري الإيطالي'},
- {id:'ger.1',name:'الدوري الألماني'},
- {id:'fra.1',name:'الدوري الفرنسي'},
- {id:'uefa.champions',name:'دوري أبطال أوروبا'},
- {id:'uefa.europa',name:'الدوري الأوروبي'},
- {id:'caf.champions',name:'دوري أبطال أفريقيا'}
+ {id:'egy.1',name:'الدوري المصري',short:'مصر'},
+ {id:'ksa.1',name:'الدوري السعودي',short:'سعودي'},
+ {id:'eng.1',name:'الدوري الإنجليزي',short:'إنجلترا'},
+ {id:'esp.1',name:'الدوري الإسباني',short:'إسبانيا'},
+ {id:'ita.1',name:'الدوري الإيطالي',short:'إيطاليا'},
+ {id:'ger.1',name:'الدوري الألماني',short:'ألمانيا'},
+ {id:'fra.1',name:'الدوري الفرنسي',short:'فرنسا'},
+ {id:'uefa.champions',name:'دوري أبطال أوروبا',short:'أوروبا'},
+ {id:'uefa.europa',name:'الدوري الأوروبي',short:'أوروبا ليج'},
+ {id:'caf.champions',name:'دوري أبطال أفريقيا',short:'أفريقيا'}
 ];
-/* أسماء عربية للفرق المعروفة؛ اللي مش هنا بيظهر باسمه من المصدر زي ما هو. */
-var AR={
-'Arsenal':'أرسنال','Chelsea':'تشيلسي','Liverpool':'ليفربول','Manchester City':'مانشستر سيتي',
-'Manchester United':'مانشستر يونايتد','Tottenham Hotspur':'توتنهام','Newcastle United':'نيوكاسل',
-'Aston Villa':'أستون فيلا','Brighton & Hove Albion':'برايتون','West Ham United':'وست هام',
-'Everton':'إيفرتون','Leeds United':'ليدز يونايتد','Fulham':'فولهام','Crystal Palace':'كريستال بالاس',
-'Brentford':'برينتفورد','Wolverhampton Wanderers':'وولفرهامبتون','Nottingham Forest':'نوتنجهام فورست',
-'AFC Bournemouth':'بورنموث','Sunderland':'سندرلاند','Burnley':'بيرنلي',
-'Real Madrid':'ريال مدريد','Barcelona':'برشلونة','Atlético Madrid':'أتلتيكو مدريد','Atletico Madrid':'أتلتيكو مدريد',
-'Sevilla':'إشبيلية','Valencia':'فالنسيا','Villarreal':'فياريال','Real Sociedad':'ريال سوسيداد',
-'Real Betis':'ريال بيتيس','Athletic Club':'أتلتيك بلباو','Girona':'جيرونا','Rayo Vallecano':'رايو فايكانو',
-'Levante':'ليفانتي','Espanyol':'إسبانيول','Celta Vigo':'سيلتا فيجو','Osasuna':'أوساسونا','Mallorca':'مايوركا',
-'Getafe':'خيتافي','Alavés':'ألافيس','Elche':'إلتشي','Real Oviedo':'ريال أوفييدو',
-'Inter Milan':'إنتر ميلان','AC Milan':'ميلان','Juventus':'يوفنتوس','Napoli':'نابولي','Roma':'روما',
-'Lazio':'لاتسيو','Atalanta':'أتالانتا','Fiorentina':'فيورنتينا','Bologna':'بولونيا','Torino':'تورينو',
-'Bayern Munich':'بايرن ميونيخ','Borussia Dortmund':'بوروسيا دورتموند','RB Leipzig':'لايبزيج',
-'Bayer Leverkusen':'باير ليفركوزن','Eintracht Frankfurt':'آينتراخت فرانكفورت','VfB Stuttgart':'شتوتجارت',
-'Paris Saint-Germain':'باريس سان جيرمان','Marseille':'مارسيليا','Monaco':'موناكو','Lyon':'ليون',
-'Lille':'ليل','Nice':'نيس','Lens':'لانس',
-'Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد','Al Ahli Saudi':'الأهلي السعودي',
-'Al-Ahli Saudi':'الأهلي السعودي','Al Ettifaq':'الاتفاق','Al Fayha':'الفيحاء','Al Kholood':'الخلود',
-'Al Hazem':'الحزم','Al Taawoun':'التعاون','Al Shabab':'الشباب','Al Fateh':'الفتح','Al Khaleej':'الخليج',
-'Al Qadsiah':'القادسية','Al Riyadh':'الرياض','Al Okhdood':'الأخدود','Damac':'ضمك','Al Raed':'الرائد',
-'Al Wehda':'الوحدة','Neom':'نيوم','Al Najma':'النجمة',
-'Al Ahly':'الأهلي','Zamalek':'الزمالك','Pyramids':'بيراميدز','Esperance Sportive de Tunis':'الترجي التونسي',
-'Wydad Casablanca':'الوداد','Raja Casablanca':'الرجاء','Mamelodi Sundowns':'صن داونز',
-'Orlando Pirates':'أورلاندو بايرتس','Young Africans':'يانج أفريكانز','MC Alger':'مولودية الجزائر',
-'Club Africain':'النادي الأفريقي','Petro de Luanda':'بترو أتلتيكو','Al Hilal Omdurman':'الهلال السوداني',
-'Simba SC':'سيمبا','CR Belouizdad':'شباب بلوزداد','RS Berkane':'نهضة بركان'
-};
-var $=function(id){return document.getElementById(id);};
-var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var AR={'Arsenal':'أرسنال','Chelsea':'تشيلسي','Liverpool':'ليفربول','Manchester City':'مانشستر سيتي',
+'Manchester United':'مانشستر يونايتد','Tottenham Hotspur':'توتنهام','Real Madrid':'ريال مدريد',
+'Barcelona':'برشلونة','Atlético Madrid':'أتلتيكو مدريد','Inter Milan':'إنتر ميلان','AC Milan':'ميلان',
+'Juventus':'يوفنتوس','Napoli':'نابولي','Bayern Munich':'بايرن ميونيخ','Borussia Dortmund':'دورتموند',
+'Paris Saint-Germain':'باريس سان جيرمان','Al Hilal':'الهلال','Al Nassr':'النصر','Al Ittihad':'الاتحاد',
+'Al Ahly':'الأهلي','Zamalek':'الزمالك','Pyramids':'بيراميدز'};
 var TZ='Africa/Cairo';
-var state={tab:'today',league:'all',query:'',matches:[],updatedAt:null,fromCache:false,failed:false};
-var favs=[];
-try{favs=JSON.parse(localStorage.getItem('baramji-matches-favs')||'[]');if(!Array.isArray(favs))favs=[];}catch(e){favs=[];}
-function saveFavs(){try{localStorage.setItem('baramji-matches-favs',JSON.stringify(favs));}catch(e){}}
-function isFav(name){return favs.indexOf(name)>=0;}
-
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+function teamAr(n){return AR[n]||n;}
+function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'')
+  .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
 function cairoDay(d){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
-function dayOffset(days){var p=cairoDay(new Date()).split('-');var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+days,12));return cairoDay(d);}
+function dayOffset(n){var p=cairoDay(new Date()).split('-');
+  return cairoDay(new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n,12)));}
 function fmtTime(iso){return new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(new Date(iso));}
-function fmtDayLabel(day){
-  var today=cairoDay(new Date());
-  var p=day.split('-');var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12));
-  var text=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(d);
-  if(day===today)return'النهاردة';
-  if(day===dayOffset(1))return'بكرة';
-  if(day===dayOffset(-1))return'إمبارح';
-  return text;
-}
-function teamAr(name){return AR[name]||name;}
-function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
+
+var state={view:'matches',tab:'day',day:dayOffset(0),league:'all',query:'',matches:[],updatedAt:null,sample:false};
+var favs=[],notifyMatches=[],prefs={before:true,kickoff:true,goals:true,final:true,red:false};
+try{favs=JSON.parse(localStorage.getItem('baramji-matches-favs')||'[]');}catch(e){}
+try{notifyMatches=JSON.parse(localStorage.getItem('baramji-matches-notify')||'[]');}catch(e){}
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('baramji-matches-prefs')||'{}'));}catch(e){}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function isFav(n){return favs.indexOf(n)>=0;}
 
 function statusAr(m){
-  if(m.state==='in'){
-    if(/HALFTIME/i.test(m.statusName))return'استراحة';
-    return'مباشر'+(m.clock?' · '+m.clock.replace(/'/g,'′'):'');
-  }
-  if(m.state==='post')return /POSTPONED/i.test(m.statusName)?'اتأجلت':(/CANCELED|CANCELLED/i.test(m.statusName)?'اتلغت':'انتهت');
-  if(/POSTPONED/i.test(m.statusName))return'اتأجلت';
-  if(/CANCELED|CANCELLED/i.test(m.statusName))return'اتلغت';
-  return'لسه ما بدأتش';
+  if(m.state==='in')return /HALFTIME/i.test(m.statusName)?'استراحة':'مباشر'+(m.clock?' · '+m.clock.replace(/'/g,'′'):'');
+  if(m.state==='post')return /POSTPONED/i.test(m.statusName)?'اتأجلت':'انتهت';
+  return /POSTPONED/i.test(m.statusName)?'اتأجلت':'لسه ما بدأتش';
+}
+function crestColor(name){
+  var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))%360;
+  return 'hsl('+h+',55%,38%)';
+}
+function initials(name){
+  var ar=teamAr(name);
+  if(/[؀-ۿ]/.test(ar))return ar.replace(/^ال/,'').slice(0,2);
+  return name.split(/\s+/).map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
 }
 
 function parseEvent(league,e){
@@ -264,32 +355,46 @@ function parseEvent(league,e){
   (c.competitors||[]).forEach(function(x){if(x.homeAway==='home')home=x;else if(x.homeAway==='away')away=x;});
   if(!home||!away)return null;
   var st=(e.status&&e.status.type)||{};
-  return{
-    id:league.id+':'+e.id,leagueId:league.id,league:league.name,date:e.date,
-    state:st.state||'pre',statusName:st.name||'',clock:(e.status&&e.status.displayClock)||'',
-    venue:(c.venue&&c.venue.fullName)||'',
-    home:{name:home.team.displayName,score:home.score,winner:!!home.winner},
-    away:{name:away.team.displayName,score:away.score,winner:!!away.winner}
-  };
+  return{id:league.id+':'+e.id,leagueId:league.id,league:league.name,leagueShort:league.short,
+    date:e.date,state:st.state||'pre',statusName:st.name||'',
+    clock:(e.status&&e.status.displayClock)||'',venue:(c.venue&&c.venue.fullName)||'',
+    broadcasts:(c.broadcasts||[]).map(function(b){return (b.names||[]).join('، ');}).filter(Boolean),
+    details:(c.details||[]).map(function(d){return{clock:(d.clock&&d.clock.displayValue)||'',
+      type:(d.type&&d.type.text)||'',scoring:!!d.scoringPlay,red:!!d.redCard,yellow:!!d.yellowCard,
+      teamId:d.team&&d.team.id,athletes:(d.athletesInvolved||[]).map(function(a){return a.displayName;})};}),
+    homeId:home.team.id,awayId:away.team.id,
+    home:{name:home.team.displayName,score:home.score},
+    away:{name:away.team.displayName,score:away.score}};
 }
-
 function fetchLeague(league,dates){
-  var url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+league.id+'/scoreboard'+(dates?'?dates='+dates.replace(/-/g,''):'');
+  var url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+league.id+'/scoreboard'+
+    (dates?'?dates='+dates.replace(/-/g,''):'');
   var ctrl=('AbortController' in window)?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ctrl.abort();},15000):null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):null;
   return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
     if(timer)clearTimeout(timer);
     if(!r.ok)throw new Error('HTTP '+r.status);
     return r.json();
-  }).then(function(d){
-    return (d.events||[]).map(function(e){return parseEvent(league,e);}).filter(Boolean);
-  });
+  }).then(function(d){return (d.events||[]).map(function(e){return parseEvent(league,e);}).filter(Boolean);});
 }
-
-function load(manual){
+function sampleMatches(){
+  var now=Date.now();
+  function m(id,lg,offMin,st,hn,hs,an,as,clock){
+    return{id:'sample:'+id,leagueId:lg.id,league:lg.name,leagueShort:lg.short,
+      date:new Date(now+offMin*60000).toISOString(),state:st,statusName:st==='in'?'STATUS_IN_PROGRESS':'',
+      clock:clock||'',venue:'',home:{name:hn,score:hs},away:{name:an,score:as}};
+  }
+  return[
+    m(1,LEAGUES[8],-55,'in','Al Ahly','2','Zamalek','1',"67'"),
+    m(2,LEAGUES[2],-30,'in','Liverpool','1','Arsenal','1',"34'"),
+    m(3,LEAGUES[3],180,'pre','Real Madrid','','Barcelona','',''),
+    m(4,LEAGUES[1],300,'pre','Al Hilal','','Al Nassr','',''),
+    m(5,LEAGUES[2],-180,'post','Chelsea','3','Manchester United','0','')
+  ];
+}
+function load(){
   var btn=$('refreshBtn');btn.disabled=true;btn.textContent='بنحدّث…';
-  /* إمبارح والنهاردة وبكرة بتوقيت القاهرة + أقرب جولة جاية لكل بطولة. */
-  var days=[dayOffset(-1),dayOffset(0),dayOffset(1)];
+  var days=[dayOffset(-1),dayOffset(0),dayOffset(1),dayOffset(2)];
   var jobs=[];
   LEAGUES.forEach(function(lg){
     days.forEach(function(d){jobs.push(fetchLeague(lg,d));});
@@ -297,60 +402,35 @@ function load(manual){
   });
   Promise.allSettled(jobs).then(function(results){
     btn.disabled=false;btn.textContent='حدّث دلوقتي';
-    var ok=results.filter(function(r){return r.status==='fulfilled';});
-    if(!ok.length){showFallback();return;}
+    var ok=results.filter(function(r){return r.status==='fulfilled'&&r.value.length;});
+    if(!ok.length){
+      try{var cache=JSON.parse(localStorage.getItem('baramji-matches-cache')||'null');
+        if(cache&&cache.matches&&cache.matches.length){state.matches=cache.matches;state.sample=false;
+          state.updatedAt=new Date(cache.at);state.stale=true;render();return;}}catch(e){}
+      state.matches=sampleMatches();state.sample=true;state.updatedAt=null;render();return;
+    }
     var byId={};
     ok.forEach(function(r){r.value.forEach(function(m){byId[m.id]=m;});});
     state.matches=Object.keys(byId).map(function(k){return byId[k];})
       .sort(function(a,b){return new Date(a.date)-new Date(b.date);});
-    state.updatedAt=new Date();state.fromCache=false;state.failed=ok.length<results.length;
-    try{localStorage.setItem('baramji-matches-cache',JSON.stringify({at:state.updatedAt.toISOString(),matches:state.matches}));}catch(e){}
-    render();
+    var prev={};try{prev=JSON.parse(localStorage.getItem('baramji-matches-prev')||'{}');}catch(e){}
+    notifyDiff(prev,state.matches);
+    var snap={};state.matches.forEach(function(m){snap[m.id]={state:m.state,hs:m.home.score,as:m.away.score,
+      reds:(m.details||[]).filter(function(d){return d.red;}).length};});
+    save('baramji-matches-prev',snap);save('baramji-matches-cache',{at:Date.now(),matches:state.matches});
+    state.sample=false;state.stale=false;state.updatedAt=new Date();render();
   });
-}
-
-function showFallback(){
-  try{
-    var raw=localStorage.getItem('baramji-matches-cache');
-    if(raw){
-      var c=JSON.parse(raw);
-      if(c&&Array.isArray(c.matches)&&c.matches.length){
-        state.matches=c.matches;state.updatedAt=new Date(c.at);state.fromCache=true;state.failed=true;
-        render();return;
-      }
-    }
-  }catch(e){}
-  state.matches=[];state.updatedAt=null;state.failed=true;render();
-}
-
-function sourceLine(){
-  var bar=$('sourceBar'),txt=$('sourceText');
-  if(!state.updatedAt){
-    bar.className='source off';
-    txt.textContent='✕ البيانات مش متاحة دلوقتي — المصدر (ESPN) مش بيرد، ومفيش نسخة موثّقة محفوظة على الجهاز.';
-    return;
-  }
-  var t=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(state.updatedAt);
-  if(state.fromCache){
-    bar.className='source stale';
-    txt.textContent='⚠ النت أو المصدر مش متاح — دي آخر بيانات موثّقة من ESPN اتحفظت الساعة '+t+' بتوقيت القاهرة.';
-  }else{
-    bar.className='source ok';
-    txt.textContent='✓ مصدر موثّق: ESPN · آخر تحقق وتحديث '+t+' بتوقيت القاهرة'+(state.failed?' · بعض البطولات ما ردتش المرة دي':'');
-  }
 }
 
 function filtered(){
-  var today=cairoDay(new Date()),now=Date.now();
+  var now=Date.now();
   var list=state.matches.filter(function(m){
-    if(state.tab==='today')return cairoDay(new Date(m.date))===today;
     if(state.tab==='live')return m.state==='in';
-    if(state.tab==='upcoming')return m.state==='pre'&&new Date(m.date).getTime()>=now-3*3600*1000;
+    if(state.tab==='fav')return isFav(m.home.name)||isFav(m.away.name);
     if(state.tab==='results')return m.state==='post';
-    return true;
+    return cairoDay(new Date(m.date))===state.day;
   });
-  if(state.league==='fav')list=list.filter(function(m){return isFav(m.home.name)||isFav(m.away.name);});
-  else if(state.league!=='all')list=list.filter(function(m){return m.leagueId===state.league;});
+  if(state.league!=='all')list=list.filter(function(m){return m.leagueId===state.league;});
   if(state.query){
     var q=norm(state.query);
     list=list.filter(function(m){
@@ -363,108 +443,200 @@ function filtered(){
 }
 
 function teamHtml(t,side){
-  var fav=isFav(t.name);
-  return '<div class="team '+side+'">'+
-    '<span class="nm">'+esc(teamAr(t.name))+'</span>'+
-    '<button type="button" class="fav" data-fav="'+esc(t.name)+'" aria-pressed="'+fav+'" aria-label="'+(fav?'شيل ':'ضيف ')+esc(teamAr(t.name))+(fav?' من المفضلة':' للمفضلة')+'" title="فريق مفضل">'+(fav?'★':'☆')+'</button></div>';
+  return '<div class="team '+side+'"><span class="crest" style="background:'+crestColor(t.name)+'" aria-hidden="true">'+
+    esc(initials(t.name))+'</span><span class="nm">'+esc(teamAr(t.name))+'</span></div>';
 }
 function matchHtml(m){
   var live=m.state==='in',done=m.state==='post';
   var center=(live||done)
-    ? '<div class="nums" dir="ltr">'+esc(m.home.score)+' - '+esc(m.away.score)+'</div><div class="st'+(live?' live':'')+'">'+esc(statusAr(m))+'</div>'
+    ? '<div class="nums" dir="ltr">'+esc(m.home.score)+' - '+esc(m.away.score)+'</div>'+
+      '<div class="st'+(live?' live':'')+'">'+esc(statusAr(m))+'</div>'
     : '<div class="time">'+esc(fmtTime(m.date))+'</div><div class="st">'+esc(statusAr(m))+'</div>';
+  var fav=isFav(m.home.name)||isFav(m.away.name);
+  var bell=notifyMatches.indexOf(m.id)>=0;
   return '<li class="match"><div class="teams">'+teamHtml(m.home,'home')+
     '<div class="score">'+center+'</div>'+teamHtml(m.away,'away')+'</div>'+
-    (m.venue?'<div class="meta">'+esc(m.venue)+'</div>':'')+'</li>';
+    '<div class="match-actions"><span class="meta">'+
+      esc(new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date(m.date)))+
+      (m.venue?' · '+esc(m.venue):'')+'</span>'+
+    '<button type="button" class="icon-btn detail-btn" data-detail="'+esc(m.id)+'">التفاصيل</button>'+
+    '<button type="button" class="icon-btn" data-favteam="'+esc(m.home.name)+'" aria-pressed="'+isFav(m.home.name)+'" aria-label="تابع '+esc(teamAr(m.home.name))+'" title="تابع '+esc(teamAr(m.home.name))+'">★</button>'+
+    '<button type="button" class="icon-btn" data-favteam="'+esc(m.away.name)+'" aria-pressed="'+isFav(m.away.name)+'" aria-label="تابع '+esc(teamAr(m.away.name))+'" title="تابع '+esc(teamAr(m.away.name))+'">★</button>'+
+    '<button type="button" class="icon-btn notify" data-notify="'+esc(m.id)+'" aria-pressed="'+bell+'" '+
+      'aria-label="نبّهني بالماتش ده" title="نبّهني بالأهداف والنتيجة">'+
+      '<svg viewBox="0 0 24 24" fill="'+(bell?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button>'+
+    '</div></li>';
 }
 
-function emptyHtml(){
-  var msg={
-    today:['مفيش ماتشات النهاردة في البطولات دي','جرّب «الجاية» تشوف أقرب ماتشات، أو شيل الفلتر والبحث.'],
-    live:['مفيش ماتش شغال دلوقتي','أول ما ماتش يبدأ هيظهر هنا، وبيتحدّث لوحده كل دقيقة.'],
-    upcoming:['مفيش ماتشات جاية في اللي وصلنا من المصدر','جرّب تحدّث، أو شيل الفلتر والبحث.'],
-    results:['لسه مفيش نتائج في اللي وصلنا من المصدر','النتائج بتظهر هنا أول ما الماتش يخلص.']
-  }[state.tab];
-  if(state.league==='fav'&&!favs.length)
-    msg=['لسه ما اخترتش فرق مفضلة','دوس النجمة ☆ جنب أي فريق وهيتحفظ هنا على جهازك.'];
-  else if(state.query)msg=['مفيش فريق بالاسم ده في الماتشات المعروضة','جرّب اسم تاني، أو امسح البحث.'];
-  if(!state.updatedAt)msg=['البيانات مش متاحة دلوقتي','المصدر (ESPN) مش بيرد ومفيش نسخة محفوظة. اتأكد من النت وجرّب تاني — مش هنعرض نتائج من عندنا.'];
-  return '<div class="empty"><strong>'+esc(msg[0])+'</strong><p>'+esc(msg[1])+'</p>'+
-    '<button type="button" id="emptyRefresh">حدّث دلوقتي</button></div>';
-}
-
-function renderHero(){
-  var box=$('hero');
-  if(!favs.length){
-    box.innerHTML='<p class="kicker">★ أقرب ماتش لفريقك المفضل</p><p class="cta">لسه ما اخترتش فريق مفضل. دوس النجمة ☆ جنب اسم فريقك في أي ماتش، وأقرب ماتش ليه هيظهر هنا على طول.</p>';
-    return;
+function renderDays(){
+  var names=['أمس','النهاردة','بكرة'];
+  var html='';
+  for(var i=-1;i<=5;i++){
+    var d=dayOffset(i),p=d.split('-');
+    var dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12));
+    var label=i>=-1&&i<=1?names[i+1]
+      :new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'short'}).format(dt);
+    html+='<button type="button" class="day" data-day="'+d+'" aria-pressed="'+(state.day===d)+'">'+
+      '<small>'+esc(label)+'</small><strong>'+esc(new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric'}).format(dt))+'</strong>'+
+      '<small>'+esc(new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,month:'short'}).format(dt))+'</small></button>';
   }
-  var now=Date.now();
+  $('days').innerHTML=html;
+  $('days').querySelectorAll('[data-day]').forEach(function(b){
+    b.onclick=function(){state.day=b.dataset.day;state.tab='day';render();};
+  });
+}
+function renderHero(){
+  var box=$('hero'),now=Date.now();
   var mine=state.matches.filter(function(m){
-    return (isFav(m.home.name)||isFav(m.away.name))&&(m.state==='in'||(m.state==='pre'&&new Date(m.date).getTime()>=now-3*3600*1000));
+    return (isFav(m.home.name)||isFav(m.away.name)||notifyMatches.indexOf(m.id)>=0)&&
+      (m.state==='in'||(m.state==='pre'&&new Date(m.date).getTime()>=now-3*3600*1000));
   }).sort(function(a,b){
     if(a.state==='in'&&b.state!=='in')return -1;
     if(b.state==='in'&&a.state!=='in')return 1;
     return new Date(a.date)-new Date(b.date);
   });
-  if(!mine.length){
-    box.innerHTML='<p class="kicker">★ أقرب ماتش لفريقك المفضل</p><p class="cta">مفيش ماتش جاي لفرقك المفضلة في البيانات اللي وصلت من المصدر دلوقتي. أول ما المصدر يعلن ماتش هيظهر هنا — مش هنخترع مواعيد.</p>';
+  var m=mine[0]||state.matches.filter(function(x){return x.state==='in';})[0];
+  if(!m){
+    box.innerHTML='<p class="kicker">★ أهم ماتش ليك</p><p class="cta">علّم على فريقك بالنجمة أو على ماتش بالجرس، وأقرب ماتش يهمك هيظهر هنا وتنبيهاته تتظبط من زرار الجرس فوق.</p>';
     return;
   }
-  var m=mine[0],live=m.state==='in';
+  var live=m.state==='in';
   var mid=live
     ? '<span dir="ltr">'+esc(m.home.score)+' - '+esc(m.away.score)+'</span><small class="live">'+esc(statusAr(m))+'</small>'
     : esc(fmtTime(m.date))+'<small>بتوقيت القاهرة</small>';
-  var dayLbl=fmtDayLabel(cairoDay(new Date(m.date)));
-  if(['النهاردة','بكرة','إمبارح'].indexOf(dayLbl)>=0)
-    dayLbl+=' · '+new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'long'}).format(new Date(m.date));
-  box.innerHTML='<p class="kicker">★ '+(live?'فريقك المفضل بيلعب دلوقتي':'أقرب ماتش لفريقك المفضل')+' · '+esc(m.league)+'</p>'+
-    '<div class="vs"><strong>'+esc(teamAr(m.home.name))+'</strong><div class="mid">'+mid+'</div><strong>'+esc(teamAr(m.away.name))+'</strong></div>'+
-    '<p class="when">'+esc(dayLbl)+(m.venue?' · '+esc(m.venue):'')+'</p>';
+  box.innerHTML='<p class="kicker">'+(live?'● مباشر دلوقتي':'★ أقرب ماتش يهمك')+' · '+esc(m.league)+'</p>'+
+    '<div class="vs"><span class="team-name">'+esc(teamAr(m.home.name))+'</span>'+
+    '<span class="mid">'+mid+'</span>'+
+    '<span class="team-name">'+esc(teamAr(m.away.name))+'</span></div>'+
+    '<p class="when">'+esc(new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date(m.date)))+
+    (m.venue?' · '+esc(m.venue):'')+'</p>';
 }
 function render(){
-  sourceLine();
-  renderHero();
+  renderDays();renderHero();
   var liveN=state.matches.filter(function(m){return m.state==='in';}).length;
   var badge=$('liveCount');badge.hidden=!liveN;badge.textContent=liveN;
   document.querySelectorAll('[data-tab]').forEach(function(b){
     b.setAttribute('aria-pressed',b.dataset.tab===state.tab?'true':'false');
   });
-  var chips=[{id:'all',name:'الكل'},{id:'fav',name:'★ المفضلة'}].concat(LEAGUES);
+  var chips=[{id:'all',name:'كل البطولات'}].concat(LEAGUES);
   $('leagueChips').innerHTML=chips.map(function(c){
     return '<button type="button" data-league="'+esc(c.id)+'" aria-pressed="'+(state.league===c.id)+'">'+esc(c.name)+'</button>';
   }).join('');
 
-  var list=filtered(),box=$('list');
-  if(!list.length){box.innerHTML=emptyHtml();wire(box);return;}
-  var html='',lastDay='',lastLeague='';
-  list.forEach(function(m){
-    var day=cairoDay(new Date(m.date));
-    if(day!==lastDay){
-      if(lastDay)html+='</ul>';
-      html+='<h2 class="day"><strong>'+esc(fmtDayLabel(day))+'</strong><span>'+esc(new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'long'}).format(new Date(m.date)))+'</span></h2>';
-      lastDay=day;lastLeague='';
-    }
-    if(m.league!==lastLeague){
-      if(lastLeague)html+='</ul>';
-      html+='<h3 class="league">'+esc(m.league)+'</h3><ul class="matches">';
-      lastLeague=m.league;
-    }
-    html+=matchHtml(m);
-  });
-  html+='</ul>';
-  box.innerHTML=html;wire(box);
-}
-function wire(box){
-  box.querySelectorAll('[data-fav]').forEach(function(b){
+  var box=$('list');
+  if(state.view!=='matches'){renderTableView(box);return;}
+  var list=filtered();
+  if(!list.length){
+    var msg=state.tab==='live'?['مفيش ماتش شغال دلوقتي','أول ما ماتش يبدأ هيظهر هنا وعدّاده هيبان فوق.']
+      :state.tab==='fav'?['لسه ما تابعتش فرق','دوس النجمة على أي ماتش وفرقه هتتحفظ هنا.']
+      :state.tab==='results'?['لسه مفيش نتائج','النتائج بتظهر هنا أول ما الماتشات تخلص.']
+      :['مفيش ماتشات في اليوم ده','جرّب يوم تاني أو شيل فلتر البطولة والبحث.'];
+    box.innerHTML='<div class="empty"><strong>'+esc(msg[0])+'</strong><p>'+esc(msg[1])+'</p></div>';
+  }else{
+    var html='',lastLeague='';
+    list.forEach(function(m){
+      if(m.league!==lastLeague){
+        if(lastLeague)html+='</ul>';
+        var count=list.filter(function(x){return x.league===m.league;}).length;
+        html+='<div class="league-head"><span class="badge" aria-hidden="true">'+esc(m.leagueShort||'⚽')+'</span>'+
+          '<h2>'+esc(m.league)+'</h2><span>'+count+' ماتش</span></div><ul class="matches">';
+        lastLeague=m.league;
+      }
+      html+=matchHtml(m);
+    });
+    html+='</ul>';
+    box.innerHTML=html;
+  }
+  box.querySelectorAll('[data-favteam]').forEach(function(b){
     b.onclick=function(){
-      var name=b.dataset.fav,i=favs.indexOf(name);
-      if(i>=0)favs.splice(i,1);else favs.push(name);
-      saveFavs();render();
+      var n=b.dataset.favteam,i=favs.indexOf(n);
+      if(i>=0)favs.splice(i,1);else favs.push(n);
+      save('baramji-matches-favs',favs);render();
     };
   });
-  var r=$('emptyRefresh');if(r)r.onclick=function(){load(true);};
+  box.querySelectorAll('[data-detail]').forEach(function(b){
+    b.onclick=function(){openDetail(b.dataset.detail);};
+  });
+  box.querySelectorAll('[data-notify]').forEach(function(b){
+    b.onclick=function(){
+      var i=notifyMatches.indexOf(b.dataset.notify);
+      if(i>=0)notifyMatches.splice(i,1);else notifyMatches.push(b.dataset.notify);
+      save('baramji-matches-notify',notifyMatches);updateBell();render();
+    };
+  });
+
+  var src=$('sourceLine');
+  if(state.sample){
+    src.innerHTML='⚠ دي عينة تجريبية للشكل بس — المصدر ما ردش، فمش هنعرضها كأنها نتائج حقيقية.<br>'+
+      '<button type="button" id="refreshBtn">حدّث دلوقتي</button>';
+  }else if(state.updatedAt){
+    var t=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(state.updatedAt);
+    src.innerHTML='المصدر الحالي: ESPN · آخر تحديث '+esc(t)+' بتوقيت القاهرة · بيتحدّث كل دقيقة والماتش شغال والصفحة مفتوحة.<br>'+
+      (state.stale?'⚠ دي آخر بيانات محفوظة على جهازك والمصدر ما ردش دلوقتي.<br>':'')+'الدوري المصري مش مضمون في المصدر الحالي — لو ظهرت ماتشاته هتلاقيها هنا، وغيابها من المصدر مش من التطبيق.<br>'+
+      '<button type="button" id="refreshBtn">حدّث دلوقتي</button>';
+  }
+  $('refreshBtn').onclick=load;
+  updateBell();
 }
+function updateBell(){
+  var any=Object.keys(prefs).some(function(k){return prefs[k];})&&(favs.length||notifyMatches.length);
+  $('bellBtn').classList.toggle('on',!!any);
+}
+
+/* ورقة الإشعارات */
+var sheet=$('notifySheet'),backdrop=$('sheetBackdrop');
+function honestText(){
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  if(!('Notification' in window)){
+    return ios&&!standalone
+      ? 'على آيفون: الإشعارات بتشتغل بس بعد ما تضيف برامجي للشاشة الرئيسية وتفتحه من الأيقونة (iOS 16.4 أو أحدث). من تبويب سفاري مش هتظهر.'
+      : 'المتصفح ده مش بيدعم إشعارات الويب، فالتنبيهات مش هتوصل عليه.';
+  }
+  if(Notification.permission==='granted')
+    return 'إذن الإشعارات مفعّل على الجهاز ده. التنبيهات شغالة دلوقتي والصفحة مفتوحة (بداية/هدف/حمراء/نتيجة/تذكير ربع ساعة). وصولها والتطبيق مقفول محتاج سيرفر إرسال Push يراقب النتائج — لسه ما اتبنى، ومش هنقول إنه شغال قبل ما يتبنى ويتجرب على موبايلك.';
+  if(Notification.permission==='denied')
+    return 'الإشعارات مقفولة من إعدادات المتصفح للجهاز ده. افتح إعدادات الموقع واسمح بالإشعارات، وبعدين ارجع فعّلها من هنا.';
+  return 'الدوس على «فعّل» هيطلب إذن الإشعارات من الجهاز. التنبيهات هتشتغل والصفحة مفتوحة. وصولها والتطبيق مقفول محتاج سيرفر إرسال Push لسه ما اتبنى.';
+}
+function syncSheet(){
+  sheet.querySelectorAll('[data-pref]').forEach(function(sw){
+    sw.setAttribute('aria-checked',prefs[sw.dataset.pref]?'true':'false');
+  });
+  $('honestNote').textContent=honestText();
+  var btn=$('permBtn');
+  if('Notification' in window&&Notification.permission==='granted'){
+    btn.textContent='✓ إشعارات الجهاز مفعّلة';btn.disabled=true;
+  }else if(!('Notification' in window)){
+    btn.textContent='الإشعارات مش متاحة هنا';btn.disabled=true;
+  }else{
+    btn.textContent='فعّل إشعارات الجهاز';btn.disabled=false;
+  }
+}
+function openSheet(){syncSheet();sheet.hidden=false;
+  requestAnimationFrame(function(){sheet.classList.add('open');backdrop.classList.add('open');});}
+function closeSheet(){sheet.classList.remove('open');backdrop.classList.remove('open');
+  setTimeout(function(){sheet.hidden=true;},260);}
+$('bellBtn').onclick=openSheet;
+$('navBell').onclick=openSheet;
+$('closeSheet').onclick=closeSheet;
+backdrop.onclick=closeSheet;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sheet.hidden)closeSheet();});
+sheet.querySelectorAll('[data-pref]').forEach(function(sw){
+  sw.onclick=function(){
+    prefs[sw.dataset.pref]=!prefs[sw.dataset.pref];
+    save('baramji-matches-prefs',prefs);syncSheet();updateBell();
+  };
+});
+$('permBtn').onclick=function(){
+  if(!('Notification' in window))return;
+  Notification.requestPermission().then(function(p){
+    syncSheet();
+    if(p==='granted'){
+      try{new Notification('برامجي — الماتشات',{body:'تمام، إشعارات الجهاز اتفعّلت. تنبيهات الأهداف هتوصلك والصفحة مفتوحة، والتطبيق مقفول بعد تشغيل سيرفر الإرسال.',dir:'rtl',lang:'ar'});}catch(e){}
+    }
+  });
+};
 
 document.querySelectorAll('[data-tab]').forEach(function(b){
   b.onclick=function(){state.tab=b.dataset.tab;render();};
@@ -474,15 +646,146 @@ $('leagueChips').addEventListener('click',function(e){
   state.league=b.dataset.league;render();
 });
 $('search').addEventListener('input',function(){state.query=this.value;render();});
-$('refreshBtn').onclick=function(){load(true);};
-document.addEventListener('visibilitychange',function(){if(!document.hidden)load(false);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});
 setInterval(function(){
   if(document.hidden)return;
-  if(state.matches.some(function(m){return m.state==='in';})||!state.updatedAt)load(false);
+  if(state.matches.some(function(m){return m.state==='in';}))load();
 },60000);
 
-load(false);
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}
+
+/* تفاصيل الماتش: أحداث من المصدر الحالي لو بعتها */
+function openDetail(id){
+  var m=state.matches.filter(function(x){return x.id===id;})[0];if(!m)return;
+  $('detailTitle').textContent=teamAr(m.home.name)+' × '+teamAr(m.away.name);
+  var ev=(m.details||[]).filter(function(d){return d.scoring||d.red||d.yellow;});
+  var html='<p class="sub">'+esc(m.league)+' · '+esc(statusAr(m))+
+    ((m.state==='in'||m.state==='post')?' · <span dir="ltr">'+esc(m.home.score)+' - '+esc(m.away.score)+'</span>':' · '+esc(fmtTime(m.date))+' بتوقيت القاهرة')+
+    (m.venue?'<br>الملعب: '+esc(m.venue):'')+
+    (m.broadcasts&&m.broadcasts.length?'<br>القنوات الناقلة حسب المصدر: '+esc(m.broadcasts.join('، ')):'')+'</p>';
+  if(ev.length){
+    html+=ev.map(function(d){
+      var icon=d.scoring?'⚽':(d.red?'🟥':'🟨');
+      var team=d.teamId===m.homeId?teamAr(m.home.name):(d.teamId===m.awayId?teamAr(m.away.name):'');
+      return '<div class="event"><span class="min" dir="ltr">'+esc(d.clock||'')+'</span><span>'+icon+'</span>'+
+        '<span><strong>'+esc(d.athletes.join('، ')||d.type)+'</strong>'+(team?' · '+esc(team):'')+
+        (d.scoring?'':' · '+esc(d.type))+'</span></div>';
+    }).join('');
+  }else{
+    html+='<p class="honest">المصدر الحالي ما بعتش أحداث للماتش ده (أهداف/بطاقات). النتيجة والموعد فوق هما المتاحين، ومش هنخترع أحداث.</p>';
+  }
+  $('detailBody').innerHTML=html;
+  var sh=$('detailSheet');sh.hidden=false;
+  requestAnimationFrame(function(){sh.classList.add('open');$('detailBackdrop').classList.add('open');});
+}
+function closeDetailFn(){$('detailSheet').classList.remove('open');$('detailBackdrop').classList.remove('open');
+  setTimeout(function(){$('detailSheet').hidden=true;},260);}
+$('closeDetail').onclick=closeDetailFn;
+$('detailBackdrop').onclick=closeDetailFn;
+
+/* الترتيب والهدافين من نفس المصدر الحالي */
+var tableCache={};
+function statVal(entry,names){
+  var st=entry.stats||[];
+  for(var i=0;i<names.length;i++){var f=st.filter(function(x){return x.name===names[i]||x.type===names[i];})[0];
+    if(f)return f.displayValue!=null?f.displayValue:f.value;}
+  return '—';
+}
+function fetchStandings(league){
+  if(tableCache[league.id])return Promise.resolve(tableCache[league.id]);
+  var url='https://site.api.espn.com/apis/v2/sports/soccer/'+league.id+'/standings';
+  return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(d){tableCache[league.id]=d;return d;});
+}
+function renderTableView(box){
+  var league=LEAGUES.filter(function(l){return l.id===state.league;})[0]||LEAGUES[2];
+  var title=state.view==='stand'?'ترتيب '+league.name:'هدافين '+league.name;
+  box.innerHTML='<h2 class="view-title">'+esc(title)+'</h2><div class="empty"><p>بنحمّل من المصدر الحالي…</p></div>';
+  fetchStandings(league).then(function(d){
+    if(state.view==='stand'){
+      var groups=(d.children&&d.children.length?d.children:[d]);
+      var html='<h2 class="view-title">'+esc(title)+'</h2>';
+      var any=false;
+      groups.forEach(function(g){
+        var entries=(g.standings&&g.standings.entries)||[];
+        if(!entries.length)return;any=true;
+        if(g.name&&groups.length>1)html+='<h3 class="view-title">'+esc(g.name)+'</h3>';
+        html+='<table class="stand"><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فوز</th><th>تعادل</th><th>خسارة</th><th>فرق</th><th>نقاط</th></tr></thead><tbody>'+
+        entries.map(function(e,i){
+          return '<tr><td>'+(i+1)+'</td><td class="tm">'+esc(teamAr(e.team.displayName))+'</td>'+
+          '<td>'+esc(statVal(e,['gamesPlayed']))+'</td><td>'+esc(statVal(e,['wins']))+'</td>'+
+          '<td>'+esc(statVal(e,['ties','draws']))+'</td><td>'+esc(statVal(e,['losses']))+'</td>'+
+          '<td dir="ltr">'+esc(statVal(e,['pointDifferential']))+'</td><td><strong>'+esc(statVal(e,['points']))+'</strong></td></tr>';
+        }).join('')+'</tbody></table>';
+      });
+      box.innerHTML=any?html:'<h2 class="view-title">'+esc(title)+'</h2><div class="empty"><strong>الترتيب مش متاح</strong><p>المصدر الحالي ما بعتش ترتيب للبطولة دي. جرّب بطولة تانية من الشرائح فوق.</p></div>';
+    }else{
+      var leaders=[];
+      (d.children||[d]).forEach(function(g){
+        var entries=(g.standings&&g.standings.entries)||[];
+        entries.forEach(function(e){
+          var goals=statVal(e,['goalsFor']);
+          leaders.push({team:e.team.displayName,goals:goals});
+        });
+      });
+      /* الهدافين الأفراد مش في بيانات الترتيب؛ بنعرض أقوى هجوم كبديل معلن بدل اختراع أسماء */
+      leaders.sort(function(a,b){return (+b.goals||0)-(+a.goals||0);});
+      box.innerHTML='<h2 class="view-title">'+esc(title)+'</h2>'+
+        '<p class="honest">المصدر الحالي مش بيبعت هدافين أفراد للبطولة دي، فمش هنخترع أسماء. اللي تحت ده أقوى هجوم فرق من بيانات الترتيب نفسها، وهدافين الأفراد محتاجين مصدر أغنى.</p>'+
+        (leaders.length?'<table class="stand"><thead><tr><th>#</th><th>الفريق</th><th>أهداف سجلها</th></tr></thead><tbody>'+
+        leaders.slice(0,10).map(function(x,i){return '<tr><td>'+(i+1)+'</td><td class="tm">'+esc(teamAr(x.team))+'</td><td><strong>'+esc(x.goals)+'</strong></td></tr>';}).join('')+
+        '</tbody></table>':'<div class="empty"><strong>مش متاح</strong><p>جرّب بطولة تانية.</p></div>');
+    }
+  }).catch(function(){
+    box.innerHTML='<h2 class="view-title">'+esc(title)+'</h2><div class="empty"><strong>المصدر ما ردش</strong><p>جرّب تاني أو اختار بطولة تانية. مش هنعرض أرقام مخترعة.</p></div>';
+  });
+}
+function setView(v){
+  state.view=v;
+  $('navMatches').setAttribute('aria-pressed',v==='matches'?'true':'false');
+  $('navStand').setAttribute('aria-pressed',v==='stand'?'true':'false');
+  $('navScorers').setAttribute('aria-pressed',v==='scorers'?'true':'false');
+  render();
+}
+$('navMatches').onclick=function(){setView('matches');};
+$('navStand').onclick=function(){setView('stand');};
+$('navScorers').onclick=function(){setView('scorers');};
+
+/* تنبيهات أثناء ما الصفحة مفتوحة — Push والتطبيق مقفول لسه محتاج سيرفر إرسال */
+function notifyNow(title,body,tag){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{new Notification(title,{body:body,dir:'rtl',lang:'ar',tag:tag});}catch(e){}
+}
+function watched(m){return isFav(m.home.name)||isFav(m.away.name)||notifyMatches.indexOf(m.id)>=0;}
+function notifyDiff(prev,matches){
+  matches.forEach(function(m){
+    if(!watched(m))return;
+    var p=prev[m.id];if(!p)return;
+    var label=teamAr(m.home.name)+' × '+teamAr(m.away.name);
+    if(p.state==='pre'&&m.state==='in'&&prefs.kickoff)
+      notifyNow('بدأ الماتش ⚽',label,'kick-'+m.id);
+    if((String(p.hs)!==String(m.home.score)||String(p.as)!==String(m.away.score))&&m.state!=='pre'&&prefs.goals)
+      notifyNow('هدف! '+label,'النتيجة دلوقتي '+m.home.score+' - '+m.away.score,'goal-'+m.id+'-'+m.home.score+'-'+m.away.score);
+    var reds=(m.details||[]).filter(function(d){return d.red;}).length;
+    if(reds>(p.reds||0)&&prefs.red)notifyNow('بطاقة حمراء 🟥',label,'red-'+m.id+'-'+reds);
+    if(p.state==='in'&&m.state==='post'&&prefs.final)
+      notifyNow('انتهى الماتش',label+' · '+m.home.score+' - '+m.away.score,'final-'+m.id);
+  });
+}
+var reminded={};
+setInterval(function(){
+  if(!prefs.before)return;
+  var now=Date.now();
+  state.matches.forEach(function(m){
+    if(!watched(m)||m.state!=='pre'||reminded[m.id])return;
+    var diff=new Date(m.date).getTime()-now;
+    if(diff>0&&diff<=15*60000){reminded[m.id]=1;
+      notifyNow('ماتشك قرب يبدأ ⏰',teamAr(m.home.name)+' × '+teamAr(m.away.name)+' الساعة '+fmtTime(m.date),'before-'+m.id);}
+  });
+},60000);
+
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+
+load();
 </script>
 </body>
 </html>
