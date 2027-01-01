@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A1626">
+<meta name="theme-color" content="#F8F7F4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -282,17 +282,88 @@ nav.tools a span{color:#4E6156!important}
 :focus-visible{outline:3px solid color-mix(in srgb,#0B6B4F 55%,#fff)!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style id="stitch-v53">
+:root{--st-primary:#0F4C5C;--st-primary-deep:#003441;--st-gold:#D9A566;--st-bg:#F8F7F4;--st-ink:#1A1C1A;--st-muted:#5B666A;--brand:#0F4C5C!important;--brand2:#0F4C5C!important;--brand-2:#0F4C5C!important;--teal:#0F4C5C!important;--gold:#9A6B2F!important;--bg:#F8F7F4!important;--ink:#1A1C1A!important;--text:#1A1C1A!important;--muted:#5B666A!important;--line:#E3E0D8!important}
+body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif!important;background:#F8F7F4!important;color:#1A1C1A!important}
+button,input,select,textarea{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif!important}
+button.primary,.btn.primary,.submit,.cta,button.active{background:#0F4C5C!important;border-color:#0F4C5C!important;color:#fff!important}
+a{color:#0F4C5C}
+:focus-visible{outline-color:rgba(15,76,92,.45)!important}
+</style>
+<style id="stitch-home-v53">
+body{background:#F8F7F4!important}
+main{max-width:560px!important;padding:0 20px 112px!important}
+#home{padding-top:0!important}
+.st-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px;background:rgba(248,247,244,.94);backdrop-filter:blur(14px)}
+.st-brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;color:#003441}
+.st-brand img{width:42px;height:42px;border-radius:13px}
+.st-actions{display:flex;align-items:center;gap:10px}
+.st-icon-btn{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%!important;background:#fff!important;border:1px solid #E3E0D8!important;color:#0F4C5C!important;font-size:21px;box-shadow:0 4px 14px rgba(15,76,92,.06)}
+.st-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#FFC886;color:#7A511A;font-weight:800;font-size:19px;border:2px solid #fff;box-shadow:0 4px 14px rgba(15,76,92,.12)}
+#stSearch{display:none;width:100%;margin:2px 0 16px;background:#fff!important}
+#stSearch.open{display:block}
+.st-hero{background:linear-gradient(145deg,#003441,#0F4C5C 72%,#17677A);color:#fff;border-radius:28px;padding:28px 24px 24px;box-shadow:0 18px 38px rgba(15,76,92,.22);position:relative;overflow:hidden}
+.st-hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(217,165,102,.16);left:-70px;top:-90px}
+.st-hero>*{position:relative;z-index:1}
+.st-hello{font-size:17px;font-weight:600;color:#B6EBFE;margin:0 0 18px}
+.st-question{font-size:15px;color:rgba(255,255,255,.82);margin:0}
+.st-balance{font-size:42px;line-height:1.25;font-weight:800;margin:4px 0 20px;font-variant-numeric:tabular-nums}
+.st-balance small{font-size:17px;font-weight:600;color:#FFDDB8}
+.st-hero-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.st-add{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 22px;border-radius:999px;background:#fff;color:#003441!important;text-decoration:none;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.st-updated{font-size:13px;color:rgba(255,255,255,.78);white-space:nowrap}
+#home .sync-status{margin:14px 4px 0;color:#5B666A!important}
+#home [data-baramji-account]{margin-top:10px}
+.st-section{display:flex;align-items:end;justify-content:space-between;margin:30px 2px 16px}
+.st-section h2{font-size:23px!important;margin:0;color:#003441}
+.st-section span{font-size:13px;color:#5B666A}
+#programs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:22px 10px!important}
+#programs .program{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-height:0!important;padding:4px 2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center!important}
+#programs .program .logo{width:64px!important;height:64px!important;padding:14px!important;border-radius:21px!important;background:#fff!important;border:1px solid #E9E6DE!important;box-shadow:0 8px 20px rgba(15,76,92,.07)!important;box-sizing:border-box}
+#programs .program strong{font-size:14.5px!important;line-height:1.35;color:#1A1C1A!important;font-weight:700}
+#programs .program>span>span{display:none!important}
+#programs .program:active{transform:scale(.96)}
+.st-note{text-align:center;color:#7A8387;font-size:13px;margin:34px 0 0}
+.st-bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid #E9E6DE;box-shadow:0 -8px 28px rgba(15,76,92,.07)}
+.st-bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:5px 2px;background:transparent!important;border:0!important;box-shadow:none!important;color:#6B767A!important;font-size:12.5px;font-weight:600;border-radius:16px!important}
+.st-bottom button .st-nav-icon{font-size:22px;line-height:1.15}
+.st-bottom button.active{background:#FFDDB8!important;color:#7A511A!important}
+@media(max-width:380px){main{padding-inline:16px!important}.st-balance{font-size:36px}#programs{gap:18px 6px!important}#programs .program .logo{width:58px!important;height:58px!important;border-radius:19px!important}#programs .program strong{font-size:13.5px!important}.st-updated{display:none}}
+</style>
 </head>
 <body>
 <main>
   <!-- الشاشة الرئيسية: مجموعة البرامج في مكان واحد، والتنقل داخلي. -->
   <section id="home">
-    <div class="brand-row"><img class="logo" src="icon.svg" alt="" width="52" height="52"><h1>برامجي</h1></div>
-    <p class="sub">برامجك كلها في مكان واحد، وبياناتك على جوجل بتاعك.</p>
+    <div class="st-top">
+      <div class="st-brand"><img src="icon.svg" alt=""><span>برامجي</span></div>
+      <div class="st-actions">
+        <button class="st-icon-btn" id="stSearchBtn" type="button" aria-label="ابحث في برامجك">⌕</button>
+        <div class="st-avatar" aria-label="حساب محمد">م</div>
+      </div>
+    </div>
+    <input id="stSearch" type="search" placeholder="ابحث في برامجك…" aria-label="ابحث في برامجك">
+    <section class="st-hero" aria-label="رصيد دفتر الفلوس">
+      <p class="st-hello">أهلاً يا محمد</p>
+      <p class="st-question">معاك كام دلوقتي؟</p>
+      <div class="st-balance" id="stBalance">افتح الدفتر <small>لعرض رصيدك</small></div>
+      <div class="st-hero-row">
+        <a class="st-add" href="daftar.html">+ سجّل عملية</a>
+        <span class="st-updated" id="stUpdated">آخر تحديث عند فتح الدفتر</span>
+      </div>
+    </section>
     <p class="sync-status" id="homeNetStatus" role="status"></p>
     <div data-baramji-account></div>
+    <div class="st-section"><h2>برامجك</h2><span>كل اللي تحتاجه في مكان واحد</span></div>
     <div id="programs"><p class="small">بنحمّل البرامج…</p></div>
-    <p class="small">كل برنامج ببياناته لوحده، وبرامج تانية تتضاف هنا بعدين.</p>
+    <p class="st-note">كل برنامج ببياناته لوحده، وبرامج تانية تتضاف هنا بعدين.</p>
+    <nav class="st-bottom" aria-label="التنقل الرئيسي">
+      <button class="active" type="button" data-st-nav="home"><span class="st-nav-icon">⌂</span>الرئيسية</button>
+      <button type="button" data-st-nav="programs"><span class="st-nav-icon">▦</span>برامجي</button>
+      <button type="button" data-st-nav="notifications"><span class="st-nav-icon">♡</span>الإشعارات</button>
+      <button type="button" data-st-nav="account"><span class="st-nav-icon">○</span>حسابي</button>
+    </nav>
   </section>
 
   <!-- أول برنامج: دفتر الفلوس. بياناته تتحمل أول ما يتفتح بس. -->
@@ -2009,6 +2080,10 @@ $('restore').onclick=function(){
 };
 // الشاشة الرئيسية تعرض قائمة البرامج المضمنة بس، من غير بيانات أي برنامج.
 function renderPrograms(programs){
+  var order=['daftar','mushaf','matches','calendar','pdf','downloader','calculator','router'];
+  var names={daftar:'دفتر الحسابات',mushaf:'المصحف',matches:'المباريات',calendar:'التقويم',pdf:'ملفات PDF',downloader:'التنزيلات',calculator:'الآلة الحاسبة',router:'الراوتر'};
+  programs=order.map(function(id){return (programs||[]).filter(function(pr){return pr.id===id;})[0];}).filter(Boolean)
+    .map(function(pr){return {id:pr.id,name:names[pr.id]||pr.name,description:pr.description};});
   $('programs').innerHTML=(programs||[]).map(function(pr){
     var icon='<img class="logo" src="icon-'+esc(pr.id)+'.svg" alt="" width="60" height="60">';
     return '<button class="program" data-program="'+esc(pr.id)+'" type="button">'+icon+'<span><strong>'+
@@ -2094,5 +2169,55 @@ document.addEventListener('click',function(ev){
 })();
 </script>
 <script src="auth.js" defer></script>
+<script>
+(function(){
+  function money(n){return Number(n).toLocaleString('ar-EG',{maximumFractionDigits:2});}
+  try{
+    var raw=localStorage.getItem('baramji-daftar-cache-v1')||localStorage.getItem('daftar-state-v2')||localStorage.getItem('daftar-offline-state-v2')||localStorage.getItem('baramji-daftar-state-v1');
+    var parsed=raw?JSON.parse(raw):null;
+    var data=parsed&&(parsed.data||parsed.state||parsed);
+    if(data&&Array.isArray(data.entries)&&data.entries.length){
+      var balance=data.entries.reduce(function(sum,e){
+        var amount=Number(e.amount)||0;
+        return sum+(e.type==='income'?amount:-amount);
+      },0);
+      document.getElementById('stBalance').innerHTML=money(balance)+' <small>ج.م</small>';
+      if(parsed.savedAt){
+        document.getElementById('stUpdated').textContent='آخر تحديث '+new Date(parsed.savedAt).toLocaleDateString('ar-EG');
+      }else{
+        document.getElementById('stUpdated').textContent='من آخر نسخة على جهازك';
+      }
+    }
+  }catch(e){}
+  var searchBtn=document.getElementById('stSearchBtn'),search=document.getElementById('stSearch');
+  if(searchBtn&&search){
+    searchBtn.onclick=function(){search.classList.toggle('open');if(search.classList.contains('open'))search.focus();};
+    search.oninput=function(){
+      var q=search.value.trim();
+      document.querySelectorAll('#programs .program').forEach(function(card){
+        card.style.display=!q||card.textContent.indexOf(q)>-1?'':'none';
+      });
+    };
+  }
+  document.querySelectorAll('[data-st-nav]').forEach(function(btn){
+    btn.onclick=function(){
+      document.querySelectorAll('[data-st-nav]').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+      var target=btn.getAttribute('data-st-nav');
+      if(target==='home')window.scrollTo({top:0,behavior:'smooth'});
+      if(target==='programs')document.getElementById('programs').scrollIntoView({behavior:'smooth',block:'start'});
+      if(target==='account'){
+        var account=document.querySelector('[data-baramji-account]');
+        if(account&&account.textContent.trim())account.scrollIntoView({behavior:'smooth',block:'center'});
+        else location.href='daftar.html';
+      }
+      if(target==='notifications'){
+        if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+        else if(typeof msg==='function')msg('الإشعارات بتتظبط من داخل كل برنامج.');
+      }
+    };
+  });
+})();
+</script>
 </body>
 </html>
